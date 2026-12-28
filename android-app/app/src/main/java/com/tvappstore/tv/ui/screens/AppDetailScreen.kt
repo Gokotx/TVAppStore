@@ -186,7 +186,7 @@ fun AppDetailScreen(
     // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
     // READ_EXTERNAL_STORAGE both become the same "Read local files" label), so collapse them by title.
     // Sensitive ones are listed first; the rest fill the remaining slots so the card never
-    // collapses to a single line. Anything beyond 5 entries moves into the "More" popup.
+    // collapses to a single line. Anything beyond 6 entries moves into the "More" popup.
     val permissionEntries = remember(app.permissions, language) {
         val seen = mutableSetOf<String>()
         app.permissions.mapNotNull { raw ->
@@ -986,7 +986,7 @@ private fun VerticalHairline() {
 }
 
 /** How many permissions the detail card lists before the rest moves into the "More" popup. */
-private const val MAX_VISIBLE_PERMISSIONS = 5
+private const val MAX_VISIBLE_PERMISSIONS = 6
 
 private data class PermissionEntry(
     val title: String,

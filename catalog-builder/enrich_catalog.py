@@ -36,6 +36,7 @@ from discover_all_sources import (  # noqa: E402
     PERMISSION_RE,
     is_stale,
 )
+from permissions import PermissionCollector, api_headers, merge_permissions  # noqa: E402
 from bilingual import (  # noqa: E402
     apply_bilingual_sources,
     clean_html_text,
@@ -123,16 +124,31 @@ def ms_to_iso(ts: Any) -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+RAW_MANIFEST_RE = re.compile(r"^https?://raw\.githubusercontent\.com/([^/]+/[^/]+)/([^/]+)/(.+)$")
+
+
+def _raw_url(repo: str, branch: str, path: str) -> str:
+    return f"https://raw.githubusercontent.com/{repo}/{branch}/{path}"
+
+
 def enrich_existing_github_app(
     client: httpx.Client,
     app: dict[str, Any],
     fd_meta: dict[str, Any] | None = None,
+    api_client: httpx.Client | None = None,
 ) -> tuple[bool, bool]:
     """Fetch real permissions, bilingual README intros and F-Droid metadata for an existing app."""
     got_perms = False
     got_desc = False
 
-    # 1. Manifest permissions via existing raw evidence URL
+    repo_full = None
+    for src in app.get("sources") or []:
+        if src.get("type") == "github" and src.get("repoFullName"):
+            repo_full = src["repoFullName"]
+            break
+
+    # 1. Manifest permissions via existing raw evidence URL, unioned with the module's
+    #    main manifest and the library modules the TV module depends on.
     manifest_urls = [
         ev.get("source")
         for ev in (app.get("compatibility", {}).get("evidence") or [])
@@ -142,26 +158,24 @@ def enrich_existing_github_app(
     for m_url in dict.fromkeys(manifest_urls):
         try:
             resp = client.get(m_url)
-            if resp.status_code == 200:
-                perms = PERMISSION_RE.findall(resp.text)
-                for p in perms:
-                    if p not in seen_perms:
-                        seen_perms.append(p)
-                if perms:
-                    got_perms = True
-                    break
         except Exception:
             continue
+        if resp.status_code != 200:
+            continue
+        perms = list(dict.fromkeys(PERMISSION_RE.findall(resp.text)))
+        base = RAW_MANIFEST_RE.match(m_url)
+        if base:
+            collector = PermissionCollector(client, api_client, base.group(1), base.group(2), _raw_url)
+            perms = merge_permissions(perms, collector.collect(base.group(3), resp.text))
+        seen_perms = merge_permissions(seen_perms, perms)
+        if perms:
+            got_perms = True
+            break
     if seen_perms:
         app["permissions"] = seen_perms
 
     # 2. Bilingual README intros via raw.githubusercontent.com:
     #    README.md (English) + README.zh.md / README_zh.md / ... (Chinese)
-    repo_full = None
-    for src in app.get("sources") or []:
-        if src.get("type") == "github" and src.get("repoFullName"):
-            repo_full = src["repoFullName"]
-            break
     zh_readme = ""
     en_readme = ""
     if repo_full:
@@ -436,7 +450,9 @@ def main() -> int:
     pkg_by_lower: dict[str, dict[str, Any]] = {}
 
     headers = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
-    with httpx.Client(headers=headers, timeout=20.0, follow_redirects=True) as client:
+    with httpx.Client(headers=headers, timeout=20.0, follow_redirects=True) as client, httpx.Client(
+        headers=api_headers(), timeout=20.0, follow_redirects=True
+    ) as api_client:
         # Step 1: Load official F-Droid index-v2.json (cached)
         fd_index = load_fdroid_index(client)
         packages = fd_index.get("packages") or {}
@@ -448,7 +464,7 @@ def main() -> int:
         for app in apps:
             pkg_data = pkg_by_lower.get(app["packageName"].lower())
             fd_meta = pkg_data.get("metadata") if isinstance(pkg_data, dict) else None
-            p_ok, d_ok = enrich_existing_github_app(client, app, fd_meta=fd_meta)
+            p_ok, d_ok = enrich_existing_github_app(client, app, fd_meta=fd_meta, api_client=api_client)
             gh_perm_ok += int(p_ok)
             gh_desc_ok += int(d_ok)
         print(f"[github-enrich] existing={len(apps)}, gotPermissions={gh_perm_ok}, upgradedDescriptions={gh_desc_ok}")

@@ -13,12 +13,14 @@ For each discovered GitHub candidate (from discovered_candidates.json):
 
 from __future__ import annotations
 
+import argparse
 import concurrent.futures
 import json
 import os
 import re
 import sys
 import time
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -47,6 +49,9 @@ from bilingual import (  # noqa: E402
     github_readme_intros,
 )
 from fetch_real_catalog import analyze_manifest_text, detect_abis, parse_digest  # noqa: E402
+from apk_manifest import read_apk_manifest, tv_evidence  # noqa: E402
+from media import ImageProbe, check_image, fetch_tree_paths, find_media, is_avatar_url  # noqa: E402
+from permissions import PermissionCollector, api_headers, merge_permissions  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 
 MANIFEST_PATHS = [
@@ -76,8 +81,8 @@ FASTLANE_SHOTS = [
 ]
 NON_APP_RE = re.compile(
     r"\b(awesome|curated list|collection of|tutorial|sample app|template|boilerplate|"
-    r"library|sdk|framework|guide|roadmap|cheatsheet|reading list|interview|course|"
-    r"dotfiles|config files|proxy|vpn protocol|rom|kernel|magisk|root|adb script|bot)\b",
+    r"sdk|framework|roadmap|cheatsheet|reading list|interview|dotfiles|config files|"
+    r"vpn protocol|magisk|adb script|mirror of|read-only mirror)\b",
     re.IGNORECASE,
 )
 MD_IMG_RE = re.compile(r"!\[[^\]]*\]\((https?://[^)\s]+)\)")
@@ -183,39 +188,57 @@ def find_readmes(client: httpx.Client, repo: str, branch: str) -> dict[str, str 
     return fetch_github_readme_texts(client, repo, branches=branches, timeout=7.0)
 
 
-def check_image(client: httpx.Client, url: str) -> tuple[int, int] | None:
-    try:
-        r = client.get(url, headers={"Range": "bytes=0-131071", "User-Agent": RAW_HEADERS["User-Agent"]}, timeout=8.0)
-        if r.status_code not in (200, 206):
-            return None
-        data = r.content
-        if r.status_code == 200 and len(data) > 262144:
-            data = data[:262144]
-        size = parse_image_size(data)
-        return size
-    except httpx.HTTPError:
-        return None
+# Category keywords. English and Chinese are both matched: many TV apps only describe
+# themselves in Chinese, and without these they all fell through to system-tools.
+CATEGORY_RULES: list[tuple[str, tuple[str, ...]]] = [
+    ("iptv", ("iptv", "m3u", "live tv", "tuner", "television channel", "epg", "dvb", "xtream",
+              "直播", "央视", "卫视", "cctv", "频道", "机顶盒")),
+    ("media-center", ("jellyfin", "kodi", "emby", "plex", "media center", "media server", "dlna", "upnp",
+                      "media player", "媒体中心", "媒体服务器", "媒体库", "影音库", "影视库")),
+    ("launcher", ("launcher", "home screen", "homescreen", "桌面", "启动器", "launchy")),
+    ("browser", ("browser", "webview", "web view", "浏览器")),
+    ("file-manager", ("file manager", "file explorer", "filemanager", "ftp", "smb", "samba", "torrent", "nas",
+                      "文件管理", "文件浏览", "文件传输", "局域网传输", "tvfilebox", "filebox", "es文件")),
+    ("games", ("game", "emulator", "retro", "moonlight", "gamestream", "controller", "joystick",
+               "游戏", "模拟器", "手柄", "串流游戏")),
+    ("streaming", ("youtube", "invidious", "peertube", "twitch", "podcast", "stream", "music", "radio", "audio",
+                   "bilibili", "哔哩哔哩", "b站", "弹幕", "douyin", "抖音", "快手", "音乐", "电台", "广播",
+                   "spotify", "ktv", "k歌", "soundcloud", "听歌", "歌词", "网易云", "mp3")),
+    ("video-player", ("video", "player", "mpv", "vlc", "cinema", "movie", "anime", "photo", "gallery",
+                      "影视", "视频", "播放器", "追番", "动漫", "电影", "短剧", "剧集", "相册", "看片")),
+]
+# Named streaming services (checked before launcher/browser: "Twitch box" is a player, not a browser).
+STRONG_STREAMING = ("youtube", "invidious", "peertube", "twitch", "bilibili", "哔哩哔哩", "b站", "弹幕",
+                    "douyin", "抖音", "快手", "spotify", "ktv", "k歌", "soundcloud", "网易云", "听歌", "歌词", "mp3")
+# Phrases that mention another category only to rule it out ("no Android emulator needed", "desktop client").
+DISTRACTION_PHRASES = ("安卓模拟器", "android emulator", "桌面客户端", "桌面端", "桌面版", "desktop app",
+                       "desktop-app", "desktop client", "terminal emulator")
+# Live TV is only a side feature of a VOD app (TVBox / 影视仓 style): do not call those IPTV.
+IPTV_WEAK_KEYWORDS = ("直播", "频道")
+VOD_KEYWORDS = ("影视", "短剧", "电影", "剧集", "点播", "vod", "movie")
+
+
+def _rule_hits(cat_id: str, keywords: tuple[str, ...], text: str, game_text: str) -> list[str]:
+    haystack = game_text if cat_id == "games" else text
+    hits = [k for k in keywords if k in haystack]
+    if cat_id == "iptv" and hits and all(k in IPTV_WEAK_KEYWORDS for k in hits) and any(w in text for w in VOD_KEYWORDS):
+        return []
+    return hits
 
 
 def map_category(name: str, summary: str, topics: list[str]) -> str:
     text = f"{name} {summary} {' '.join(topics)}".lower()
-    if any(k in text for k in ("iptv", "m3u", "live tv", "tuner", "television channel", "epg", "dvb", "xtream")):
-        return "iptv"
-    if any(k in text for k in ("jellyfin", "kodi", "emby", "plex", "media center", "media server", "dlna", "upnp", "media player")):
-        return "media-center"
-    if any(k in text for k in ("launcher", "home screen", "homescreen")):
-        return "launcher"
-    if any(k in text for k in ("browser", "webview", "web view")):
-        return "browser"
-    if any(k in text for k in ("file manager", "explorer", "ftp", "smb", "samba", "torrent", "nas")):
-        return "file-manager"
-    game_text = text.replace("terminal emulator", "")
-    if any(k in game_text for k in ("game", "emulator", "retro", "moonlight", "gamestream", "controller", "joystick")):
-        return "games"
-    if any(k in text for k in ("youtube", "invidious", "peertube", "twitch", "podcast", "stream", "music", "radio", "audio")):
+    for phrase in DISTRACTION_PHRASES:
+        text = text.replace(phrase, " ")
+    game_text = text
+    rules = dict(CATEGORY_RULES)
+    if _rule_hits("iptv", rules["iptv"], text, game_text) or _rule_hits("media-center", rules["media-center"], text, game_text):
+        return "iptv" if _rule_hits("iptv", rules["iptv"], text, game_text) else "media-center"
+    if any(k in text for k in STRONG_STREAMING):
         return "streaming"
-    if any(k in text for k in ("video", "player", "mpv", "vlc", "cinema", "movie", "anime", "photo", "gallery")):
-        return "video-player"
+    for cat_id in ("launcher", "browser", "file-manager", "games", "streaming", "video-player"):
+        if _rule_hits(cat_id, rules[cat_id], text, game_text):
+            return cat_id
     return "system-tools"
 
 
@@ -243,12 +266,19 @@ NAMESPACE_RE = re.compile(r"""\bnamespace\s*=?\s*["']([a-zA-Z][a-zA-Z0-9_.]*)["'
 def extract_package_from_gradle(
     client: httpx.Client, repo: str, branch: str, manifest_path: str
 ) -> str | None:
-    """Modern manifests omit package="..."; read applicationId / namespace from Gradle instead."""
+    """Modern manifests omit package="..."; read applicationId / namespace from Gradle instead.
+
+    The TV declaration often sits in a library module (e.g. app/ui/src/main), while
+    applicationId lives in the parent application module, so walk up module by module.
+    """
     module_dir = manifest_path.split("/src/")[0] if "/src/" in manifest_path else ""
     candidates: list[str] = []
-    if module_dir:
-        candidates += [f"{module_dir}/build.gradle.kts", f"{module_dir}/build.gradle"]
+    d = module_dir
+    while d:
+        candidates += [f"{d}/build.gradle.kts", f"{d}/build.gradle"]
+        d = d.rsplit("/", 1)[0] if "/" in d else ""
     candidates += ["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"]
+    candidates = list(dict.fromkeys(candidates))
     for path in candidates:
         try:
             r = client.get(raw_url(repo, branch, path), timeout=6.0)
@@ -263,6 +293,144 @@ def extract_package_from_gradle(
                 if pkg:
                     return pkg
     return None
+
+
+TV_HINT_RE = re.compile(
+    r"(android[\s-]?tv|google[\s-]?tv|fire[\s-]?tv|leanback|androidtv|电视|机顶盒|大屏|tv版|tv 版|tv端|遥控器|智慧屏)",
+    re.IGNORECASE,
+)
+MAX_APK_BYTES = 96 * 1024 * 1024
+
+
+def apk_evidence_xml(parsed: dict[str, Any], package_name: str) -> str:
+    """Render the parsed APK manifest declarations as plain XML for compatibility analysis."""
+    parts = [f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{package_name}">']
+    for feat, required in parsed.get("features") or []:
+        parts.append(f'<uses-feature android:name="{feat}" android:required="{"true" if required else "false"}"/>')
+    for perm in parsed.get("permissions") or []:
+        parts.append(f'<uses-permission android:name="{perm}"/>')
+    app_attr = ' android:banner="@drawable/__apk_banner"' if parsed.get("hasBanner") else ""
+    parts.append(f"<application{app_attr}><activity><intent-filter>")
+    for cat in parsed.get("categories") or []:
+        parts.append(f'<category android:name="{cat}"/>')
+    parts.append("</intent-filter></activity></application></manifest>")
+    return "".join(parts)
+
+
+def download_apk_bytes(client: httpx.Client, url: str, max_bytes: int = MAX_APK_BYTES) -> bytes | None:
+    try:
+        with client.stream("GET", url, timeout=60.0, follow_redirects=True) as resp:
+            if resp.status_code != 200:
+                return None
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in resp.iter_bytes():
+                total += len(chunk)
+                if total > max_bytes:
+                    return None
+                chunks.append(chunk)
+    except httpx.HTTPError:
+        return None
+    return b"".join(chunks)
+
+
+def release_apk_url(releases: list[dict[str, Any]]) -> tuple[str, str] | None:
+    """(apk url, release page url) of the best APK asset (TV-named assets first, then largest)."""
+    for rel in releases:
+        assets = [a for a in (rel.get("assets") or []) if a.get("url")]
+        if not assets:
+            continue
+        tv_assets = [a for a in assets if TV_APK_RE.search(a.get("fileName") or "")]
+        pick = tv_assets or assets
+        best = max(pick, key=lambda a: a.get("sizeBytes") or 0)
+        return str(best["url"]), str(rel.get("releaseUrl") or "")
+    return None
+
+
+def release_apk_package(
+    client: httpx.Client, api_client: httpx.Client | None, repo: str
+) -> tuple[str, list[str]] | None:
+    """(packageName, permissions) read from the published release APK's real manifest."""
+    if api_client is None:
+        return None
+    releases = fetch_github_releases(api_client, repo)
+    apk = release_apk_url(releases) if releases else None
+    if not apk:
+        return None
+    blob = download_apk_bytes(client, apk[0])
+    if not blob:
+        return None
+    try:
+        parsed = read_apk_manifest(blob)
+    except (KeyError, ValueError, zipfile.BadZipFile):
+        return None
+    pkg = normalize_package(str(parsed.get("packageName") or ""))
+    if not pkg:
+        return None
+    return pkg, list(parsed.get("permissions") or [])
+
+
+def probe_release_only(
+    client: httpx.Client,
+    api_client: httpx.Client | None,
+    cand: dict[str, Any],
+    branch: str,
+) -> dict[str, Any] | None:
+    """Release-only repositories (docs + APK releases, no manifest in the source tree).
+
+    The published APK's compiled AndroidManifest.xml is the real declaration, so the
+    package name, permissions and TV flags are read straight from it. Only apps whose
+    APK really declares a TV entry (leanback launcher / feature / banner) qualify.
+    """
+    repo = cand["repoFullName"]
+    if api_client is None:
+        return None
+    releases = fetch_github_releases(api_client, repo)
+    if not releases:
+        return None
+    apk = release_apk_url(releases)
+    if not apk:
+        return None
+    apk_url, release_page = apk
+    readmes = find_readmes(client, repo, branch)
+    readme = readmes.get("en") or readmes.get("zh") or ""
+    # Do not download APKs of repos with no TV hint anywhere (saves bandwidth and seconds).
+    hint_text = " ".join([
+        str(cand.get("summary") or ""),
+        str(cand.get("name") or ""),
+        " ".join(str(t) for t in (cand.get("topics") or [])),
+        readme[:8000],
+    ])
+    if not TV_HINT_RE.search(hint_text):
+        return None
+    blob = download_apk_bytes(client, apk_url)
+    if not blob:
+        return None
+    try:
+        parsed = read_apk_manifest(blob)
+    except (KeyError, ValueError, zipfile.BadZipFile):
+        return None
+    package_name = normalize_package(str(parsed.get("packageName") or ""))
+    if not package_name:
+        return None
+    evidence = tv_evidence(parsed)
+    if not (evidence["hasLeanbackLauncher"] or evidence["hasLeanbackFeature"] or evidence["hasBanner"]):
+        return None
+    return {
+        "candidate": cand,
+        "manifestText": apk_evidence_xml(parsed, package_name),
+        "manifestUrl": release_page or apk_url,
+        "hasLeanbackLauncher": evidence["hasLeanbackLauncher"],
+        "hasLeanbackFeature": evidence["hasLeanbackFeature"],
+        "hasBanner": evidence["hasBanner"],
+        "packageName": package_name,
+        "permissions": list(parsed.get("permissions") or []),
+        "manifestPath": "",
+        "apkVerified": True,
+        "readme": readmes.get("en") or readmes.get("zh"),
+        "readmeEn": readmes.get("en"),
+        "readmeZh": readmes.get("zh"),
+    }
 
 
 def probe_candidate(
@@ -284,7 +452,8 @@ def probe_candidate(
 
     manifest_res = probe_manifest(client, repo, branch, api_client)
     if not manifest_res:
-        return None
+        # Repos that only publish docs + release APKs: verify the APK's own manifest instead.
+        return probe_release_only(client, api_client, cand, branch)
     manifest_text, manifest_url = manifest_res
 
     # Strict TV evidence check
@@ -294,19 +463,31 @@ def probe_candidate(
     if not (has_leanback_launcher or has_leanback_feature):
         return None
 
+    prefix = raw_url(repo, branch, "")
+    manifest_path = manifest_url[len(prefix):] if manifest_url.startswith(prefix) else ""
     package_name = extract_package(manifest_text)
     if not package_name:
-        prefix = raw_url(repo, branch, "")
-        manifest_path = manifest_url[len(prefix):] if manifest_url.startswith(prefix) else ""
         package_name = extract_package_from_gradle(client, repo, branch, manifest_path)
+    apk_perms: list[str] = []
     if not package_name:
-        return None
+        # Some repos keep applicationId in buildSrc / convention plugins; the published
+        # APK's compiled manifest still carries the real package name (and permissions).
+        from_apk = release_apk_package(client, api_client, repo)
+        if not from_apk:
+            return None
+        package_name, apk_perms = from_apk
 
+    # Real permissions: this manifest + the module's main manifest + library modules it depends on.
+    perms = PermissionCollector(client, api_client, repo, branch, raw_url).collect(manifest_path, manifest_text)
+    perms = merge_permissions(perms, apk_perms)
     readmes = find_readmes(client, repo, branch)
     return {
         "candidate": cand,
         "manifestText": manifest_text,
         "manifestUrl": manifest_url,
+        "manifestPath": manifest_path,
+        "apkVerified": False,
+        "permissions": perms,
         "hasLeanbackLauncher": has_leanback_launcher,
         "hasLeanbackFeature": has_leanback_feature,
         "hasBanner": has_banner,
@@ -370,60 +551,27 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
     return releases
 
 
-def find_media(
-    client: httpx.Client, repo: str, branch: str, readme: str | None, package_name_lower: str, fdroid_icons: dict[str, dict[str, Any]]
-) -> dict[str, Any]:
-    icon_url: str | None = None
-    # Prefer F-Droid official icon if this package also exists there
-    if package_name_lower in fdroid_icons:
-        icon_url = fdroid_icons[package_name_lower].get("icon")
-    if not icon_url:
-        for p in ICON_PATHS:
-            u = raw_url(repo, branch, p)
-            if check_image(client, u):
-                icon_url = u
-                break
-    if not icon_url:
-        icon_url = f"https://github.com/{repo.split('/')[0]}.png?size=256"
+def new_clients() -> tuple[httpx.Client, httpx.Client]:
+    """Short-lived raw + API clients for one task (closed when the task ends)."""
+    limits = httpx.Limits(max_connections=8, max_keepalive_connections=4)
+    raw = httpx.Client(headers=RAW_HEADERS, timeout=10.0, follow_redirects=True, limits=limits)
+    api = httpx.Client(headers=api_headers(), timeout=20.0, follow_redirects=True, limits=limits)
+    return raw, api
 
-    shots: list[dict[str, Any]] = []
-    seen: set[str] = set()
 
-    def add_if_valid(url: str) -> None:
-        if url in seen or len(shots) >= 6:
-            return
-        seen.add(url)
-        size = check_image(client, url)
-        if not size:
-            return
-        w, h = size
-        if w >= 480 and h >= 240 and (w / h) >= 1.05:
-            shots.append({"url": url, "source": url, "license": None, "width": w, "height": h})
-
-    for p in FASTLANE_SHOTS:
-        if len(shots) >= 6:
-            break
-        add_if_valid(raw_url(repo, branch, p))
-
-    if len(shots) < 2 and readme:
-        for m in MD_IMG_RE.findall(readme):
-            if len(shots) >= 4:
-                break
-            if any(x in m.lower() for x in ("badge", "shields.io", "travis", "codecov", "workflow", "star", "license", ".svg")):
-                continue
-            add_if_valid(m)
-
-    banner = shots[0]["url"] if shots else icon_url
-    return {
-        "icon": icon_url,
-        "tile": banner,
-        "banner": banner,
-        "hero": banner,
-        "screenshots": shots,
-    }
+def _probe_task(cand: dict[str, Any]) -> dict[str, Any] | None:
+    raw, api = new_clients()
+    try:
+        return probe_candidate(raw, cand, api)
+    finally:
+        raw.close()
+        api.close()
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Expand catalog.json with discovered GitHub TV apps")
+    parser.add_argument("--only-repos", default="", help="comma-separated owner/name repos to probe (default: all)")
+    args = parser.parse_args()
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     apps: list[dict[str, Any]] = catalog.get("apps") or []
@@ -455,18 +603,20 @@ def main() -> int:
         else:
             fresh_candidates.append(c)
     gh_candidates = fresh_candidates
+    only_repos = {r.strip().lower() for r in args.only_repos.split(",") if r.strip()}
+    if only_repos:
+        gh_candidates = [c for c in gh_candidates if c["repoFullName"].lower() in only_repos]
     print(
         f"[expand] github candidates to probe: {len(gh_candidates)} "
         f"(already in catalog: {len(existing_repos)}, skipped not updated in {MAX_STALE_YEARS}y: {skipped_stale})",
         flush=True,
     )
 
-    raw_client = httpx.Client(headers=RAW_HEADERS, timeout=10.0, follow_redirects=True)
-    api_client = httpx.Client(headers=api_headers, timeout=20.0, follow_redirects=True)
+    raw_client, api_client = new_clients()
     probed: list[dict[str, Any]] = []
     t0 = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        futures = [pool.submit(probe_candidate, raw_client, c, api_client) for c in gh_candidates]
+        futures = [pool.submit(_probe_task, c) for c in gh_candidates]
         for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
             try:
                 res = fut.result()
@@ -491,7 +641,7 @@ def main() -> int:
     fdroid_icons: dict[str, dict[str, Any]] = {}
     # reuse cached F-Droid data already merged into existing apps
     for a in apps:
-        if a.get("media", {}).get("icon"):
+        if a.get("media", {}).get("icon") and not is_avatar_url(a["media"]["icon"]):
             fdroid_icons[a["packageName"].lower()] = {"icon": a["media"]["icon"]}
 
     added: list[dict[str, Any]] = []
@@ -501,6 +651,11 @@ def main() -> int:
     seen_ids = {a["id"] for a in apps}
 
     for res in probed:
+        # Fresh clients per result: a shared keep-alive pool can stay clogged with
+        # connections after timeouts, which would stall the whole run.
+        raw_client.close()
+        api_client.close()
+        raw_client, api_client = new_clients()
         cand = res["candidate"]
         repo = cand["repoFullName"]
         pkg = res["packageName"]
@@ -523,7 +678,7 @@ def main() -> int:
             for asset in rel_item["assets"]:
                 asset["hasTvBanner"] = has_tv_banner
 
-        perms = list(dict.fromkeys(PERMISSION_RE.findall(manifest_text)))
+        perms = list(res.get("permissions") or [])
         readme_en = res.get("readmeEn")
         readme_zh = res.get("readmeZh")
         readme = res.get("readme")
@@ -542,7 +697,7 @@ def main() -> int:
         if license_id in ("NOASSERTION", ""):
             license_id = None
 
-        media = find_media(raw_client, repo, branch, readme, pkg_lower, fdroid_icons)
+        media = find_media(raw_client, repo, branch, readme, pkg_lower, fdroid_icons, api_client=api_client)
 
         base_id = slug_id(raw_name)
         app_id = base_id

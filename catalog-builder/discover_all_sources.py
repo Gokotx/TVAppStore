@@ -217,34 +217,116 @@ def extract_permissions_from_manifest(xml_text: str) -> list[str]:
     return list(seen.keys())
 
 
+GITHUB_API = "https://api.github.com"
+TV_REPO_HINT_RE = re.compile(
+    r"(android[\s-]?tv|google[\s-]?tv|fire[\s-]?tv|leanback|androidtv|tv[-_ ]?(app|box|launcher|player|browser|remote|tools?)\b|"
+    r"iptv|电视|机顶盒|大屏|tv版|tv端|遥控器|智慧屏|影视|投屏|直播)",
+    re.IGNORECASE,
+)
+MAX_OWNER_SIBLINGS = 600
+
+
+def has_tv_hint(item: dict[str, Any]) -> bool:
+    haystack = " ".join([
+        str(item.get("name") or ""),
+        str(item.get("description") or item.get("summary") or ""),
+        " ".join(str(t) for t in (item.get("topics") or []) if isinstance(t, str)),
+    ])
+    return bool(TV_REPO_HINT_RE.search(haystack))
+
+
+def candidate_from_repo(item: dict[str, Any]) -> dict[str, Any]:
+    full_name = item["full_name"]
+    return {
+        "source": "github",
+        "repoFullName": full_name,
+        "defaultBranch": item.get("default_branch") or "main",
+        "name": item.get("name") or full_name.split("/")[-1],
+        "summary": (item.get("description") or "").strip(),
+        "url": item.get("html_url"),
+        "stars": item.get("stargazers_count", 0),
+        "forks": item.get("forks_count", 0),
+        "license": (item.get("license") or {}).get("spdx_id"),
+        "updatedAt": item.get("updated_at"),
+        "language": item.get("language"),
+        "topics": [t for t in (item.get("topics") or []) if isinstance(t, str)][:12],
+    }
+
+
+def _is_owner_sibling(item: dict[str, Any]) -> bool:
+    """A sibling repo of a TV app owner worth probing: active, non-fork, and either TV-flavoured or popular."""
+    if item.get("fork") or item.get("archived") or item.get("disabled"):
+        return False
+    if not item.get("full_name") or is_stale(item.get("updated_at")):
+        return False
+    stars = item.get("stargazers_count") or 0
+    if stars < 1:
+        return False
+    return has_tv_hint(item) or stars >= 10
+
+
 def discover_github_candidates(
     client: httpx.Client,
     keywords: list[str],
     topics: list[str],
     per_page: int = 30,
-    max_pages: int = 3,
+    max_pages: int = 2,
+    *,
+    extra_queries: list[str] | None = None,
+    owners: list[str] | None = None,
+    search_interval: float = 2.1,
+    expand_owners: bool = True,
 ) -> list[dict[str, Any]]:
-    """Discover candidate repos across GitHub Search keywords and Topics."""
+    """Discover candidate repos across GitHub Topics, keywords, raw queries and owner siblings.
+
+    - topic:{t} for every configured topic (catches repos tagged android-tv-app etc.);
+    - keyword queries (English) and verbatim extra_queries (Chinese, readme search);
+    - owner/org expansion: list the public repos of TV app owners and add active,
+      non-fork siblings (a studio's other apps often carry no English keyword at all).
+
+    Requests are paced under the GitHub Search rate limit (30/min authenticated).
+    """
     found: dict[str, dict[str, Any]] = {}
     queries = [f"topic:{t}" for t in topics]
-    queries += [f"{kw} android" for kw in keywords]
+    queries += [kw if "android" in kw.lower() else f"{kw} android" for kw in keywords]
+    queries += [q.strip() for q in (extra_queries or []) if q.strip()]
     skipped_stale = 0
+    searched = 0
+    rate_limited = False
+    last_request = 0.0
+
+    def pace() -> None:
+        nonlocal last_request
+        wait = search_interval - (time.time() - last_request)
+        if wait > 0:
+            time.sleep(wait)
+        last_request = time.time()
 
     for query in queries:
+        if rate_limited:
+            break
         for page in range(1, max_pages + 1):
-            url = "https://api.github.com/search/repositories"
+            url = f"{GITHUB_API}/search/repositories"
             params = {"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page}
-            resp = client.get(url, params=params)
+            pace()
+            resp = client.get(url, params=params, timeout=25.0)
+            searched += 1
             if resp.status_code == 403 and resp.headers.get("x-ratelimit-remaining") == "0":
                 reset = resp.headers.get("x-ratelimit-reset")
-                wait_s = max(1, int(reset) - int(time.time()) + 2) if reset else 60
+                wait_s = max(1, int(reset) - int(time.time()) + 2) if reset else 65
                 if wait_s <= 95:
                     print(f"[github] search rate limit reached on query={query!r}, waiting {wait_s}s ...", flush=True)
                     time.sleep(wait_s)
-                    resp = client.get(url, params=params)
+                    last_request = time.time()
+                    resp = client.get(url, params=params, timeout=25.0)
+                else:
+                    print(f"[github] search rate limit reached (reset in {wait_s}s); search paused after {searched} requests", flush=True)
+                    rate_limited = True
+                    break
             if resp.status_code == 403:
-                print(f"[github] rate limited on query={query!r}, stopping search loop.")
-                return list(found.values())
+                print(f"[github] rate limited on query={query!r}, stopping search loop.", flush=True)
+                rate_limited = True
+                break
             resp.raise_for_status()
             items = resp.json().get("items", [])
             if not items:
@@ -255,20 +337,50 @@ def discover_github_candidates(
                 if is_stale(item.get("updated_at")):
                     skipped_stale += 1
                     continue
-                found[full_name.lower()] = {
-                    "source": "github",
-                    "repoFullName": full_name,
-                    "defaultBranch": item.get("default_branch", "main"),
-                    "name": item.get("name", full_name.split("/")[-1]),
-                    "summary": (item.get("description") or "").strip(),
-                    "url": item.get("html_url"),
-                    "stars": item.get("stargazers_count", 0),
-                    "forks": item.get("forks_count", 0),
-                    "license": (item.get("license") or {}).get("spdx_id"),
-                    "updatedAt": item.get("updated_at"),
-                }
+                found[full_name.lower()] = candidate_from_repo(item)
             if len(items) < per_page:
                 break
+
+    # Owner / organisation expansion.
+    if expand_owners:
+        owner_list: list[str] = []
+        seen_owners: set[str] = set()
+
+        def add_owner(login: str | None) -> None:
+            if login and login.lower() not in seen_owners:
+                seen_owners.add(login.lower())
+                owner_list.append(login)
+
+        for owner in owners or []:
+            add_owner(str(owner).strip().strip("/"))
+        for cand in found.values():
+            if (cand.get("stars") or 0) >= 30 and has_tv_hint(cand):
+                add_owner(cand["repoFullName"].split("/")[0])
+
+        added_siblings = 0
+        for owner in owner_list:
+            if added_siblings >= MAX_OWNER_SIBLINGS or rate_limited:
+                break
+            try:
+                resp = client.get(
+                    f"{GITHUB_API}/users/{owner}/repos",
+                    params={"per_page": 100, "sort": "pushed", "type": "public"},
+                    timeout=25.0,
+                )
+            except httpx.HTTPError:
+                continue
+            if resp.status_code != 200:
+                continue
+            for item in resp.json() or []:
+                full_name = str(item.get("full_name") or "")
+                if not full_name or full_name.lower() in found or not _is_owner_sibling(item):
+                    continue
+                found[full_name.lower()] = candidate_from_repo(item)
+                added_siblings += 1
+                if added_siblings >= MAX_OWNER_SIBLINGS:
+                    break
+        print(f"[github] owner expansion: {len(owner_list)} owners, +{added_siblings} sibling repos", flush=True)
+
     if skipped_stale:
         print(f"[github] skipped {skipped_stale} repos not updated in {MAX_STALE_YEARS} years", flush=True)
     return list(found.values())
@@ -328,7 +440,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Full multi-source Android TV catalog discovery runner")
     p.add_argument("--dry-run", action="store_true", help="Print configured sources and plan without crawling")
     p.add_argument("--output", type=Path, default=BUILDER_DIR / "output" / "catalog.json")
-    p.add_argument("--max-pages", type=int, default=3, help="Max GitHub Search pages per keyword/topic")
+    p.add_argument("--max-pages", type=int, default=2, help="Max GitHub Search pages per keyword/topic")
     return p.parse_args()
 
 
@@ -338,6 +450,21 @@ def main() -> int:
     keywords_cfg = load_yaml(CONFIG_DIR / "keywords.yaml")
     keywords = list(keywords_cfg.get("keywords") or ["android tv", "leanback", "google tv", "fire tv"])
     topics = list(keywords_cfg.get("topics") or ["android-tv", "leanback", "google-tv", "fire-tv"])
+    extra_queries = [str(q) for q in (keywords_cfg.get("extra_queries") or [])]
+
+    # Owners of apps already in the catalog: their other public repos are checked too.
+    catalog_owners: list[str] = []
+    if args.output.exists():
+        try:
+            existing_catalog = json.loads(args.output.read_text(encoding="utf-8"))
+            for app in existing_catalog.get("apps") or []:
+                for src in app.get("sources") or []:
+                    repo = src.get("repoFullName") if src.get("type") == "github" else None
+                    owner = str(repo).split("/")[0] if repo and "/" in str(repo) else ""
+                    if owner and owner not in catalog_owners:
+                        catalog_owners.append(owner)
+        except (OSError, ValueError):
+            catalog_owners = []
 
     if args.dry_run:
         print(json.dumps({
@@ -345,6 +472,8 @@ def main() -> int:
             "sources": {k: v.get("enabled", False) for k, v in sources_cfg.items()},
             "githubKeywords": keywords,
             "githubTopics": topics,
+            "githubExtraQueries": extra_queries,
+            "catalogOwners": len(catalog_owners),
             "maxPagesPerQuery": args.max_pages,
             "enrichment": ["readme_intro", "manifest_permissions", "tv_screenshot_filter", "tv_compatibility_filter", "remote_media_head_check"],
             "output": str(args.output),
@@ -359,7 +488,15 @@ def main() -> int:
     with httpx.Client(headers=headers, timeout=30.0, follow_redirects=True) as client:
         gh_items = []
         if sources_cfg.get("github", {}).get("enabled", True):
-            gh_items = discover_github_candidates(client, keywords, topics, max_pages=args.max_pages)
+            gh_items = discover_github_candidates(
+                client,
+                keywords,
+                topics,
+                max_pages=args.max_pages,
+                extra_queries=extra_queries,
+                owners=catalog_owners,
+                search_interval=2.1 if token else 6.2,
+            )
         fd_items = []
         fd_cfg = sources_cfg.get("fdroid", {})
         if fd_cfg.get("enabled", True):

@@ -12,12 +12,56 @@ keywords:
   - iptv android
   - android file manager
   - android tv tools
+  - android tv app
+  - fire tv
+  - tv box
+  - android tv box
+  - tv browser
+  - android tv browser
+  - tv file manager
+  - media center android
+  - jellyfin client
+  - vod player
+  - live tv app
+  - android music player
+
+# Queries executed verbatim on GitHub repository search. Chinese-first TV projects
+# usually carry no English keyword in their name/description, so readme search is needed.
+extra_queries:
+  - 安卓电视 in:name,description,readme
+  - 安卓TV in:name,description,readme
+  - 电视直播 in:name,description,readme
+  - 电视播放器 in:name,description,readme
+  - 电视盒子 in:name,description,readme
+  - 机顶盒 in:name,description,readme
+  - 电视桌面 in:name,description,readme
+  - 电视启动器 in:name,description,readme
+  - 电视浏览器 in:name,description,readme
+  - 电视文件管理 in:name,description,readme
+  - 电视遥控器 in:name,description,readme
+  - 投屏 in:name,description,readme
+  - 大屏 in:name,description,readme
+  - TV版 in:name,description,readme
+  - 影视 in:name,description,readme
 
 topics:
   - android-tv
   - androidtv
   - google-tv
+  - android-tv-app
+  - android-tv-apps
+  - fire-tv
+  - firetv
   - leanback
   - android
   - media-player
   - iptv
+  - tv
+  - tv-app
+  - tvbox
+  - android-tv-box
+  - video-player
+  - tv-launcher
+  - launcher
+  - jellyfin
+  - kodi
