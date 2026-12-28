@@ -30,15 +30,21 @@ BUILDER_DIR = Path(__file__).resolve().parent
 OUT_DIR = BUILDER_DIR / "output"
 CATALOG_PATH = OUT_DIR / "catalog.json"
 CANDIDATES_PATH = OUT_DIR / "discovered_candidates.json"
+FDROID_CACHE = OUT_DIR / "fdroid_index_v2.json"
 ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
 
 sys.path.insert(0, str(BUILDER_DIR))
 from discover_all_sources import (  # noqa: E402
     MAX_STALE_YEARS,
     PERMISSION_RE,
-    extract_readme_intro,
     is_stale,
     parse_image_size,
+)
+from bilingual import (  # noqa: E402
+    apply_bilingual_sources,
+    contains_cjk,
+    fetch_github_readme_texts,
+    github_readme_intros,
 )
 from fetch_real_catalog import analyze_manifest_text, detect_abis, parse_digest  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
@@ -54,7 +60,6 @@ MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
 ]
 
-README_NAMES = ["README.md", "readme.md", "Readme.md", "README.MD"]
 ICON_PATHS = [
     "fastlane/metadata/android/en-US/images/icon.png",
     "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
@@ -172,15 +177,10 @@ def probe_manifest(
     return fallback
 
 
-def find_readme(client: httpx.Client, repo: str, branch: str) -> str | None:
-    for name in README_NAMES:
-        try:
-            r = client.get(raw_url(repo, branch, name), timeout=7.0)
-            if r.status_code == 200 and len(r.text) > 80:
-                return r.text
-        except httpx.HTTPError:
-            continue
-    return None
+def find_readmes(client: httpx.Client, repo: str, branch: str) -> dict[str, str | None]:
+    """Fetch both the English and the Chinese README texts."""
+    branches = tuple(dict.fromkeys((branch, "main", "master")))
+    return fetch_github_readme_texts(client, repo, branches=branches, timeout=7.0)
 
 
 def check_image(client: httpx.Client, url: str) -> tuple[int, int] | None:
@@ -302,7 +302,7 @@ def probe_candidate(
     if not package_name:
         return None
 
-    readme = find_readme(client, repo, branch)
+    readmes = find_readmes(client, repo, branch)
     return {
         "candidate": cand,
         "manifestText": manifest_text,
@@ -311,7 +311,9 @@ def probe_candidate(
         "hasLeanbackFeature": has_leanback_feature,
         "hasBanner": has_banner,
         "packageName": package_name,
-        "readme": readme,
+        "readme": readmes.get("en") or readmes.get("zh"),
+        "readmeEn": readmes.get("en"),
+        "readmeZh": readmes.get("zh"),
     }
 
 
@@ -476,7 +478,16 @@ def main() -> int:
                 print(f"[expand] probed {idx}/{len(gh_candidates)}, TV-evidence hits={len(probed)}, elapsed={time.time()-t0:.0f}s", flush=True)
     print(f"[expand] probe done: {len(probed)} repos with real TV manifest evidence", flush=True)
 
-    # Collect F-Droid icon fallback map from cached index if available
+    # Cached F-Droid metadata (bilingual name/summary/description fallback) and icon map
+    fdroid_meta: dict[str, dict[str, Any]] = {}
+    if FDROID_CACHE.exists():
+        try:
+            cached_index = json.loads(FDROID_CACHE.read_text(encoding="utf-8"))
+            for fd_pkg, fd_data in (cached_index.get("packages") or {}).items():
+                if isinstance(fd_data, dict) and isinstance(fd_data.get("metadata"), dict):
+                    fdroid_meta[fd_pkg.lower()] = fd_data["metadata"]
+        except (OSError, ValueError):
+            fdroid_meta = {}
     fdroid_icons: dict[str, dict[str, Any]] = {}
     # reuse cached F-Droid data already merged into existing apps
     for a in apps:
@@ -513,13 +524,11 @@ def main() -> int:
                 asset["hasTvBanner"] = has_tv_banner
 
         perms = list(dict.fromkeys(PERMISSION_RE.findall(manifest_text)))
+        readme_en = res.get("readmeEn")
+        readme_zh = res.get("readmeZh")
         readme = res.get("readme")
-        description = extract_readme_intro(readme, max_chars=520) if readme else ""
+        zh_intro, en_intro = github_readme_intros(readme_en, readme_zh, max_chars=520)
         summary = (cand.get("summary") or "").strip()
-        if not description:
-            description = summary or f"来自 GitHub 的开源 Android TV 应用（{repo}）。"
-        if len(description) < len(summary) and summary:
-            description = summary if not readme else description
 
         topics = [t for t in (cand.get("topics") or []) if isinstance(t, str)][:10]
         raw_name = (cand.get("name") or repo.split("/")[-1]).strip()
@@ -548,9 +557,9 @@ def main() -> int:
             "id": app_id,
             "packageName": pkg,
             "name": display_name,
-            "nameEn": display_name,
-            "summary": summary or description[:100],
-            "description": description,
+            "nameEn": None,
+            "summary": summary,
+            "description": "",
             "developer": repo.split("/")[0],
             "website": (cand.get("url") or f"https://github.com/{repo}"),
             "repository": cand.get("url") or f"https://github.com/{repo}",
@@ -583,6 +592,17 @@ def main() -> int:
             "reviewStatus": "approved",
             "updatedAt": cand.get("updatedAt") or now_iso,
         }
+        # Bilingual fields: real Chinese + English README intros, F-Droid zh/en metadata fallback.
+        apply_bilingual_sources(app, fd_meta=fdroid_meta.get(pkg_lower), zh_readme=zh_intro, en_readme=en_intro)
+        if not (app.get("description") or "").strip():
+            fallback_desc = summary or f"来自 GitHub 的开源 Android TV 应用（{repo}）。"
+            app["description"] = fallback_desc
+            app["descriptionEn"] = fallback_desc if not contains_cjk(fallback_desc) else None
+        if not (app.get("summary") or "").strip():
+            fallback_summary = (app.get("description") or "")[:100]
+            app["summary"] = fallback_summary
+            if not contains_cjk(fallback_summary):
+                app["summaryEn"] = fallback_summary
         added.append(app)
         print(f"  + {display_name} ({pkg}) ★{cand.get('stars')} | {cat_id} | perms={len(perms)} | shots={len(media['screenshots'])} | apks={len(releases[0]['assets'])}", flush=True)
 

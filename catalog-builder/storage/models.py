@@ -180,7 +180,9 @@ class AppEntry(CamelModel):
     name: str = Field(min_length=1)
     name_en: str | None = None
     summary: str = ""
+    summary_en: str | None = None
     description: str = ""
+    description_en: str | None = None
     developer: str | None = None
     website: str | None = None
     repository: str | None = None

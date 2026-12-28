@@ -13,7 +13,8 @@
 | `AppEntry` | `id` | `id: str` | `val id: String` |
 | `AppEntry` | `packageName` | `package_name: str` | `val packageName: String` |
 | `AppEntry` | `name` / `nameEn` | `name: str` / `name_en: str \| None` | `val name: String` / `val nameEn: String?` |
-| `AppEntry` | `summary` / `description` | `summary: str` / `description: str` | `val summary: String` / `val description: String` |
+| `AppEntry` | `summary` / `summaryEn` | `summary: str` / `summary_en: str \| None` | `val summary: String` / `val summaryEn: String?` |
+| `AppEntry` | `description` / `descriptionEn` | `description: str` / `description_en: str \| None` | `val description: String` / `val descriptionEn: String?` |
 | `AppEntry` | `pinyin` / `pinyinInitials` | `pinyin: str` / `pinyin_initials: str` | `val pinyin: String` / `val pinyinInitials: String` |
 | `AppEntry` | `categories` | `categories: list[CategoryAssignment]` | `val categories: List<CategoryAssignment>` |
 | `AppEntry` | `compatibility` | `compatibility: CompatibilityReport` | `val compatibility: CompatibilityReport` |
@@ -39,3 +40,4 @@
 - 未知字段统一使用 `null`（而非空字符串或猜测值）。
 - `ApkAsset.sha256` **只能**来自官方/可信来源（如 F-Droid 索引、开发者签名的 Release 校验文件）；若来源未提供，必须保持 `null`。
 - `ReleaseInfo.signingCertSha256` 同理：仅记录可信来源提供的证书指纹。
+- 双语字段约定：`name` / `summary` / `description` 在存在真实中文来源（F-Droid `zh-CN` 元数据、中文 README）时存中文，否则回退为英文原文；`nameEn` / `summaryEn` / `descriptionEn` 只存英文原文，**不允许出现中文字符**，缺失时保持 `null`，由客户端回退到另一语言。任何字段都不做机器翻译或人工编造。

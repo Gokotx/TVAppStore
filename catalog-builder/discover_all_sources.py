@@ -36,12 +36,12 @@ BUILDER_DIR = Path(__file__).resolve().parent
 CONFIG_DIR = BUILDER_DIR / "config"
 sys.path.insert(0, str(BUILDER_DIR))
 
+from bilingual import extract_readme_intro, fdroid_text  # noqa: E402,F401  (re-exported)
+
 PERMISSION_RE = re.compile(
     r"""<uses-permission[^>]*android:name=["']([^"']+)["']""",
     re.IGNORECASE,
 )
-MARKDOWN_IMG_OR_BADGE_RE = re.compile(r"!\[.*?\]\(.*?\)|\[!\[.*?\]\(.*?\)\]\(.*?\)")
-HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
 # Anything untouched for this long is considered abandoned and never crawled.
@@ -65,36 +65,6 @@ def is_stale(timestamp: str | None, reference: datetime | None = None) -> bool:
 
 def load_yaml(path: Path) -> dict[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-
-
-def extract_readme_intro(markdown: str, max_chars: int = 480) -> str:
-    """Extract the first 2-3 clean prose paragraphs from a README.md."""
-    cleaned_lines: list[str] = []
-    in_code_block = False
-    for raw in markdown.splitlines():
-        line = raw.strip()
-        if line.startswith("```"):
-            in_code_block = not in_code_block
-            continue
-        if in_code_block or not line:
-            if cleaned_lines and cleaned_lines[-1] != "":
-                cleaned_lines.append("")
-            continue
-        if line.startswith(("#", "---", "***", "|", ">", "<!--")):
-            continue
-        line = MARKDOWN_IMG_OR_BADGE_RE.sub("", line)
-        line = HTML_TAG_RE.sub("", line)
-        line = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", line).strip()
-        if len(line) < 18:
-            continue
-        cleaned_lines.append(line)
-
-    paragraphs = [p.strip() for p in "\n".join(cleaned_lines).split("\n\n") if p.strip()]
-    intro = "\n\n".join(paragraphs[:3]).strip()
-    if len(intro) > max_chars:
-        intro = intro[: max_chars - 1].rstrip() + "…"
-    return intro
-
 
 
 TV_SHOT_POS_RE = re.compile(
@@ -334,12 +304,9 @@ def discover_fdroid_candidates(
     if isinstance(packages, dict):
         for pkg_name, pkg in packages.items():
             meta = pkg.get("metadata") or {}
-            name_map = meta.get("name") or {}
-            summary_map = meta.get("summary") or {}
-            desc_map = meta.get("description") or {}
-            name = name_map.get("zh-CN") or name_map.get("en-US") or pkg_name
-            summary = summary_map.get("zh-CN") or summary_map.get("en-US") or ""
-            desc = desc_map.get("zh-CN") or desc_map.get("en-US") or summary
+            name, _ = fdroid_text(meta.get("name"), pkg_name)
+            summary, _ = fdroid_text(meta.get("summary"), "")
+            desc, _ = fdroid_text(meta.get("description"), summary)
             haystack = f"{pkg_name} {name} {summary} {desc}"
             if not tv_hints.search(haystack):
                 continue

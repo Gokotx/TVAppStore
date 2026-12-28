@@ -34,8 +34,17 @@ sys.path.insert(0, str(BUILDER_DIR))
 from discover_all_sources import (  # noqa: E402
     MAX_STALE_YEARS,
     PERMISSION_RE,
-    extract_readme_intro,
     is_stale,
+)
+from bilingual import (  # noqa: E402
+    apply_bilingual_sources,
+    clean_html_text,
+    contains_cjk,
+    english_companion,
+    extract_readme_intro,
+    fdroid_text,
+    fetch_github_readme_texts,
+    github_readme_intros,
 )
 from generator.validator import CatalogValidator  # noqa: E402
 
@@ -46,34 +55,8 @@ TV_DESC_RE = re.compile(
     r"\b(android\s*tv|google\s*tv|fire\s*tv|leanback|d-pad|dpad|tv\s*launcher|tv\s*friendly|set[- ]top|htpc)\b",
     re.IGNORECASE,
 )
-HTML_TAG_RE = re.compile(r"<[^>]+>")
-
-
-def clean_html_text(raw: str, max_chars: int = 600) -> str:
-    text = HTML_TAG_RE.sub(" ", raw or "")
-    text = re.sub(r"[ \t]+", " ", text)
-    text = re.sub(r"\n{3,}", "\n\n", text).strip()
-    if len(text) > max_chars:
-        text = text[: max_chars - 1].rstrip() + "…"
-    return text
-
-
 def slugify_id(pkg_name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", pkg_name.lower()).strip("-")
-
-
-def pick_localized(mapping: Any, fallback: str = "") -> str:
-    if isinstance(mapping, str):
-        return mapping.strip()
-    if isinstance(mapping, dict):
-        for lang in ("zh-CN", "zh-Hans", "zh", "en-US", "en-GB", "en"):
-            val = mapping.get(lang)
-            if isinstance(val, str) and val.strip():
-                return val.strip()
-        for val in mapping.values():
-            if isinstance(val, str) and val.strip():
-                return val.strip()
-    return fallback
 
 
 def pick_localized_asset(mapping: Any) -> dict[str, Any] | None:
@@ -140,8 +123,12 @@ def ms_to_iso(ts: Any) -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def enrich_existing_github_app(client: httpx.Client, app: dict[str, Any]) -> tuple[bool, bool]:
-    """Fetch real permissions and README multi-paragraph intro for an existing GitHub app."""
+def enrich_existing_github_app(
+    client: httpx.Client,
+    app: dict[str, Any],
+    fd_meta: dict[str, Any] | None = None,
+) -> tuple[bool, bool]:
+    """Fetch real permissions, bilingual README intros and F-Droid metadata for an existing app."""
     got_perms = False
     got_desc = False
 
@@ -168,28 +155,25 @@ def enrich_existing_github_app(client: httpx.Client, app: dict[str, Any]) -> tup
     if seen_perms:
         app["permissions"] = seen_perms
 
-    # 2. README intro via raw.githubusercontent.com
+    # 2. Bilingual README intros via raw.githubusercontent.com:
+    #    README.md (English) + README.zh.md / README_zh.md / ... (Chinese)
     repo_full = None
     for src in app.get("sources") or []:
         if src.get("type") == "github" and src.get("repoFullName"):
             repo_full = src["repoFullName"]
             break
+    zh_readme = ""
+    en_readme = ""
     if repo_full:
-        for branch in ("main", "master"):
-            for fname in ("README.md", "readme.md", "README.rst"):
-                url = f"https://raw.githubusercontent.com/{repo_full}/{branch}/{fname}"
-                try:
-                    resp = client.get(url)
-                    if resp.status_code == 200 and len(resp.text) > 120:
-                        intro = extract_readme_intro(resp.text, max_chars=520)
-                        if len(intro) >= 60 and len(intro) > len(app.get("description") or ""):
-                            app["description"] = intro
-                            got_desc = True
-                            break
-                except Exception:
-                    continue
-            if got_desc:
-                break
+        readmes = fetch_github_readme_texts(client, repo_full)
+        zh_intro, en_intro = github_readme_intros(readmes.get("en"), readmes.get("zh"), max_chars=520)
+        zh_readme = zh_intro
+        en_readme = en_intro
+
+    before = (app.get("name"), app.get("nameEn"), app.get("summary"), app.get("summaryEn"), app.get("description"), app.get("descriptionEn"))
+    apply_bilingual_sources(app, fd_meta=fd_meta, zh_readme=zh_readme, en_readme=en_readme)
+    after = (app.get("name"), app.get("nameEn"), app.get("summary"), app.get("summaryEn"), app.get("description"), app.get("descriptionEn"))
+    got_desc = bool(zh_readme or en_readme) and after[4:] != before[4:]
 
     return got_perms, got_desc
 
@@ -235,10 +219,16 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
     feature_graphic = pick_localized_asset(meta.get("featureGraphic"))
     icon_asset = pick_localized_asset(meta.get("icon"))
 
-    name = pick_localized(meta.get("name"), pkg_name)
-    summary = pick_localized(meta.get("summary"), "")
-    raw_desc = pick_localized(meta.get("description"), summary)
+    # Bilingual metadata: base fields prefer real Chinese copy, *En fields keep English only.
+    name, name_en = fdroid_text(meta.get("name"), pkg_name)
+    summary, summary_en = fdroid_text(meta.get("summary"), "")
+    summary = clean_html_text(summary, max_chars=600)
+    summary_en = clean_html_text(summary_en, max_chars=600) if summary_en else None
+    raw_desc, desc_en = fdroid_text(meta.get("description"), summary)
     desc = clean_html_text(raw_desc, max_chars=520) or summary
+    desc_en = clean_html_text(desc_en, max_chars=520) if desc_en else None
+    if desc_en and contains_cjk(desc_en):
+        desc_en = None
     fdroid_cats = meta.get("categories") or []
 
     has_leanback = any("leanback" in f.lower() for f in features)
@@ -339,7 +329,7 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
                 "versionName": str(manifest.get("versionName") or "1.0"),
                 "versionCode": int(manifest["versionCode"]) if isinstance(manifest.get("versionCode"), int) else None,
                 "publishedAt": published_at,
-                "changelog": pick_localized(latest.get("whatsNew"), ""),
+                "changelog": fdroid_text(latest.get("whatsNew"), "")[0] or None,
                 "prerelease": False,
                 "releaseUrl": f"https://f-droid.org/packages/{pkg_name}/",
                 "assets": [
@@ -369,9 +359,11 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
         "id": slugify_id(pkg_name),
         "packageName": pkg_name,
         "name": name,
-        "nameEn": pick_localized(meta.get("name"), name),
+        "nameEn": english_companion(name, name_en),
         "summary": summary or desc[:80],
+        "summaryEn": english_companion(summary or desc[:80], summary_en) if (summary or desc[:80]) else None,
         "description": desc,
+        "descriptionEn": desc_en,
         "developer": str(author),
         "website": web_url,
         "repository": repo_url,
@@ -441,20 +433,25 @@ def main() -> int:
         print(f"[freshness] dropped {pruned} apps not updated in {MAX_STALE_YEARS} years")
     apps = fresh_apps
     by_pkg: dict[str, dict[str, Any]] = {a["packageName"].lower(): a for a in apps}
+    pkg_by_lower: dict[str, dict[str, Any]] = {}
 
     headers = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
     with httpx.Client(headers=headers, timeout=20.0, follow_redirects=True) as client:
-        # Step 1: Enrich existing curated GitHub apps
+        # Step 1: Load official F-Droid index-v2.json (cached)
+        fd_index = load_fdroid_index(client)
+        packages = fd_index.get("packages") or {}
+        pkg_by_lower = {k.lower(): v for k, v in packages.items() if isinstance(v, dict)}
+
+        # Step 2: Enrich existing curated GitHub apps (permissions, bilingual READMEs, F-Droid metadata)
         gh_perm_ok = 0
         gh_desc_ok = 0
         for app in apps:
-            p_ok, d_ok = enrich_existing_github_app(client, app)
+            pkg_data = pkg_by_lower.get(app["packageName"].lower())
+            fd_meta = pkg_data.get("metadata") if isinstance(pkg_data, dict) else None
+            p_ok, d_ok = enrich_existing_github_app(client, app, fd_meta=fd_meta)
             gh_perm_ok += int(p_ok)
             gh_desc_ok += int(d_ok)
         print(f"[github-enrich] existing={len(apps)}, gotPermissions={gh_perm_ok}, upgradedDescriptions={gh_desc_ok}")
-
-        # Step 2: Load official F-Droid index-v2.json
-        fd_index = load_fdroid_index(client)
 
     packages = fd_index.get("packages") or {}
     merged = 0
@@ -484,10 +481,7 @@ def main() -> int:
                 if cur_perms:
                     existing["permissions"] = cur_perms
 
-            raw_desc = pick_localized(meta.get("description"), "")
-            clean_desc = clean_html_text(raw_desc, max_chars=520)
-            if len(clean_desc) > len(existing.get("description") or ""):
-                existing["description"] = clean_desc
+            apply_bilingual_sources(existing, fd_meta=meta)
 
             if not any(s.get("type") == "fdroid" for s in (existing.get("sources") or [])):
                 existing.setdefault("sources", []).append(
