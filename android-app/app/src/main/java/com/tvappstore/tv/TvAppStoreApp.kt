@@ -5,6 +5,7 @@ import com.tvappstore.tv.data.local.TvAppStoreDatabase
 import com.tvappstore.tv.data.repository.CatalogRepository
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.install.InstallManager
+import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.update.AppUpdateChecker
 import java.io.File
 
@@ -19,5 +20,10 @@ class TvAppStoreApp : Application() {
     }
     val updateChecker by lazy { AppUpdateChecker() }
     val installManager by lazy { InstallManager(this) }
-    val downloadEngine by lazy { ApkDownloadEngine(File(cacheDir, "downloads")) }
+    val downloadEngine by lazy {
+        ApkDownloadEngine(
+            downloadDir = File(cacheDir, "downloads"),
+            languageProvider = { loadSavedLanguage(this) },
+        )
+    }
 }

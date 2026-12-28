@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +26,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -35,21 +41,11 @@ import com.tvappstore.tv.ui.components.TvEditorialCard
 import com.tvappstore.tv.ui.components.TvPillButton
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
+import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.i18n.categoryOrder
+import com.tvappstore.tv.ui.i18n.localizedCategoryLabel
 import com.tvappstore.tv.ui.theme.TvColors
-
-private val defaultCategories = listOf(
-    "all" to "全部",
-    "media-center" to "媒体中心",
-    "video-player" to "视频播放",
-    "streaming" to "在线串流",
-    "iptv" to "IPTV 直播",
-    "launcher" to "桌面启动器",
-    "browser" to "电视浏览器",
-    "file-manager" to "文件管理",
-    "games" to "游戏串流",
-    "system-tools" to "系统工具",
-)
 
 @Composable
 fun CategoryScreen(
@@ -65,6 +61,8 @@ fun CategoryScreen(
     onBack: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
+    val categories = remember(language) { categoryOrder.map { it to localizedCategoryLabel(it, language) } }
     var selected by remember { mutableStateOf("all") }
     val internalListState = rememberLazyListState()
     val listState = listStateOverride ?: internalListState
@@ -115,7 +113,7 @@ fun CategoryScreen(
                 contentPadding = PaddingValues(horizontal = 56.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(defaultCategories, key = { it.first }) { (id, label) ->
+                items(categories, key = { it.first }) { (id, label) ->
                     TvPillButton(
                         label = label,
                         primary = selected == id,
@@ -144,7 +142,7 @@ fun CategoryScreen(
                 modifier = Modifier.padding(horizontal = 56.dp),
             )
         }
-        items(rows, key = { row -> row.first().id }) { rowItems ->
+        itemsIndexed(rows, key = { _, row -> row.first().id }) { rowIndex, rowItems ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -156,7 +154,23 @@ fun CategoryScreen(
                         app = app,
                         width = null,
                         onClick = { onAppClick(app.id) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier
+                            .weight(1f)
+                            .then(
+                                // Leaving the top card row upwards must return to the selected
+                                // category pill, not whichever pill happens to sit above the card.
+                                if (rowIndex == 0) {
+                                    Modifier.onPreviewKeyEvent { event ->
+                                        if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
+                                            runCatching { selectedCategoryFocus.requestFocus() }.isSuccess
+                                        } else {
+                                            false
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            ),
                     )
                 }
                 repeat((3 - rowItems.size).coerceAtLeast(0)) {

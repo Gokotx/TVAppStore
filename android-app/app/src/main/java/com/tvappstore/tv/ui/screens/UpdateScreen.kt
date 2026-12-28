@@ -220,7 +220,7 @@ fun UpdateScreen(
         ?.let { task ->
             // Only surface short, human-readable reasons; raw IO paths stay out of the UI.
             val reason = task.errorMessage?.trim()?.takeIf { it.isNotEmpty() && it.length <= 60 && '/' !in it }
-            if (reason != null) strings.updateDownloadFailed + "：" + reason else strings.updateDownloadFailed
+            if (reason != null) strings.updateDownloadFailedWithReason(reason) else strings.updateDownloadFailed
         }
 
     val eyebrow: String

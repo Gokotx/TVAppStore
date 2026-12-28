@@ -86,6 +86,12 @@ import com.tvappstore.tv.ui.components.TvQrCodeModal
 import com.tvappstore.tv.ui.components.TvPillButton
 import com.tvappstore.tv.ui.components.backdropBlurIfSupported
 import com.tvappstore.tv.ui.components.haloGlassPlate
+import com.tvappstore.tv.ui.i18n.LocalAppLanguage
+import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.i18n.localizedDescription
+import com.tvappstore.tv.ui.i18n.localizedName
+import com.tvappstore.tv.ui.i18n.localizedSecondaryName
+import com.tvappstore.tv.ui.i18n.localizedSummary
 import com.tvappstore.tv.ui.theme.TvColors
 import java.util.Locale
 
@@ -96,7 +102,9 @@ fun AppDetailScreen(
     onRelatedAppClick: (String) -> Unit = {},
     onBack: () -> Unit,
 ) {
-    val basePalette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
+    val basePalette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     val appContext = LocalContext.current
     var sampledPalette by remember(app.id, app.media.icon) { mutableStateOf<com.tvappstore.tv.ui.ArtworkPalette?>(null) }
 
@@ -140,8 +148,8 @@ fun AppDetailScreen(
 
     val latestRelease = app.releases.firstOrNull()
     val firstAsset = latestRelease?.assets?.firstOrNull()
-    val sourcesLabel = remember(app.sources) {
-        if (app.sources.isEmpty()) "本地离线演示"
+    val sourcesLabel = remember(app.sources, language) {
+        if (app.sources.isEmpty()) strings.detailDemoSource
         else app.sources.joinToString(" / ") { source ->
             when (source.type.lowercase(Locale.US)) {
                 "github" -> "GitHub"
@@ -164,8 +172,8 @@ fun AppDetailScreen(
         else String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
     }
 
-    val sha256Label = remember(firstAsset?.sha256) {
-        if (firstAsset?.sha256.isNullOrBlank()) "未提供" else "已提供 SHA-256"
+    val sha256Label = remember(firstAsset?.sha256, language) {
+        if (firstAsset?.sha256.isNullOrBlank()) strings.detailShaMissing else strings.detailShaProvided
     }
     val updatedDate = remember(app.updatedAt) {
         app.updatedAt?.take(10) ?: "—"
@@ -176,13 +184,13 @@ fun AppDetailScreen(
     var allPermissionsVisible by remember { mutableStateOf(false) }
 
     // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
-    // READ_EXTERNAL_STORAGE both become "读取本地文件"), so collapse them by title.
+    // READ_EXTERNAL_STORAGE both become the same "Read local files" label), so collapse them by title.
     // Sensitive ones are listed first; the rest fill the remaining slots so the card never
     // collapses to a single line. Anything beyond 5 entries moves into the "More" popup.
-    val permissionEntries = remember(app.permissions) {
+    val permissionEntries = remember(app.permissions, language) {
         val seen = mutableSetOf<String>()
         app.permissions.mapNotNull { raw ->
-            val (title, desc) = CompatibilityLabels.friendlyPermission(raw)
+            val (title, desc) = CompatibilityLabels.friendlyPermission(raw, language)
             if (title.isBlank() || !seen.add(title)) {
                 null
             } else {
@@ -274,7 +282,7 @@ fun AppDetailScreen(
                         )
                     }
                     Text(
-                        text = app.name,
+                        text = app.localizedName(language),
                         color = Color.White,
                         fontSize = 40.sp,
                         fontWeight = FontWeight.Bold,
@@ -283,14 +291,14 @@ fun AppDetailScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = listOfNotNull(app.developer, app.nameEn).joinToString("  ·  "),
+                        text = listOfNotNull(app.developer, app.localizedSecondaryName(language)).joinToString("  ·  "),
                         color = TvColors.OnSurfaceMuted,
                         fontSize = 15.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = app.summary,
+                        text = app.localizedSummary(language),
                         color = TvColors.OnSurfaceSecondary,
                         fontSize = 15.sp,
                         lineHeight = 22.sp,
@@ -303,14 +311,14 @@ fun AppDetailScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         TvPillButton(
-                            label = if (app.releases.isNotEmpty()) "获取" else "暂无可下载 APK",
+                            label = if (app.releases.isNotEmpty()) strings.getButton else strings.detailNoApk,
                             primary = app.releases.isNotEmpty(),
                             enabled = app.releases.isNotEmpty(),
                             onClick = {},
                         )
                         if (app.license != null) {
                             Text(
-                                text = "开源许可 · ${app.license}",
+                                text = strings.detailLicenseLine(app.license.orEmpty()),
                                 color = TvColors.OnSurfaceMuted,
                                 fontSize = 12.sp,
                             )
@@ -346,37 +354,37 @@ fun AppDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     StatRibbonItem(
-                        label = "GITHUB 星标",
+                        label = strings.statGithubStars,
                         value = starsLabel,
-                        sub = if (app.popularity.stars != null) "仓库热度" else "暂无数据",
+                        sub = if (app.popularity.stars != null) strings.statStarsSub else strings.statNoData,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
                     StatRibbonItem(
-                        label = "类别",
+                        label = strings.statCategory,
                         value = palette.categoryLabel,
-                        sub = app.developer ?: "开源项目",
+                        sub = app.developer ?: strings.statOpenSourceProject,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
                     StatRibbonItem(
-                        label = "安装包",
+                        label = strings.statPackage,
                         value = sizeLabel,
-                        sub = latestRelease?.versionName ?: "无发布版本",
+                        sub = latestRelease?.versionName ?: strings.statNoRelease,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
                     StatRibbonItem(
-                        label = "开源许可",
-                        value = app.license ?: "未声明",
+                        label = strings.statLicense,
+                        value = app.license ?: strings.statUndeclared,
                         sub = sourcesLabel,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
                     StatRibbonItem(
-                        label = "最近更新",
+                        label = strings.statLastUpdated,
                         value = updatedDate,
-                        sub = if (app.updatedAt != null) "更新日期" else "暂无记录",
+                        sub = if (app.updatedAt != null) strings.statUpdatedSub else strings.statNoRecord,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -391,7 +399,7 @@ fun AppDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    text = "预览",
+                    text = strings.previewTitle,
                     color = TvColors.OnSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -414,7 +422,7 @@ fun AppDetailScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "暂无应用截图",
+                            text = strings.noScreenshots,
                             color = TvColors.OnSurfaceMuted,
                             fontSize = 14.sp,
                         )
@@ -460,7 +468,7 @@ fun AppDetailScreen(
                                             .crossfade(true)
                                             .build()
                                     },
-                                    contentDescription = "${app.name} 截图",
+                                    contentDescription = strings.screenshotContentDescription(app.localizedName(language)),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize(),
                                 )
@@ -490,7 +498,7 @@ fun AppDetailScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "应用简介",
+                            text = strings.introTitle,
                             color = TvColors.OnSurface,
                             fontSize = 20.sp,
                             fontWeight = FontWeight.Bold,
@@ -500,8 +508,8 @@ fun AppDetailScreen(
                                 size = 22.dp,
                                 onClick = {
                                     qrPayload = Triple(
-                                        "手机扫码查看来源",
-                                        "使用手机扫描二维码查看「${app.name}」的开源仓库与完整说明",
+                                        strings.qrSourceTitle,
+                                        strings.qrSourceSubtitle(app.localizedName(language)),
                                         repoLink,
                                     )
                                 },
@@ -509,7 +517,7 @@ fun AppDetailScreen(
                         }
                     }
                     Text(
-                        text = if (app.description.isNotBlank()) app.description else app.summary,
+                        text = app.localizedDescription(language).ifBlank { app.localizedSummary(language) },
                         color = TvColors.OnSurfaceSecondary,
                         fontSize = 15.sp,
                         lineHeight = 24.sp,
@@ -533,14 +541,14 @@ fun AppDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Text(
-                        text = "所需权限",
+                        text = strings.permissionTitle,
                         color = TvColors.OnSurface,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     if (permissionEntries.isEmpty()) {
                         Text(
-                            text = "暂无权限信息",
+                            text = strings.permissionEmpty,
                             color = TvColors.OnSurfaceMuted,
                             fontSize = 13.sp,
                             lineHeight = 19.sp,
@@ -548,7 +556,7 @@ fun AppDetailScreen(
                     } else {
                         if (highlightedPermissions.isEmpty()) {
                             Text(
-                                text = "该应用未申请敏感权限",
+                                text = strings.permissionNoSensitive,
                                 color = TvColors.OnSurfaceMuted,
                                 fontSize = 13.sp,
                                 lineHeight = 19.sp,
@@ -566,7 +574,7 @@ fun AppDetailScreen(
                         // popup reached through this one focusable pill instead.
                         if (permissionEntries.size > highlightedPermissions.size) {
                             TvPillButton(
-                                label = "更多权限",
+                                label = strings.permissionMore,
                                 compact = true,
                                 ambientTint = palette.accentGlow,
                                 onClick = { allPermissionsVisible = true },
@@ -579,13 +587,13 @@ fun AppDetailScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // 5. Apple TV App Store "信息" specification table (strictly acquirable catalog fields)
+            // 5. Apple TV App Store information specification table (strictly acquirable catalog fields)
             Column(
                 modifier = Modifier.padding(horizontal = 56.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Text(
-                    text = "信息",
+                    text = strings.infoTitle,
                     color = TvColors.OnSurface,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
@@ -595,26 +603,26 @@ fun AppDetailScreen(
                     horizontalArrangement = Arrangement.spacedBy(36.dp),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        InfoSpecRow("开发者", app.developer ?: "未知")
-                        InfoSpecRow("包名", app.packageName)
-                        InfoSpecRow("分类", palette.categoryLabel)
-                        InfoSpecRow("许可证", app.license ?: "未声明")
+                        InfoSpecRow(strings.infoDeveloper, app.developer ?: strings.infoUnknown)
+                        InfoSpecRow(strings.infoPackage, app.packageName)
+                        InfoSpecRow(strings.infoCategory, palette.categoryLabel)
+                        InfoSpecRow(strings.infoLicense, app.license ?: strings.statUndeclared)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        InfoSpecRow("最新版本", latestRelease?.versionName ?: "暂无发布版本")
-                        InfoSpecRow("校验哈希", sha256Label)
-                        InfoSpecRow("更新时间", updatedDate)
-                        InfoSpecRow("数据来源", sourcesLabel)
+                        InfoSpecRow(strings.infoLatestVersion, latestRelease?.versionName ?: strings.statNoRelease)
+                        InfoSpecRow(strings.infoSha, sha256Label)
+                        InfoSpecRow(strings.infoUpdated, updatedDate)
+                        InfoSpecRow(strings.infoSources, sourcesLabel)
                     }
                 }
             }
 
-            // 6. Related apps shelf ("您可能也喜欢")
+            // 6. Related apps shelf
             if (relatedApps.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(34.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
-                        text = "更多应用",
+                        text = strings.moreAppsTitle,
                         color = TvColors.OnSurface,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
@@ -650,7 +658,7 @@ fun AppDetailScreen(
 
         if (allPermissionsVisible) {
             TvPermissionListModal(
-                appName = app.name,
+                appName = app.localizedName(language),
                 entries = permissionEntries,
                 accentTint = palette.accentGlow,
                 onDismiss = { allPermissionsVisible = false },
@@ -813,7 +821,7 @@ fun AppDetailScreen(
                                     .crossfade(true)
                                     .build()
                             },
-                            contentDescription = "${app.name} 预览图 ${idx + 1}",
+                            contentDescription = strings.previewContentDescription(app.localizedName(language), idx + 1),
                             contentScale = ContentScale.Fit,
                             modifier = imageModifier,
                         )
@@ -829,7 +837,7 @@ fun AppDetailScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = app.name,
+                        text = app.localizedName(language),
                         color = Color.White.copy(alpha = 0.90f),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -852,7 +860,7 @@ fun AppDetailScreen(
 
                 // Bottom hint
                 Text(
-                    text = if (shots.size > 1) "按 ← / → 切换预览图  ·  按 返回键 / 确定键 关闭" else "按 返回键 / 确定键 关闭",
+                    text = if (shots.size > 1) strings.lightboxHintMulti else strings.lightboxHintSingle,
                     color = Color.White.copy(alpha = 0.62f),
                     fontSize = 13.sp,
                     modifier = Modifier
@@ -1029,6 +1037,7 @@ private fun TvPermissionListModal(
     accentTint: Color,
     onDismiss: () -> Unit,
 ) {
+    val strings = LocalAppStrings.current
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
     val focusRequester = remember { FocusRequester() }
@@ -1094,19 +1103,19 @@ private fun TvPermissionListModal(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        text = "所需权限",
+                        text = strings.permissionTitle,
                         color = Color.White,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "${appName} · 共 ${entries.size} 项",
+                        text = strings.permissionCount(appName, entries.size),
                         color = TvColors.OnSurfaceMuted,
                         fontSize = 12.sp,
                     )
                 }
                 TvPillButton(
-                    label = "关闭",
+                    label = strings.closeButton,
                     compact = true,
                     ambientTint = accentTint,
                     onClick = onDismiss,
@@ -1138,7 +1147,7 @@ private fun TvPermissionListModal(
                 }
             }
             Text(
-                text = "使用遥控器上下键浏览，按返回键关闭",
+                text = strings.permissionFooterHint,
                 color = TvColors.OnSurfaceMuted,
                 fontSize = 12.sp,
             )

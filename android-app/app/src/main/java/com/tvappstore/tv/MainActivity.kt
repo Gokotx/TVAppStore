@@ -35,6 +35,7 @@ import androidx.navigation.compose.rememberNavController
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.i18n.AppLanguage
+import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.ui.i18n.saveLanguage
@@ -82,7 +83,10 @@ class MainActivity : ComponentActivity() {
             var currentLanguage by remember { mutableStateOf(loadSavedLanguage(this)) }
             val appStrings = remember(currentLanguage) { stringsFor(currentLanguage) }
 
-            CompositionLocalProvider(LocalAppStrings provides appStrings) {
+            CompositionLocalProvider(
+                LocalAppStrings provides appStrings,
+                LocalAppLanguage provides currentLanguage,
+            ) {
                 TvAppStoreTheme(darkTheme = true) {
                     val navController = rememberNavController()
                     val scope = rememberCoroutineScope()

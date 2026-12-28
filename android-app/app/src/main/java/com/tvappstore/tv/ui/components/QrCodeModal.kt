@@ -46,6 +46,7 @@ import androidx.tv.material3.Text
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.TvColors
 
 @Composable
@@ -92,6 +93,7 @@ fun TvQrCodeModal(
     accentTint: Color = Color(0xFF0A84FF),
     onDismiss: () -> Unit,
 ) {
+    val strings = LocalAppStrings.current
     val focusRequester = remember { FocusRequester() }
     val qrBitmap = remember(url) { generateQrBitmap(url, sizePx = 420) }
 
@@ -159,11 +161,11 @@ fun TvQrCodeModal(
                 if (qrBitmap != null) {
                     Image(
                         bitmap = qrBitmap.asImageBitmap(),
-                        contentDescription = "二维码",
+                        contentDescription = strings.qrContentDescription,
                         modifier = Modifier.fillMaxSize(),
                     )
                 } else {
-                    Text("无法生成二维码", color = Color.DarkGray, fontSize = 13.sp)
+                    Text(strings.qrUnavailable, color = Color.DarkGray, fontSize = 13.sp)
                 }
             }
             Row(
@@ -171,7 +173,7 @@ fun TvQrCodeModal(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "按 返回键 / 确定键 关闭",
+                    text = strings.closeHint,
                     color = TvColors.OnSurfaceMuted,
                     fontSize = 12.sp,
                 )

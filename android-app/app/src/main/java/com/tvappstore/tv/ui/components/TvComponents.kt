@@ -72,7 +72,10 @@ import coil3.request.crossfade
 import androidx.tv.material3.Text
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.ui.TvArtwork
+import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.i18n.localizedName
+import com.tvappstore.tv.ui.i18n.localizedSecondaryName
 import com.tvappstore.tv.ui.theme.TvColors
 
 
@@ -179,10 +182,10 @@ fun TvAppStoreLogoMark(
         }
     }
 }
-enum class TopNavTab(val label: String) {
-    HOME("探索"),
-    CATEGORIES("分类"),
-    SEARCH("搜索"),
+enum class TopNavTab {
+    HOME,
+    CATEGORIES,
+    SEARCH,
 }
 
 val TvTopNavBarHeight = 82.dp
@@ -262,7 +265,7 @@ fun TvTopNavBar(
 
         if (onRefresh != null) {
             TvPillButton(
-                label = "刷新",
+                label = LocalAppStrings.current.refresh,
                 primary = false,
                 compact = true,
                 ambientTint = ambientTint,
@@ -531,7 +534,8 @@ fun TvAppIconTile(
     cornerRadius: Dp = 18.dp,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val language = LocalAppLanguage.current
+    val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     val shape = RoundedCornerShape(cornerRadius)
     val iconUrl = app.media.icon
     val context = LocalContext.current
@@ -580,7 +584,7 @@ fun TvAppIconTile(
                         .crossfade(100)
                         .build()
                 },
-                contentDescription = app.name,
+                contentDescription = app.localizedName(language),
                 contentScale = ContentScale.Crop,
                 onSuccess = { imageLoaded = true },
                 onError = { imageLoaded = false },
@@ -601,7 +605,8 @@ fun TvEditorialCard(
     onFocused: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val language = LocalAppLanguage.current
+    val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     val cardBgBrush = remember(palette.start, palette.mid, palette.end) {
         Brush.linearGradient(colors = listOf(palette.start, palette.mid, palette.end))
     }
@@ -681,7 +686,7 @@ fun TvEditorialCard(
                             .crossfade(100)
                             .build()
                     },
-                    contentDescription = app.name,
+                    contentDescription = app.localizedName(language),
                     contentScale = ContentScale.Crop,
                     onSuccess = { cardImageLoaded = true },
                     onError = { cardImageLoaded = false },
@@ -730,7 +735,7 @@ fun TvEditorialCard(
                         .align(Alignment.BottomStart)
                         .padding(start = 18.dp, bottom = 14.dp),
                 )
-                app.nameEn?.let { en ->
+                app.localizedSecondaryName(language)?.let { en ->
                     Text(
                         text = en,
                         color = Color.White.copy(alpha = 0.62f),
@@ -761,7 +766,7 @@ fun TvEditorialCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
-                    text = app.name,
+                    text = app.localizedName(language),
                     color = TvColors.OnSurface,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -787,7 +792,8 @@ fun TvChartRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val language = LocalAppLanguage.current
+    val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.03f else 1f,
@@ -836,7 +842,7 @@ fun TvChartRow(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = app.name,
+                text = app.localizedName(language),
                 color = Color(0xFFF5F5F7),
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -857,7 +863,7 @@ fun TvChartRow(
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
             Text(
-                text = "获取",
+                text = LocalAppStrings.current.getButton,
                 color = if (focused) Color(0xFF0A0A0C) else Color(0xFFF5F5F7),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -872,7 +878,8 @@ fun TvIconShelfCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val language = LocalAppLanguage.current
+    val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.07f else 1f,
@@ -910,7 +917,7 @@ fun TvIconShelfCard(
         }
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = app.name,
+                text = app.localizedName(language),
                 color = if (focused) Color.White else TvColors.OnSurface,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,

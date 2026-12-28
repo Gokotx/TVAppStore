@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.Color as AndroidColor
 import androidx.compose.ui.graphics.Color
 import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.ui.i18n.AppLanguage
+import com.tvappstore.tv.ui.i18n.localizedCategoryLabel
+import com.tvappstore.tv.ui.i18n.localizedName
 
 data class ArtworkPalette(
     val start: Color,
@@ -15,22 +18,6 @@ data class ArtworkPalette(
 )
 
 object TvArtwork {
-    private val categoryNames = mapOf(
-        "media-center" to "媒体中心",
-        "video-player" to "视频播放",
-        "streaming" to "在线串流",
-        "iptv" to "IPTV 直播",
-        "launcher" to "桌面启动器",
-        "browser" to "电视浏览器",
-        "file-manager" to "文件管理",
-        "games" to "游戏串流",
-        "system-tools" to "系统工具",
-        "music" to "影音音乐",
-    )
-
-    fun categoryLabel(categoryId: String?): String =
-        categoryNames[categoryId] ?: "开源应用"
-
     fun primaryCategoryId(app: AppEntry): String? =
         app.categories.firstOrNull { it.isPrimary }?.id ?: app.categories.firstOrNull()?.id
 
@@ -123,9 +110,9 @@ object TvArtwork {
         )
     }
 
-    fun paletteFor(app: AppEntry): ArtworkPalette {
+    fun paletteFor(app: AppEntry, language: AppLanguage): ArtworkPalette {
         val catId = primaryCategoryId(app)
-        val catName = categoryLabel(catId)
+        val catName = localizedCategoryLabel(catId, language)
         val key = app.id.lowercase()
         val monogram = when {
             "jellyfin" in key -> "JF"
@@ -139,7 +126,7 @@ object TvArtwork {
             "mytv" in key -> "TV"
             "halo" in key -> "HT"
             "amaze" in key -> "AZ"
-            else -> (app.nameEn ?: app.name).take(2).uppercase()
+            else -> app.localizedName(language).take(2).uppercase()
         }
 
         // Neutral initial fallback while the icon loads (avoids flashing blue before real sampling)

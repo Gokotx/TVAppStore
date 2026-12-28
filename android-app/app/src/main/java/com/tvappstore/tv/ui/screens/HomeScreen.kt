@@ -102,7 +102,10 @@ import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
 
 import com.tvappstore.tv.ui.components.backdropBlurIfSupported
+import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.i18n.localizedName
+import com.tvappstore.tv.ui.i18n.localizedSummary
 import com.tvappstore.tv.ui.theme.TvColors
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -125,6 +128,7 @@ fun HomeScreen(
     onRefresh: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
     val featured = remember(apps) { apps.filter { it.featured }.ifEmpty { apps.take(3) } }
     val editorialApps = remember(apps, featured) {
         val heroIds = featured.map { it.id }.toSet()
@@ -156,7 +160,7 @@ fun HomeScreen(
 
     var heroSlideDirection by remember { mutableIntStateOf(1) }
     val activeHero = featured.getOrNull(heroIndex % featured.size.coerceAtLeast(1))
-    val heroPalette = remember(activeHero?.id) { activeHero?.let { TvArtwork.paletteFor(it) } }
+    val heroPalette = remember(activeHero?.id, language) { activeHero?.let { TvArtwork.paletteFor(it, language) } }
     val targetAmbientGlow = heroPalette?.accentGlow ?: Color(0xFF0A84FF)
     LaunchedEffect(targetAmbientGlow) {
         onAmbientTintChange(targetAmbientGlow)
@@ -326,7 +330,7 @@ fun HomeScreen(
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         TvSectionTitle(
                             title = strings.shelfEditorial,
-                            subtitle = "更多高星开源电视应用",
+                            subtitle = strings.shelfEditorialSubtitle,
                         )
                         LazyRow(
                             state = editorialRowState,
@@ -510,7 +514,9 @@ private fun HeroShowcaseBanner(
     onNextHero: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val palette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val strings = LocalAppStrings.current
+    val language = LocalAppLanguage.current
+    val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
     var cardFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)
 
@@ -587,7 +593,8 @@ private fun HeroShowcaseBanner(
             label = "heroArtworkTransition",
             modifier = Modifier.fillMaxSize(),
         ) { targetApp ->
-            val targetPalette = remember(targetApp.id) { TvArtwork.paletteFor(targetApp) }
+            val targetLanguage = LocalAppLanguage.current
+            val targetPalette = remember(targetApp.id, targetLanguage) { TvArtwork.paletteFor(targetApp, targetLanguage) }
             val heroUrl = targetApp.media.hero ?: targetApp.media.banner ?: targetApp.media.screenshots.firstOrNull()?.url
             val context = LocalContext.current
             var heroImgLoaded by remember(heroUrl) { mutableStateOf(false) }
@@ -629,7 +636,7 @@ private fun HeroShowcaseBanner(
                                 .crossfade(true)
                                 .build()
                         },
-                        contentDescription = targetApp.name,
+                        contentDescription = targetApp.localizedName(targetLanguage),
                         contentScale = ContentScale.Crop,
                         onSuccess = { heroImgLoaded = true },
                         onError = { heroImgLoaded = false },
@@ -715,7 +722,8 @@ private fun HeroShowcaseBanner(
             label = "hero3dIconTransition",
             modifier = Modifier.fillMaxSize(),
         ) { targetApp ->
-            val targetPalette = remember(targetApp.id) { TvArtwork.paletteFor(targetApp) }
+            val targetLanguage = LocalAppLanguage.current
+            val targetPalette = remember(targetApp.id, targetLanguage) { TvArtwork.paletteFor(targetApp, targetLanguage) }
             val seed = remember(targetApp.id) { abs(targetApp.id.hashCode()) }
             val baseRotZ = remember(seed) { ((seed % 15) - 7).toFloat() * 1.3f }
             val baseRotY = remember(seed) { if (seed % 2 == 0) -16f else 14f }
@@ -858,7 +866,8 @@ private fun HeroShowcaseBanner(
                 },
                 label = "heroTextTransition",
             ) { targetApp ->
-                val targetPalette = remember(targetApp.id) { TvArtwork.paletteFor(targetApp) }
+                val targetLanguage = LocalAppLanguage.current
+                val targetPalette = remember(targetApp.id, targetLanguage) { TvArtwork.paletteFor(targetApp, targetLanguage) }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -871,7 +880,7 @@ private fun HeroShowcaseBanner(
                                 .background(targetPalette.accentGlow),
                         )
                         Text(
-                            text = "编辑严选 · ${targetPalette.categoryLabel}",
+                            text = "${strings.heroEditorialPrefix} · ${targetPalette.categoryLabel}",
                             color = TvColors.OnSurfaceSecondary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -879,7 +888,7 @@ private fun HeroShowcaseBanner(
                         )
                     }
                     Text(
-                        text = targetApp.name,
+                        text = targetApp.localizedName(targetLanguage),
                         color = Color.White,
                         fontSize = 36.sp,
                         fontWeight = FontWeight.Bold,
@@ -888,7 +897,7 @@ private fun HeroShowcaseBanner(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        text = targetApp.summary,
+                        text = targetApp.localizedSummary(targetLanguage),
                         color = Color.White.copy(alpha = 0.80f),
                         fontSize = 15.sp,
                         lineHeight = 21.sp,
@@ -899,7 +908,7 @@ private fun HeroShowcaseBanner(
             }
             Spacer(modifier = Modifier.height(6.dp))
             TvPillButton(
-                label = "查看详情",
+                label = strings.viewDetails,
                 primary = true,
                 onClick = onOpenDetail,
             )

@@ -2,6 +2,9 @@ package com.tvappstore.tv.download
 
 import com.tvappstore.tv.install.ApkVerificationResult
 import com.tvappstore.tv.install.ApkVerifier
+import com.tvappstore.tv.ui.i18n.AppLanguage
+import com.tvappstore.tv.ui.i18n.stringsFor
+import com.tvappstore.tv.ui.i18n.verificationLabelFor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +34,7 @@ import java.util.concurrent.atomic.AtomicLong
 class ApkDownloadEngine(
     private val downloadDir: File,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val languageProvider: () -> AppLanguage = { AppLanguage.EN },
 ) {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -109,7 +113,7 @@ class ApkDownloadEngine(
                 // Keep PAUSED/CANCELLED/restarted status set by the caller.
             } catch (e: Exception) {
                 updateTaskIfCurrent(taskId, runId) { prev ->
-                    prev?.copy(status = DownloadStatus.FAILED, errorMessage = e.message ?: "下载失败")
+                    prev?.copy(status = DownloadStatus.FAILED, errorMessage = stringsFor(languageProvider()).downloadFailed)
                 }
             } finally {
                 activeCalls.remove(taskId)
@@ -216,11 +220,13 @@ class ApkDownloadEngine(
         if (!isCurrentRun(taskId, runId)) return
         if (verify is ApkVerificationResult.SizeMismatch || verify is ApkVerificationResult.HashMismatch) {
             partFile.delete()
+            val language = languageProvider()
+            val strings = stringsFor(language)
             updateTaskIfCurrent(taskId, runId) { prev ->
                 prev?.copy(
                     status = DownloadStatus.FAILED,
                     verificationStatus = verify.label,
-                    errorMessage = "APK 校验失败：${verify.label}",
+                    errorMessage = strings.verifyFailed(verificationLabelFor(verify.label, language)),
                 )
             }
             return
@@ -228,7 +234,7 @@ class ApkDownloadEngine(
 
         if (finalFile.exists()) finalFile.delete()
         if (!partFile.renameTo(finalFile)) {
-            error("Failed to atomically move downloaded APK to final path")
+            error(stringsFor(languageProvider()).downloadFailed)
         }
 
         updateTaskIfCurrent(taskId, runId) { prev ->

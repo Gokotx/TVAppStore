@@ -38,6 +38,7 @@ import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvEditorialCard
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
+import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.TvColors
 
 @Composable
@@ -54,6 +55,7 @@ fun SearchScreen(
     listStateOverride: androidx.compose.foundation.lazy.LazyListState? = null,
     onBack: () -> Unit,
 ) {
+    val strings = LocalAppStrings.current
     var query by remember { mutableStateOf("") }
     val hasQuery = query.isNotBlank()
     val rows = remember(apps, hasQuery) { if (hasQuery) apps.chunked(3) else emptyList() }
@@ -104,7 +106,7 @@ fun SearchScreen(
                     onQueryChange(it)
                 },
                 placeholder = {
-                    Text("搜索中文、英文、拼音、首字母或包名", color = TvColors.OnSurfaceMuted)
+                    Text(strings.searchPlaceholder, color = TvColors.OnSurfaceMuted)
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
@@ -137,13 +139,13 @@ fun SearchScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         Text(
-                            text = "输入关键词开始搜索",
+                            text = strings.searchEmptyTitle,
                             color = TvColors.OnSurfaceSecondary,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Medium,
                         )
                         Text(
-                            text = "支持中文、英文、拼音、首字母或包名",
+                            text = strings.searchEmptyHint,
                             color = TvColors.OnSurfaceMuted,
                             fontSize = 14.sp,
                         )
@@ -153,7 +155,7 @@ fun SearchScreen(
         } else {
             item {
                 Text(
-                    text = "搜索结果（${apps.size}）",
+                    text = strings.searchResults(apps.size),
                     color = TvColors.OnSurface,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -169,7 +171,7 @@ fun SearchScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = "未找到匹配的应用",
+                            text = strings.searchNoResults,
                             color = TvColors.OnSurfaceMuted,
                             fontSize = 15.sp,
                         )
