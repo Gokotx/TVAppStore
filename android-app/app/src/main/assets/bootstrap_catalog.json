@@ -1,0 +1,4591 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": 8,
+  "generatedAt": "2026-12-28T01:41:08Z",
+  "contentHash": "sha256:172e28f6b29fa5ac1b2ec84c1a8d480e846a84e908a8036537700b104fc20bef",
+  "signature": null,
+  "categories": [
+    {
+      "id": "media-center",
+      "name": "媒体中心",
+      "nameEn": "Media Center",
+      "order": 10
+    },
+    {
+      "id": "video-player",
+      "name": "视频播放",
+      "nameEn": "Video Player",
+      "order": 20
+    },
+    {
+      "id": "streaming",
+      "name": "在线串流",
+      "nameEn": "Streaming",
+      "order": 30
+    },
+    {
+      "id": "iptv",
+      "name": "IPTV 直播",
+      "nameEn": "IPTV",
+      "order": 40
+    },
+    {
+      "id": "launcher",
+      "name": "桌面启动器",
+      "nameEn": "Launcher",
+      "order": 50
+    },
+    {
+      "id": "browser",
+      "name": "电视浏览器",
+      "nameEn": "TV Browser",
+      "order": 60
+    },
+    {
+      "id": "file-manager",
+      "name": "文件管理",
+      "nameEn": "File Manager",
+      "order": 70
+    },
+    {
+      "id": "games",
+      "name": "游戏串流",
+      "nameEn": "Games",
+      "order": 80
+    },
+    {
+      "id": "system-tools",
+      "name": "系统工具",
+      "nameEn": "System Tools",
+      "order": 90
+    }
+  ],
+  "featuredCollections": [
+    {
+      "id": "real-tv-picks",
+      "title": "精选开源 TV 应用",
+      "subtitle": "来自 GitHub 实时抓取与 Manifest 证据核验",
+      "appIds": [
+        "jellyfin-androidtv",
+        "smarttube",
+        "nova-video-player",
+        "moonlight-android",
+        "halo-tv"
+      ]
+    }
+  ],
+  "apps": [
+    {
+      "id": "jellyfin-androidtv",
+      "packageName": "org.jellyfin.androidtv",
+      "name": "Jellyfin for Android TV",
+      "nameEn": "Jellyfin TV",
+      "summary": "Android TV Client for Jellyfin",
+      "description": "Jellyfin for Android TV\nPart of the Jellyfin Project\n\nJellyfin for Android TV is a Jellyfin client for Android TV, Nvidia Shield, and Amazon Fire TV devices. We welcome all contributions and pull\nrequests! If you have a larger feature in mind please open an issue so we can discuss the implementation before you start.\n\nThe app uses Gradle and requires the Android SDK. We recommend using Android Studio, which includes all required dependencies, for\ndevelopment and building. For manual building without Android Studio…",
+      "developer": "jellyfin",
+      "website": "https://jellyfin.org",
+      "repository": "https://github.com/jellyfin/jellyfin-androidtv",
+      "license": "GPL-2.0",
+      "categories": [
+        {
+          "id": "media-center",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-tv",
+        "java",
+        "jellyfin",
+        "kotlin"
+      ],
+      "pinyin": "jellyfin",
+      "pinyinInitials": "jf",
+      "popularity": {
+        "stars": 4850,
+        "forks": 1186,
+        "watchers": 53,
+        "openIssues": 365
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-androidtv/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-androidtv/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-androidtv/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-androidtv/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/jellyfin/jellyfin-androidtv/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "jellyfin/jellyfin-androidtv",
+          "url": "https://github.com/jellyfin/jellyfin-androidtv",
+          "repoFullName": "jellyfin/jellyfin-androidtv",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "org.jellyfin.androidtv",
+          "url": "https://f-droid.org/packages/org.jellyfin.androidtv/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.20.3",
+          "versionCode": null,
+          "publishedAt": "2026-12-22T13:46:09Z",
+          "changelog": "If you appreciate my work, you can show your support with a [donation through Buy Me a Coffee](https://buymeacoffee.com/nielsvanvelzen) or [GitHub sponsors](https://github.com/sponsors/nielsvanvelzen). Your support helps me continue improving and growing the app. Thank you!\r\n\r\n## 💥 Crash fixes\r\n\r\n- Unbind grid view when closing BrowseGridFragment #6098, by [@nielsvanvelzen](https://github.com/nielsvanvelzen)\r\n\r\n## 🔧 Bugfixes\r\n\r\n- Fix FullDetailsFragment stale versions menu #6083, by [@nielsvanvelzen](https://github.com/nielsvanvelzen)\r\n- Fix in\\-app screensaver not starting after switching users #6090, by [@thomasmillercf](https://github.com/thomasmillercf)\r\n- Stop screensaver from polling in the background #6100, by [@dihmandrake](https://github.com/dihmandrake)\r\n\r\n## 🏗️ Enhancements\r\n\r\n- Keep Dolby Vision when the server remuxes the video #6062, by [@NotTimm](https://github.com/NotTimm)\r\n- Use asynchronous library preference loading in BrowseGridFragment #6077, by [@nielsvanvelzen](https://github.com/nielsvanvelzen)\r\n\r\n## 📈 Dependency updates\r\n\r\n- androidx\\.media3 → v1\\.11\\.2 (#6112)\r\n\r\n## Contributors\r\n\r\n- [@nielsvanvelzen](https://github.com/nielsvanvelzen)\r\n- [@NotTimm](https:",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/jellyfin/jellyfin-androidtv/releases/tag/v0.20.3",
+          "assets": [
+            {
+              "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.3/jellyfin-androidtv-v0.20.3-debug.apk",
+              "fileName": "jellyfin-androidtv-v0.20.3-debug.apk",
+              "sizeBytes": 51474423,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "38e23e09bec3b5a8f1353c81604c7fe2824a5c925e4ceee107201527bdaed5f1",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/jellyfin/jellyfin-androidtv/releases/download/v0.20.3/jellyfin-androidtv-v0.20.3-release.apk",
+              "fileName": "jellyfin-androidtv-v0.20.3-release.apk",
+              "sizeBytes": 29957351,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "db5c41231de546b9444c2a24d4c6b754f8479ce40bdfce1928ee3261fa00914a",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/icon_WNAOP6fEejq3JZi4eaiyummteKMOE_-M95RYCVQtFro=.png",
+        "tile": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/1.png",
+            "source": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/1.png",
+            "license": "GPL-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/2.png",
+            "source": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/2.png",
+            "license": "GPL-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/3.png",
+            "source": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/phoneScreenshots/3.png",
+            "license": "GPL-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/tvScreenshots/1.png",
+            "license": "GPL-2.0",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": true,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-27T15:29:28Z",
+      "permissions": [
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.android.providers.tv.permission.READ_EPG_DATA",
+        "org.jellyfin.androidtv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "id": "smarttube",
+      "packageName": "org.smarttube.stable",
+      "name": "SmartTube",
+      "nameEn": "SmartTube",
+      "summary": "Browse media content with your own rules on Android TV",
+      "description": "[](https://f-droid.org/packages/app.smarttube.fdroid/)\n[](https://github.com/yuliskov/SmartTube/releases)\n\nMy development environment was infected by unknown malicious software, as a result of which a few builds may have been affected. Once the issue was detected, I secured everything with a full disk wipe, restored a clean setup, and now all builds are scanned with VirusTotal. The F-Droid version will also be verified before release.\n\nPublic keys may have been compromised, which is why I am sharing this issue. Yo…",
+      "developer": "yuliskov",
+      "website": "https://smarttubeapp.github.io",
+      "repository": "https://github.com/yuliskov/SmartTube",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-tv",
+        "android-tv-box",
+        "java",
+        "kotlin",
+        "retrofit2",
+        "rxjava-android"
+      ],
+      "pinyin": "smarttube",
+      "pinyinInitials": "st",
+      "popularity": {
+        "stars": 37619,
+        "forks": 2459,
+        "watchers": 297,
+        "openIssues": 907
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "yuliskov/SmartTube",
+          "url": "https://github.com/yuliskov/SmartTube",
+          "repoFullName": "yuliskov/SmartTube",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "32.99s",
+          "versionCode": null,
+          "publishedAt": "2026-12-18T10:20:27Z",
+          "changelog": "- Casting: fix pairing code generation\r\n- Misc fixes\r\n\r\nDownloader code: **28544** |  [F-Droid](https://f-droid.org/packages/app.smarttube.fdroid/) | [Translation](https://jtbrinkmann.de/tools/android-strings.xml-translator.html)\n\t\t\t\n## 🛡️ VirusTotal Analysis\n\n| Build Variant | VirusTotal Status | Detailed Report |\n| :--- | :--- | :--- |\n| [SmartTube_stable_32.99_arm64-v8a.apk](https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk) | [![](https://badges.cssnr.com/vt/id/d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba?start=green&end=red&n=8&v=1797589390)](https://www.virustotal.com/gui/file/d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba/detection) | [View Report](https://www.virustotal.com/gui/file/d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba/detection) |\n| [SmartTube_stable_32.99_armeabi-v7a.apk](https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_armeabi-v7a.apk) | [![](https://badges.cssnr.com/vt/id/56b88d0f5c572687259b939cc94fdf1043eafce1611a6fde538d175adf87dd14?start=green&end=red&n=8&v=1797589390)](https://www.virustotal.com/gui/file/56b88d0f5c",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/yuliskov/SmartTube/releases/tag/32.99s",
+          "assets": [
+            {
+              "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_arm64-v8a.apk",
+              "fileName": "SmartTube_stable_32.99_arm64-v8a.apk",
+              "sizeBytes": 26895008,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "d67be74193e4682a8d5c1287b6ebd5bae92f935036a63e5c0cdcdcf2faa167ba",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_armeabi-v7a.apk",
+              "fileName": "SmartTube_stable_32.99_armeabi-v7a.apk",
+              "sizeBytes": 25681348,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "56b88d0f5c572687259b939cc94fdf1043eafce1611a6fde538d175adf87dd14",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_universal.apk",
+              "fileName": "SmartTube_stable_32.99_universal.apk",
+              "sizeBytes": 35557414,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "d488c752e1b44b04dcc0e557603ffbd45515840709aff853786da20e3b0342ff",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/yuliskov/SmartTube/releases/download/32.99s/SmartTube_stable_32.99_x86.apk",
+              "fileName": "SmartTube_stable_32.99_x86.apk",
+              "sizeBytes": 28559726,
+              "abis": [
+                "x86"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "336a531f9f27d23e2478605991ffe42752690f7fe0f809866756eda43db1d243",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/yuliskov/SmartTube/master/smarttubetv/src/ststable/res/mipmap-nodpi-v30/app_icon.png",
+        "tile": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/browse_home.png",
+        "banner": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/browse_home.png",
+        "hero": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/browse_home.png",
+        "screenshots": [
+          {
+            "url": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/browse_home.png",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/browse_home.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/new/V3GHGvWprmdE1w.jpg",
+            "source": "https://raw.githubusercontent.com/yuliskov/SmartTube/HEAD/images/new/V3GHGvWprmdE1w.jpg",
+            "license": "MIT",
+            "width": 720,
+            "height": 469
+          }
+        ]
+      },
+      "featured": true,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-27T16:17:21Z",
+      "permissions": [
+        "${applicationId}.ACCESS_VIDEO_DATA",
+        "android.permission.INTERNET",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.POST_NOTIFICATIONS"
+      ]
+    },
+    {
+      "id": "nova-video-player",
+      "packageName": "org.courville.nova",
+      "name": "Nova Video Player",
+      "nameEn": "Nova Video Player",
+      "summary": "NOVA opeN sOurce Video plAyer: main repository to build them all",
+      "description": "NOVA 是一个专为平板、手机和安卓电视设计的开源视频播放器。 https://github.com/nova-video-player/aos-AVP\n\n全功能播放器：\n- 从您的电脑、服务器(FTP、SFTP、WebDAV)、NAS(SMB、UPnP)上播放视频\n- 从外置USB存储器上播放视频\n- 可以将来自全部媒体源的视频整合进一个单独的多媒体收藏库\n- 自动在线获取电影和连续剧的剧情说明以及海报和背景墙\n- 内置字幕下载功能\n\n最佳播放器：\n- 硬件视频解码加速，适用于绝大部分设备和视频格式\n- 支持多音频流和多字幕\n- 支持的文件格式：MKV、MP4、AVI、WMV、FLV等\n- 支持的字幕文件格式：SRT、SUB、ASS、SMI等\n\n适合电视的界面：\n- 适合于安卓电视的专用用户界面\n- 在支持的硬件上实现AC3/DTS直通(HDMI或S/PDIF)：Nexus Player、NVidia SHIELD TV、 基于Rockchip和AmLogic的电视盒子\n- 支持适用于3D电视的左-右和上-下3D格式播放\n- 包含音频增强模式可增大音量\n- 包含夜晚模式可动态调整音量\n\n自在浏览文件：\n- 迅速访问最近加…",
+      "developer": "nova-video-player",
+      "website": null,
+      "repository": "https://github.com/nova-video-player/aos-AVP",
+      "license": "Apache-2.0",
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "archos",
+        "nova",
+        "open-source",
+        "player",
+        "video"
+      ],
+      "pinyin": "nova shipin bofangqi",
+      "pinyinInitials": "nvp",
+      "popularity": {
+        "stars": 4915,
+        "forks": 303,
+        "watchers": 48,
+        "openIssues": 1024
+      },
+      "compatibility": {
+        "level": "T3",
+        "score": 50,
+        "confidence": 0.45,
+        "summary": "来自 GitHub 实时元数据，暂未自动定位到主 AndroidManifest.xml",
+        "evidence": [
+          {
+            "code": "GITHUB_METADATA",
+            "content": "GitHub 开源仓库：nova-video-player/aos-AVP（★ 4915）",
+            "source": "https://github.com/nova-video-player/aos-AVP",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "MANIFEST_NOT_LOCATED",
+            "content": "未在预设路径找到 AndroidManifest.xml，需进一步分析 APK 或子模块。",
+            "source": "https://github.com/nova-video-player/aos-AVP",
+            "method": "metadata",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "nova-video-player/aos-AVP",
+          "url": "https://github.com/nova-video-player/aos-AVP",
+          "repoFullName": "nova-video-player/aos-AVP",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "org.courville.nova",
+          "url": "https://f-droid.org/packages/org.courville.nova/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "6.6.16",
+          "versionCode": null,
+          "publishedAt": "2026-12-18T21:41:39Z",
+          "changelog": "- Fix crash when opening videos shared from other apps through protected content providers\r\n- Improve playback and metadata reading of files opened from other apps\r\n- Fix player issue when the video surface is lost while playback is starting\r\n- Keep content file paths out of warning logs for better privacy",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/nova-video-player/aos-AVP/releases/tag/v6.6.16",
+          "assets": [
+            {
+              "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.16/org.courville.nova-2678156-6.6.16-20261218.2236-arm64-v8a-release.apk",
+              "fileName": "org.courville.nova-2678156-6.6.16-20261218.2236-arm64-v8a-release.apk",
+              "sizeBytes": 33697829,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "a3643888ed0a5a5f68d18348a144c1b39957191dc6eaa317c7f2ae992591f869",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.16/org.courville.nova-2678156-6.6.16-20261218.2236-armeabi-v7a-release.apk",
+              "fileName": "org.courville.nova-2678156-6.6.16-20261218.2236-armeabi-v7a-release.apk",
+              "sizeBytes": 30686461,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "c274abb452fb34de0b65044d0d9e25c4fb50f7ba29b3977111f4b53db9458890",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.16/org.courville.nova-2678156-6.6.16-20261218.2236-universal-release.apk",
+              "fileName": "org.courville.nova-2678156-6.6.16-20261218.2236-universal-release.apk",
+              "sizeBytes": 94836179,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "3b15e7d54ea154af25154d8ec24cafc237994bc4e51101be6e6679eb4daca102",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.16/org.courville.nova-2678156-6.6.16-20261218.2236-x86-release.apk",
+              "fileName": "org.courville.nova-2678156-6.6.16-20261218.2236-x86-release.apk",
+              "sizeBytes": 33449990,
+              "abis": [
+                "x86"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "8b9f4b7f64f2383d3e3ad1aa3fd297b9be4cdd7070e615597d2cabb97ac1a608",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/nova-video-player/aos-AVP/releases/download/v6.6.16/org.courville.nova-2678156-6.6.16-20261218.2236-x86_64-release.apk",
+              "fileName": "org.courville.nova-2678156-6.6.16-20261218.2236-x86_64-release.apk",
+              "sizeBytes": 34571704,
+              "abis": [
+                "x86_64"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "9f18a4d55f64922318e3bc9aafa6acdc84edce96a327561578e5bbf9b7e08abe",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/org.courville.nova/en-US/icon_zuL8sdxB35i-QZZODAniBRsOGrv_S2VAywCV5wGbknc=.png",
+        "tile": "https://f-droid.org/repo/org.courville.nova/en-US/phoneScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/org.courville.nova/en-US/phoneScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/org.courville.nova/en-US/phoneScreenshots/1.png",
+        "screenshots": []
+      },
+      "featured": true,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-20T14:38:45Z",
+      "permissions": [
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.USB_PERMISSION",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK",
+        "android.permission.INTERNET",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.BROADCAST_STICKY",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.android.providers.tv.permission.READ_EPG_DATA",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "android.permission.RECORD_AUDIO",
+        "org.courville.nova.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "id": "moonlight-android",
+      "packageName": "com.limelight",
+      "name": "Moonlight",
+      "nameEn": "Moonlight Game Streaming",
+      "summary": "GameStream client for Android",
+      "description": "This app streams games, programs, or your full desktop from your PC or Sunshine on your local network or the Internet. Mouse, keyboard, and controller input is sent from your Android device to the PC.\n\nStreaming performance may vary based on your client device and network setup. HDR requires an HDR10-capable device, a GPU that can encode HEVC Main 10, and an HDR10-enabled game.\n\n'''Features'''\n* Open-source and completely free (no ads, IAPs, or \"Pro\")\n* Streams games purchased from any store\n* Works on your home n…",
+      "developer": "moonlight-stream",
+      "website": null,
+      "repository": "https://github.com/moonlight-stream/moonlight-android",
+      "license": "GPL-3.0",
+      "categories": [
+        {
+          "id": "games",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android-app",
+        "android-tv-apps",
+        "gamestream",
+        "moonlight",
+        "nvidia"
+      ],
+      "pinyin": "moonlight",
+      "pinyinInitials": "ml",
+      "popularity": {
+        "stars": 7939,
+        "forks": 2078,
+        "watchers": 104,
+        "openIssues": 437
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/moonlight-stream/moonlight-android/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "moonlight-stream/moonlight-android",
+          "url": "https://github.com/moonlight-stream/moonlight-android",
+          "repoFullName": "moonlight-stream/moonlight-android",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "com.limelight",
+          "url": "https://f-droid.org/packages/com.limelight/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "12.2",
+          "versionCode": null,
+          "publishedAt": "2026-09-12T19:28:27Z",
+          "changelog": "- Updated target API to Android 16\r\n- Added support for keyboard capture on Android 16.1 and later\r\n- Added mappings for newer keycodes (like F13-F24)\r\n- Fixed crashes and ANRs when using gamepads with RGB LEDs\r\n- Fixed '+' key on the virtual keyboard\r\n- Fixed crash on Meta Quest\r\n- Improved Xbox controller support using the built-in USB driver\r\n- Updated dependencies to the latest versions\r\n- Updated translations",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/moonlight-stream/moonlight-android/releases/tag/v12.2",
+          "assets": [
+            {
+              "url": "https://github.com/moonlight-stream/moonlight-android/releases/download/v12.2/app-nonRoot-release.apk",
+              "fileName": "app-nonRoot-release.apk",
+              "sizeBytes": 11137885,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "a871f6190365386ef3ac5722a016d4da015ee1555631ec257f6e5dc3f4a45fe0",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/moonlight-stream/moonlight-android/releases/download/v12.2/app-root-release.apk",
+              "fileName": "app-root-release.apk",
+              "sizeBytes": 11157359,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "08ef7ce407476a20f1f4d926cc035d88ab8080241a2ee1be8bda9268ac26c7df",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.limelight/en-US/icon_DJmnYRYXcS7g8UuiucuAUAvcERFj-WviJRJbXb1Hkmg=.png",
+        "tile": "https://f-droid.org/repo/com.limelight/en-US/phoneScreenshots/1-pc.png",
+        "banner": "https://f-droid.org/repo/com.limelight/en-US/phoneScreenshots/1-pc.png",
+        "hero": "https://f-droid.org/repo/com.limelight/en-US/phoneScreenshots/1-pc.png",
+        "screenshots": []
+      },
+      "featured": true,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T23:48:28Z",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.VIBRATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CAPTURE_KEYBOARD",
+        "com.android.providers.tv.permission.READ_EPG_DATA",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE"
+      ]
+    },
+    {
+      "id": "tv-bro",
+      "packageName": "com.phlox.tvwebbrowser",
+      "name": "TV Bro",
+      "nameEn": "TV Bro Browser",
+      "summary": "Simple web browser for android optimized to use with TV remote",
+      "description": "Simple web browser optimized to use with TV remote\n\n- working with TV remote\n- tabs and bookmarks support\n- voice search support\n- switch user agent support\n- use Android builtin web rendering engine (WebKit/Blink based)\n- built-in download manager\n- browsing history\n\n- https://forum.xda-developers.com/android/apps-games/tv-bro-browser-android-based-tvs-t3545295",
+      "developer": "truefedex",
+      "website": "https://tvbro.phlox.dev",
+      "repository": "https://github.com/truefedex/tv-bro",
+      "license": "BSD-3-Clause",
+      "categories": [
+        {
+          "id": "browser",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "pinyin": "tv bro liulanqi",
+      "pinyinInitials": "tb",
+      "popularity": {
+        "stars": 2068,
+        "forks": 222,
+        "watchers": 28,
+        "openIssues": 75
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "truefedex/tv-bro",
+          "url": "https://github.com/truefedex/tv-bro",
+          "repoFullName": "truefedex/tv-bro",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "3.2.0",
+          "versionCode": null,
+          "publishedAt": "2026-12-11T21:15:42Z",
+          "changelog": "* Customizable TV bar: choose its buttons, their order and the rows of the ⋮ menu in Settings\n* The TV bar can open with the focus on Back or on the button used last\n* More actions can get keys: Click at the cursor, Bookmarks, History, Downloads, Settings and others\n* Asks before downloading a file a page starts (can be turned off in Settings)\n* Lower memory use: on devices with little RAM, tabs in the background are unloaded\n* Links opened in other apps are kept in the history and shown as visited\n* The right mouse button goes back again (can be turned off in Settings)\n* WebView version: http images and videos of https pages load as in Chrome\n* GeckoView version: third-party cookies are kept apart for each site\n* Voice search waits until offline recognizers are ready\n* Kids profile: \"Who is watching?\" is asked each time the lock delay has passed\n* Fixed: the WebView version crashed on Fire TV devices\n* Fixed: videos in player frames of other sites did not open in TV Bro player or failed to load\n* Bugfixes and minor UI improvements",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/truefedex/tv-bro/releases/tag/v3.2.0",
+          "assets": [
+            {
+              "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoExcluded.apk",
+              "fileName": "tvbro-3.2.0-generic-geckoExcluded.apk",
+              "sizeBytes": 4123317,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "4e610697825f57b468c5da13a66b9473411d0a39282d2cf4759ca475613de510",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-arm64-v8a.apk",
+              "fileName": "tvbro-3.2.0-generic-geckoIncluded-arm64-v8a.apk",
+              "sizeBytes": 194800933,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "b0fc056f029a9fbb727d1f2a3b6fe08c6ffd0f781ef95b653bdac26cb1763e45",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-armeabi-v7a.apk",
+              "fileName": "tvbro-3.2.0-generic-geckoIncluded-armeabi-v7a.apk",
+              "sizeBytes": 156286255,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "0d253799813b051dda4cb4196ff034c4fa7cdd1cbbdb56bc119706ed9e7a76c1",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/truefedex/tv-bro/releases/download/v3.2.0/tvbro-3.2.0-generic-geckoIncluded-x86_64.apk",
+              "fileName": "tvbro-3.2.0-generic-geckoIncluded-x86_64.apk",
+              "sizeBytes": 214192926,
+              "abis": [
+                "x86_64"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "056be4720051fe68aa9963fcf9ff98d9128a6366a44395976b75d333ed4985ea",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+        "tile": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/res/mipmap-xxxhdpi/banner.webp",
+        "banner": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/res/mipmap-xxxhdpi/banner.webp",
+        "hero": "https://raw.githubusercontent.com/truefedex/tv-bro/master/app/src/main/res/mipmap-xxxhdpi/banner.webp",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-12T16:19:27Z",
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA"
+      ]
+    },
+    {
+      "id": "aerial-views",
+      "packageName": "com.neilturner.aerialviews",
+      "name": "Aerial Views",
+      "nameEn": "Aerial Views Screensaver",
+      "summary": "A screensaver for Android TV devices including Google TV, Nvidia Shield, and Fire TV. Inspired by Apple TV's video screensaver.",
+      "description": "A screensaver for Android/Google TV devices and phones including Nvidia Shield, Fire TV, and Google TV Streamer.\n\nInspired by Apple TV's beautiful video screensaver!\n\n*Please read if you have an Nvidia Shield or a recent Google TV device.*",
+      "developer": "theothernt",
+      "website": null,
+      "repository": "https://github.com/theothernt/AerialViews",
+      "license": null,
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-tv",
+        "chromecast",
+        "exoplayer2",
+        "google-tv",
+        "kotlin",
+        "media3-exoplayer",
+        "nvidia-shield",
+        "screensaver"
+      ],
+      "pinyin": "aerial views pingbao",
+      "pinyinInitials": "av",
+      "popularity": {
+        "stars": 1277,
+        "forks": 107,
+        "watchers": 15,
+        "openIssues": 13
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "theothernt/AerialViews",
+          "url": "https://github.com/theothernt/AerialViews",
+          "repoFullName": "theothernt/AerialViews",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.9.1",
+          "versionCode": null,
+          "publishedAt": "2026-12-10T11:31:06Z",
+          "changelog": "This is a smaller release with some internal changes and several fixes\r\n\r\n### New features\r\n* The GitHub release of the app now has an auto update feature (Settings > About)\r\n* Added video proxy so that Apple videos will work again with Projectivy video wallpapers\r\n\r\n### Fixes and improvements\r\n* Fixed a bug that caused each photo to have a 30 sec. delay before appearing from a Samba share\r\n* Fixed an issue with HLS streams not working properly as a Custom Feed\r\n* Fixed lifecycle issue with DreamService\r\n* Fixed an issue with network state detection\r\n* Several other bug fixes, and changes to guard against future issues\r\n\r\nThis version is likely to appear on the Google Play and Amazon Appstore in a few days or so",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/theothernt/AerialViews/releases/tag/1.9.1",
+          "assets": [
+            {
+              "url": "https://github.com/theothernt/AerialViews/releases/download/1.9.1/aerial-views-1.9.1.apk",
+              "fileName": "aerial-views-1.9.1.apk",
+              "sizeBytes": 10052800,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "304ebd233ce814125c6228dd99eeb7a28ff7017b85824e11a2550d6efc8c755b",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/theothernt/AerialViews/master/app/src/main/ic_launcher-playstore.png",
+        "tile": null,
+        "banner": null,
+        "hero": null,
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T17:24:55Z",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_MEDIA_LOCATION",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.ACCESS_LOCAL_NETWORK",
+        "android.permission.ACTION_MANAGE_OVERLAY_PERMISSION",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.WRITE_SETTINGS"
+      ]
+    },
+    {
+      "id": "just-player",
+      "packageName": "com.brouken.player",
+      "name": "Just (Video) Player",
+      "nameEn": "Just Player",
+      "summary": "▶ Simple and lightweight, yet polished and powerful Android video player based on ExoPlayer",
+      "description": "基于ExoPlayer库的Android视频播放器。它使用ExoPlayer的FFmpeg扩展名并启用了所有音频格式（它甚至可以处理诸如AC3，EAC3，DTS，DTS HD，TrueHD等特殊格式）。\n\n使用蓝牙耳机/扬声器时，它可以正确地将音频与视频轨道同步。\n\n支持的格式\n\n* 音频：Vorbis，Opus，FLAC，ALAC，PCM / WAVE（μ律，A律），MP1，MP2，MP3，AMR（NB，WB），AAC（LC，ELD，HE; Android 9+上的xHE ），AC-3，E-AC-3，DTS，DTS-HD，TrueHD\n* 视频：H.263，H.264 AVC（基准配置文件； Android 6+上的主要配置文件），H.265 HEVC，MPEG-4 SP，VP8，VP9，AV1\n* 容器：MP4，MOV，WebM，MKV，Ogg，MPEG-TS，MPEG-PS，FLV\n* 流媒体：DASH、HLS、SmoothStreaming、RTSP\n* 字幕：SRT，SSA，ASS，TTML，VTT\n\n在兼容/支持的硬件上播放HDR（HDR10 +和Dolby Vision）视频。\n\n特征\n\n* 音频/字幕轨道选…",
+      "developer": "moneytoo",
+      "website": "https://play.google.com/store/apps/details?id=com.brouken.player",
+      "repository": "https://github.com/moneytoo/Player",
+      "license": "Unlicense",
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-video-player",
+        "androidx-media",
+        "exoplayer",
+        "exoplayer2",
+        "media",
+        "media3",
+        "player",
+        "video",
+        "video-player"
+      ],
+      "pinyin": "just player",
+      "pinyinInitials": "jp",
+      "popularity": {
+        "stars": 2873,
+        "forks": 329,
+        "watchers": 26,
+        "openIssues": 94
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/moneytoo/Player/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/moneytoo/Player/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/moneytoo/Player/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/moneytoo/Player/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/moneytoo/Player/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "moneytoo/Player",
+          "url": "https://github.com/moneytoo/Player",
+          "repoFullName": "moneytoo/Player",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "com.brouken.player",
+          "url": "https://f-droid.org/packages/com.brouken.player/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.220",
+          "versionCode": null,
+          "publishedAt": "2026-11-12T19:54:27Z",
+          "changelog": "* Update AndroidX Media to [1.12.0-beta01](https://github.com/androidx/media/releases/tag/1.12.0-beta01)",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/moneytoo/Player/releases/tag/v0.220",
+          "assets": [
+            {
+              "url": "https://github.com/moneytoo/Player/releases/download/v0.220/Just.Player.v0.220-legacy.apk",
+              "fileName": "Just.Player.v0.220-legacy.apk",
+              "sizeBytes": 45141514,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "6815a7e000c0d7e038ecac6b5e329252e710ba0e47a233b31ec52a8fed2924c3",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/moneytoo/Player/releases/download/v0.220/Just.Player.v0.220.apk",
+              "fileName": "Just.Player.v0.220.apk",
+              "sizeBytes": 45141534,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "fbcfa69f7e9887cb17f3e372f16f60be228003167901b2c2ad22c32ead416430",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.brouken.player/en-US/icon_ouHp6y6QCaKaGove62VJTkgiuuiRUIire5BfHJjE5LA=.png",
+        "tile": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/1.png",
+            "license": "Unlicense",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/2.png",
+            "license": "Unlicense",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.brouken.player/en-US/phoneScreenshots/3.png",
+            "license": "Unlicense",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-25T22:58:01Z",
+      "permissions": [
+        "android.permission.WRITE_SETTINGS",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "com.brouken.player.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "id": "mpv-android",
+      "packageName": "is.xyz.mpv",
+      "name": "mpv-android",
+      "nameEn": "mpv-android",
+      "summary": "Video player for Android based on libmpv ↦ #mpv-android @ irc.libera.chat",
+      "description": "mpv-android is a video player for Android based on libmpv.\n\n* Hardware and software video decoding\n* Gesture-based seeking, volume/brightness control and more\n* libass support for styled subtitles\n* Secondary (or dual) subtitle support\n* High-quality rendering with advanced settings (scalers, debanding, interpolation, ...)\n* Play network streams with the \"Open URL\" function\n* Background playback, Picture-in-Picture, keyboard input supported\n\nmpv-android is **not** a library/module (AAR) you can import into your ap…",
+      "developer": "mpv-android",
+      "website": null,
+      "repository": "https://github.com/mpv-android/mpv-android",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android-app",
+        "audio",
+        "mpv",
+        "multimedia",
+        "video",
+        "video-player"
+      ],
+      "pinyin": "mpv android",
+      "pinyinInitials": "mpv",
+      "popularity": {
+        "stars": 3811,
+        "forks": 603,
+        "watchers": 56,
+        "openIssues": 178
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/mpv-android/mpv-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/mpv-android/mpv-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/mpv-android/mpv-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/mpv-android/mpv-android/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/mpv-android/mpv-android/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "mpv-android/mpv-android",
+          "url": "https://github.com/mpv-android/mpv-android",
+          "repoFullName": "mpv-android/mpv-android",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "is.xyz.mpv",
+          "url": "https://f-droid.org/packages/is.xyz.mpv/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2026-09-17",
+          "versionCode": null,
+          "publishedAt": "2026-09-17T15:33:45Z",
+          "changelog": "#### :information_source: New `allstorage` APK\r\n \r\nThe `api29` APK has been removed and replaced with `allstorage`, which uses the \"manage external storage\" permission to allow unrestricted file access without having to downgrade the API level.\r\nIt will stay separate and not be shipped to Google Play.\r\n\r\n## Change log\r\n\r\n- Fixes:\r\n  - Fixed freeze/long delay before first TLS connection (@obscenelyvague)\r\n  - hwdec-related bug fixes\r\n\r\n## Full set of build dependencies\r\n\r\n* Android NDK r30\r\n* mbedtls 3.6.7\r\n* dav1d videolan/dav1d@362bc1138228390a0a521ecf3af18b23c6afeb9e\r\n* ffmpeg ffmpeg/ffmpeg@094a2f8a2a5e7fa64736e067de224ce28fdf5979\r\n* libxml2 2.15.4\r\n* fontconfig 2.18.3\r\n* freetype 2.14.3\r\n* fribidi 1.0.16\r\n* harfbuzz 14.4.0\r\n* libunibreak 8.0\r\n* libass libass/libass@b2fe9d8770678a7b5271387d38c20657ebf3429a\r\n* lua 5.2.4\r\n* libplacebo haasn/libplacebo@3330a515d62139259c26239014f286e233bd3a5c\r\n* curl 8.21.0\r\n* libmpv mpv-player/mpv@0b7ed670f7c353dd3dd4f8ae0fc788a181a15aa6\r\n* mpv-android fdf74f6830c47dbaa8a22ac79726e8303f1db5af\r\n\r\n\r\n### :arrow_down_small: Which APK do I download? :arrow_down_small: \r\n\r\nYou generally want to get **`arm64-v8a`**. Try `armeabi-v7a` for old devices. Or `",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/mpv-android/mpv-android/releases/tag/2026-09-17",
+          "assets": [
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-allstorage-universal-debug.apk",
+              "fileName": "app-allstorage-universal-debug.apk",
+              "sizeBytes": 149051649,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "2b22d45d368c83f2a0332bca460dd8264fb698e4e372c8dcd7fb2fc6810c9923",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-allstorage-universal-release.apk",
+              "fileName": "app-allstorage-universal-release.apk",
+              "sizeBytes": 135938493,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "d093aa42df07c68e6878015f1af8a98090ba71c4cc34b70277357689d3ddda4a",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-arm64-v8a-release.apk",
+              "fileName": "app-default-arm64-v8a-release.apk",
+              "sizeBytes": 34290346,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "0b0e0a534dd6b8d2b117f06952e0600064ad97702e48bff02543e3e32107803d",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-armeabi-v7a-release.apk",
+              "fileName": "app-default-armeabi-v7a-release.apk",
+              "sizeBytes": 30935742,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "30c63f5528530f56cdece5d6466c749976f01bdcd8c8e67ae76e70a54b7243aa",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-universal-debug.apk",
+              "fileName": "app-default-universal-debug.apk",
+              "sizeBytes": 142298670,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "a502ea6b6357d1e48a3134f9bd848484990cdda18836bd8445523538d0f4a887",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mpv-android/mpv-android/releases/download/2026-09-17/app-default-universal-release.apk",
+              "fileName": "app-default-universal-release.apk",
+              "sizeBytes": 135357179,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "c3b505e45b919b767b9867e7f0d16fd823d77bc7c9a6e6b181b80ea60c018a70",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/is.xyz.mpv/en-US/icon_majm6xpwWsZ5twn2JJsYZaQuMUEOErcgOnvFqv2EGiw=.png",
+        "tile": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/1.jpg",
+        "banner": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/1.jpg",
+        "hero": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/1.jpg",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/1.jpg",
+            "source": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/1.jpg",
+            "license": "MIT",
+            "width": 2400,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/2.png",
+            "source": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/2.png",
+            "license": "MIT",
+            "width": 2400,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/3.png",
+            "source": "https://f-droid.org/repo/is.xyz.mpv/en-US/phoneScreenshots/3.png",
+            "license": "MIT",
+            "width": 2400,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/is.xyz.mpv/en-US/tenInchScreenshots/1.jpg",
+            "source": "https://f-droid.org/repo/is.xyz.mpv/en-US/tenInchScreenshots/1.jpg",
+            "license": "MIT",
+            "width": 2560,
+            "height": 1600
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-27T17:59:27Z",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "is.xyz.mpv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "id": "mytv-android",
+      "packageName": "top.yogiczy.mytv.tv",
+      "name": "my-tv 电视直播",
+      "nameEn": "mytv-android",
+      "summary": "Material 3 Expressive 风格的Android/Android TV IPTV播放器，内建Media3,IJKplayer和 VLC。A Material 3 Expressive style Android/Android TV IPTV player with built-in Media3, IJKplayer and VLC.",
+      "description": "Material 3 Expressive 风格的Android/Android TV IPTV播放器，内建Media3,IJKplayer和 VLC。A Material 3 Expressive style Android/Android TV IPTV player with built-in Media3, IJKplayer and VLC.",
+      "developer": "mytv-android",
+      "website": null,
+      "repository": "https://github.com/mytv-android/mytv-android",
+      "license": "AGPL-3.0",
+      "categories": [
+        {
+          "id": "iptv",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-tv",
+        "app",
+        "iptv",
+        "kotlin",
+        "m3u",
+        "material-3-expressive",
+        "material-design",
+        "material3",
+        "material3expressive"
+      ],
+      "pinyin": "mytv dianshi zhibo",
+      "pinyinInitials": "mtv",
+      "popularity": {
+        "stars": 3584,
+        "forks": 336,
+        "watchers": 17,
+        "openIssues": 1
+      },
+      "compatibility": {
+        "level": "T3",
+        "score": 50,
+        "confidence": 0.45,
+        "summary": "来自 GitHub 实时元数据，暂未自动定位到主 AndroidManifest.xml",
+        "evidence": [
+          {
+            "code": "GITHUB_METADATA",
+            "content": "GitHub 开源仓库：mytv-android/mytv-android（★ 3584）",
+            "source": "https://github.com/mytv-android/mytv-android",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "MANIFEST_NOT_LOCATED",
+            "content": "未在预设路径找到 AndroidManifest.xml，需进一步分析 APK 或子模块。",
+            "source": "https://github.com/mytv-android/mytv-android",
+            "method": "metadata",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "mytv-android/mytv-android",
+          "url": "https://github.com/mytv-android/mytv-android",
+          "repoFullName": "mytv-android/mytv-android",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "3.0.0.252",
+          "versionCode": null,
+          "publishedAt": "2026-12-08T02:17:12Z",
+          "changelog": "提示：ijk和vlc播放器组件改为在线下发，需要在设置中下载并启用。\n\n# 自上一稳定版本以来更新的功能\n- 修复云同步或网页面板推送配置后订阅源索引错乱导致的意外换源\n- 修复当前订阅源无缓存时语音换台误用最近观看列表匹配的问题\n- 修复最近观看列表中同名频道重复显示的问题\n- 修复网页面板推送订阅源/EPG 后设置列表不立即刷新\n- ijkplayer FFmpeg 升级至9.0\n- 修复组件下发在部分系统上失败的问题\n- 修复夏杰语音应用内换台问题\n- 更新Bing壁纸接口\n- 选台界面添加最近观看分组\n- 频道名映射表改为可配置\n- 修复经典选台界面向右呼出节目单时焦点丢失的问题\n- 超分和插帧功能\n- 界面优化\n- IPTV订阅源优化，修复Xtream源\n- 优化播放器相关参数\n- 优化播放断流重连相关逻辑\n- 修复 DASH/TTML 等内嵌字幕源「字幕垂直位置」设置不生效的问题\n- 订阅源支持 FTP / SMB / WebDAV 协议\n- 频道地址支持 ku9-json://\n- 分组级参数：DE=解码 / SC=比例 / HEADERS / SCRIPT / PB / HOST / PBO / IJKAD / EXOBM / TSO\n- 节目单新增 SPTV 格式，支持按订阅源独立配置解析格式/缓存时段/时区偏移/外存\n- 网页面板新增「文件」页与「备份管理」页\n- WebView 加载风格三档与细项设置\n- 关于页显示更多系统信息\n- 更新Media3\n- EPG合并优化\n- 修复带账号密码认证的 http/socks5 代理不生效的问题\n- 落地面板「隧道解码」设置并更名为 Media3 隧道解码，设备不支持时自动回退\n- 修复网页面板编辑隐藏分组/隐藏频道后所有设置保存静默失败的问题\n- 修复回看控制相关bug\n- 修复Media3 FFmpeg库相关bug\n- 断线重连改为由设置项配置断线检测时间，默认不开启\n- 修复订阅源、EPG解析在部分系统上调用出现异常的问题\n- 优化字幕\n- 优化应用性能\n- 长按快进快退改为1分钟步进\n- 按键映射的快退快进功能提示显示本次长按累计的快进/快退时长\n- 订阅源新增「聚合配置」：把多个订阅源打包为一个配置，同名频道合并为多线路，播放失败或加载超时自动切换备选线路\n- 添加服务功能，当前支持Python服务，支持框架可以在组件中下载和删除\n- 优化网页面板「添加服务」界面，脚本由应用自动拉取，无需手动加载代码\n- 修复频道别名等多行编辑框高度不受限、撑高设置页面的问题\n- 优化字幕译文显示\n- 升级依赖\n- 修复电视盒子息屏（sleep）后继续播放跑流量的问题，亮屏自动恢复至息屏前的播放画面\n- 优化「音频屏保」与「AAC 优先」。移除「画面锁定」\n- 服务功能新增 PHP 脚本支持\n- 优化",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/mytv-android/mytv-android/releases/tag/V3.0.0.252",
+          "assets": [
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-all-sdk23-disguised.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-all-sdk23-disguised.apk",
+              "sizeBytes": 39403105,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "36eaf452b432a48dd70cb210f0052c07e85c4e85a26edad1d29adc164b4d2b1f",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-all-sdk23-original.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-all-sdk23-original.apk",
+              "sizeBytes": 39403085,
+              "abis": [
+                "universal"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "3fb67829583fba5b3804f679a5f2013c022c99a96f79b7b5cc19edbbaa090066",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-arm64-v8a-sdk23-original.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-arm64-v8a-sdk23-original.apk",
+              "sizeBytes": 21179748,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "984a18feea8b98423536a1c0aafd48403b3710ceb517b9f6655d8b539a1eab8e",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-arm64-v8a-sdk23-x5offline.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-arm64-v8a-sdk23-x5offline.apk",
+              "sizeBytes": 67639231,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "93156399bbe8da021938ae13485eaed282225353cda3158941dea05186481185",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-armeabi-v7a-sdk23-original.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-armeabi-v7a-sdk23-original.apk",
+              "sizeBytes": 19410290,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "6dcf806204c3fd27e02629cab7dd7b64737a063b36b763ffcab6cc42994c24af",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/mytv-android/mytv-android/releases/download/V3.0.0.252/mytv-android-tv-3.0.0.252-armeabi-v7a-sdk23-x5offline.apk",
+              "fileName": "mytv-android-tv-3.0.0.252-armeabi-v7a-sdk23-x5offline.apk",
+              "sizeBytes": 59743165,
+              "abis": [
+                "armeabi-v7a"
+              ],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "82ff5e06df3798ba593a7d2bd0fe194228fd7204fbf2924cfbb363484470fcfd",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": null,
+        "tile": "https://raw.githubusercontent.com/mytv-android/mytv-android/main/img/banner.png",
+        "banner": "https://raw.githubusercontent.com/mytv-android/mytv-android/main/img/banner.png",
+        "hero": "https://raw.githubusercontent.com/mytv-android/mytv-android/HEAD/img/banner.png",
+        "screenshots": [
+          {
+            "url": "https://raw.githubusercontent.com/mytv-android/mytv-android/main/screenshots/tv.png",
+            "source": "https://raw.githubusercontent.com/mytv-android/mytv-android/main/screenshots/tv.png",
+            "license": "AGPL-3.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://raw.githubusercontent.com/mytv-android/mytv-android/HEAD/img/banner.png",
+            "source": "https://raw.githubusercontent.com/mytv-android/mytv-android/HEAD/img/banner.png",
+            "license": "AGPL-3.0",
+            "width": 1280,
+            "height": 720
+          },
+          {
+            "url": "https://i.ytimg.com/vi/6-xBFqCh3W8/maxresdefault.jpg",
+            "source": "https://i.ytimg.com/vi/6-xBFqCh3W8/maxresdefault.jpg",
+            "license": "AGPL-3.0",
+            "width": 1280,
+            "height": 720
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T13:36:22Z"
+    },
+    {
+      "id": "halo-tv",
+      "packageName": "com.halotv.launcher",
+      "name": "HaloTV",
+      "nameEn": "HaloTV Launcher",
+      "summary": "HaloTV 5.3 电视桌面 · 基于 Aerial，提供标准版、守护版和轻量版。支持自定义底栏、神奇 App 效果、山海一日、黑胶唱片与控制中心。手机助手 Android 3.0、iOS 2.0（需自签安装）。个人免费使用，许可范围见仓库说明。 Android TV launcher based on Aerial.",
+      "description": "HaloTV 5.3 电视桌面 · 基于 Aerial，提供标准版、守护版和轻量版。支持自定义底栏、神奇 App 效果、山海一日、黑胶唱片与控制中心。手机助手 Android 3.0、iOS 2.0（需自签安装）。个人免费使用，许可范围见仓库说明。 Android TV launcher based on Aerial.",
+      "developer": "Null9797",
+      "website": "https://halo-tv.pages.dev/",
+      "repository": "https://github.com/Null9797/halo-tv",
+      "license": null,
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "android-tv",
+        "android-tv-launcher",
+        "launcher",
+        "tv-launcher"
+      ],
+      "pinyin": "halotv zhuomian",
+      "pinyinInitials": "htv",
+      "popularity": {
+        "stars": 2051,
+        "forks": 141,
+        "watchers": 11,
+        "openIssues": 127
+      },
+      "compatibility": {
+        "level": "T3",
+        "score": 50,
+        "confidence": 0.45,
+        "summary": "来自 GitHub 实时元数据，暂未自动定位到主 AndroidManifest.xml",
+        "evidence": [
+          {
+            "code": "GITHUB_METADATA",
+            "content": "GitHub 开源仓库：Null9797/halo-tv（★ 2051）",
+            "source": "https://github.com/Null9797/halo-tv",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "MANIFEST_NOT_LOCATED",
+            "content": "未在预设路径找到 AndroidManifest.xml，需进一步分析 APK 或子模块。",
+            "source": "https://github.com/Null9797/halo-tv",
+            "method": "metadata",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "Null9797/halo-tv",
+          "url": "https://github.com/Null9797/halo-tv",
+          "repoFullName": "Null9797/halo-tv",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "5.4-halo",
+          "versionCode": null,
+          "publishedAt": "2026-12-26T00:06:53Z",
+          "changelog": "# HaloTV 5.4 元旦特别版\n\n## 新增\n\n- 新增内置壁纸「开往 2027 的第一班车」。回到桌面时，列车从数字 0 的隧道驶出。在底栏左右切换应用，停一停就能看到烟花。\n- 新装默认使用这张壁纸。从 5.3 升级会保留原壁纸，想体验可打开「控制中心 → 壁纸与屏保 → 内置壁纸 → 开往 2027 的第一班车」，按确定后返回桌面。\n\n## 优化\n\n- 列车和烟花由桌面原生绘制，沿用内置壁纸的天气联动开关，无需开启视频壁纸。\n- 轻量版和资源受限的设备使用短动画，列车停靠后停止连续刷新。轻量版在 Android 4.3 以下显示静态画面。\n\n请按原版别覆盖安装。标准版和守护版为 443，轻量版为 279。\n\n源码 ZIP 根目录的 LICENSE 指引沿用了 5.3 字样。包内的 LICENSE-HaloTV.md 和 LICENSE-SCOPE.md 已标明 5.4 元旦特别版，历史许可与第三方许可继续有效。\n\n[官网直达](https://halo-tv.pages.dev/#download) · [安装与升级](https://github.com/Null9797/halo-tv/blob/main/INSTALL.md) · [校验值](https://github.com/Null9797/halo-tv/blob/main/docs/releases/SHA256SUMS-5.4.txt) · [许可范围](https://github.com/Null9797/halo-tv/blob/main/LICENSE-SCOPE.md)",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/Null9797/halo-tv/releases/tag/v5.4-halo",
+          "assets": [
+            {
+              "url": "https://github.com/Null9797/halo-tv/releases/download/v5.4-halo/HaloTV-5.4-guard.apk",
+              "fileName": "HaloTV-5.4-guard.apk",
+              "sizeBytes": 6702906,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "04c32b804ca81678f780620e6c846dfc0cf7a8e4850081c740730e46c3c9323e",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/Null9797/halo-tv/releases/download/v5.4-halo/HaloTV-5.4-lite.apk",
+              "fileName": "HaloTV-5.4-lite.apk",
+              "sizeBytes": 3204037,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "0becb518ad5d7032c4f286bb771ec6a4549c04c506cf78b2742de5f2a06a51c5",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/Null9797/halo-tv/releases/download/v5.4-halo/HaloTV-5.4-standard.apk",
+              "fileName": "HaloTV-5.4-standard.apk",
+              "sizeBytes": 6705401,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "e1baa73fef30c70a7551a0313d7edc3a6d59dc36efb864e8bfeaeb544aa2c4a8",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": null,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/Null9797/halo-tv/main/website/images/halo-logo.png",
+        "tile": "https://raw.githubusercontent.com/Null9797/halo-tv/HEAD/docs/motion/focus.webp",
+        "banner": "https://raw.githubusercontent.com/Null9797/halo-tv/HEAD/docs/motion/focus.webp",
+        "hero": "https://raw.githubusercontent.com/Null9797/halo-tv/HEAD/docs/motion/focus.webp",
+        "screenshots": [
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/home.webp",
+            "width": 780,
+            "height": 532
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/motion/focus.webp",
+            "width": 1280,
+            "height": 478
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/control.webp",
+            "width": 780,
+            "height": 534
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/wallpaper.webp",
+            "width": 780,
+            "height": 534
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/motion/dock.webp",
+            "width": 780,
+            "height": 532
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/settings.webp",
+            "width": 780,
+            "height": 534
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/family.webp",
+            "width": 780,
+            "height": 534
+          },
+          {
+            "url": "https://raw.githubusercontent.com/Null9797/halo-tv/main/docs/scenes/clock.webp",
+            "width": 780,
+            "height": 532
+          }
+        ]
+      },
+      "featured": true,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T00:06:52Z"
+    },
+    {
+      "id": "amaze-file-manager",
+      "packageName": "com.amaze.filemanager",
+      "name": "Amaze File Manager",
+      "nameEn": "Amaze File Manager",
+      "summary": "Material design file manager for Android",
+      "description": "Simple and attractive Material Design file manager for Android\n\n- Open Source, light and smooth\n- Based on Material Design guidelines\n- Basic features like cut, copy, delete, compress, extract etc. easily accessible\n- Work on multiple tabs at same time\n- Multiple themes with cool icons\n- Navigation drawer for quick navigation\n- App Manager to open, backup, or directly uninstall any app\n- Quickly access history, access bookmarks or search for any file\n- Root explorer for advanced users\n- AES Encryption and Decrypti…",
+      "developer": "TeamAmaze",
+      "website": "https://teamamaze.xyz",
+      "repository": "https://github.com/TeamAmaze/AmazeFileManager",
+      "license": "GPL-3.0",
+      "categories": [
+        {
+          "id": "file-manager",
+          "confidence": 0.9,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "android",
+        "fdroid",
+        "filemanager",
+        "frontend",
+        "java",
+        "kotlin",
+        "material-design",
+        "mobile",
+        "mvvm",
+        "playstore"
+      ],
+      "pinyin": "amaze wenjian guanli",
+      "pinyinInitials": "afm",
+      "popularity": {
+        "stars": 6535,
+        "forks": 1734,
+        "watchers": 167,
+        "openIssues": 673
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileManager/release/4.0/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileManager/release/4.0/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileManager/release/4.0/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileManager/release/4.0/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/TeamAmaze/AmazeFileManager/release/4.0/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1,
+            "detectedAt": "2026-12-27T20:41:18Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "TeamAmaze/AmazeFileManager",
+          "url": "https://github.com/TeamAmaze/AmazeFileManager",
+          "repoFullName": "TeamAmaze/AmazeFileManager",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-27T20:41:18Z"
+        },
+        {
+          "type": "fdroid",
+          "sourceId": "com.amaze.filemanager",
+          "url": "https://f-droid.org/packages/com.amaze.filemanager/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "3.11.5",
+          "versionCode": null,
+          "publishedAt": "2026-11-29T19:23:27Z",
+          "changelog": "## What's changed\r\n\r\n* Fix back button bug\r\n* Improve DB viewer security\r\n\r\n## Pull Requests\r\n* [ai] manifest: Opt out of predictive back to restore back navigation by @Caligerta in https://github.com/TeamAmaze/AmazeFileManager/pull/4765\r\n* Fix DatabaseViewerActivity against malicious external access and injection attacks by @TranceLove in https://github.com/TeamAmaze/AmazeFileManager/pull/4759\r\n\r\n## New Contributors\r\n* @Caligerta made their first contribution in https://github.com/TeamAmaze/AmazeFileManager/pull/4765\r\n\r\n**Full Changelog**: https://github.com/TeamAmaze/AmazeFileManager/compare/v3.11.4...v3.11.5",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/TeamAmaze/AmazeFileManager/releases/tag/v3.11.5",
+          "assets": [
+            {
+              "url": "https://github.com/TeamAmaze/AmazeFileManager/releases/download/v3.11.5/app-fdroid-release.apk",
+              "fileName": "app-fdroid-release.apk",
+              "sizeBytes": 11996097,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "5c533403116d46c413a591e7ebfdabab5f9c1f889f2b644c2c475b6f8c64ebc1",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.amaze.filemanager/en-US/icon_i3rTEKkXiH92mYX6P1GxarVBABrjy-ROmWeb5h0XEFQ=.png",
+        "tile": "https://f-droid.org/repo/com.amaze.filemanager/en-US/phoneScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.amaze.filemanager/en-US/phoneScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.amaze.filemanager/en-US/phoneScreenshots/1.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-27T17:09:33Z",
+      "permissions": [
+        "android.permission.WAKE_LOCK",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.INTERNET",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.NEARBY_WIFI_DEVICES",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "com.amaze.cloud.permission.ACCESS_PROVIDER",
+        "android.permission.USE_FINGERPRINT",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "com.termux.permission.RUN_COMMAND",
+        "com.termoneplus.permission.RUN_SCRIPT",
+        "jackpal.androidterm.permission.RUN_SCRIPT",
+        "android.permission.USE_BIOMETRIC",
+        "com.amaze.filemanager.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ]
+    },
+    {
+      "id": "app-flicky",
+      "packageName": "app.flicky",
+      "name": "Flicky",
+      "nameEn": "Flicky",
+      "summary": "Unofficial Fdroid client (for Android TV)",
+      "description": "An FDroid client with a TV friendly UI. \n\nDoes support android devices, but UI is not prioritized for it, You can use FDroid Basic or Droidify for a better experience",
+      "developer": "MLM Games",
+      "website": "https://github.com/mlm-games/flicky",
+      "repository": "https://github.com/mlm-games/flicky",
+      "license": "GPL-3.0-or-later",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "App Store & Updater",
+        "System"
+      ],
+      "permissions": [
+        "android.permission.EXPAND_STATUS_BAR",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION",
+        "android.permission.ENFORCE_UPDATE_OWNERSHIP",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "com.rosan.dhizuku.permission.API",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "app.flicky.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23",
+        "android.permission.READ_EXTERNAL_STORAGE"
+      ],
+      "pinyin": "flicky",
+      "pinyinInitials": "f",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/app.flicky/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/app.flicky/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "app.flicky",
+          "url": "https://f-droid.org/packages/app.flicky/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "4.6.6",
+          "versionCode": 1070,
+          "publishedAt": "2026-12-13T17:10:03Z",
+          "changelog": "- No user-facing changes were mentioned since previous release",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/app.flicky/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/app.flicky_1070.apk",
+              "fileName": "app.flicky_1070.apk",
+              "sizeBytes": 4424942,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": 23,
+              "targetSdk": 37,
+              "sha256": "dee77e9fd0109ef86626bb8297b38c6d81ec906af38c3c26d99e2e9f32665843",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/app.flicky/en-US/icon_rLBJa8O4Yaoo7aoHN55cVksLobJdabROvTkjbuUndT0=.png",
+        "tile": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134815.png",
+        "banner": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134815.png",
+        "hero": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134815.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134815.png",
+            "source": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134815.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134943.png",
+            "source": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_134943.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_135001.png",
+            "source": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_135001.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_135021.png",
+            "source": "https://f-droid.org/repo/app.flicky/en-US/tvScreenshots/Screenshot_20250816_135021.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-13T17:10:03Z"
+    },
+    {
+      "id": "app-fluffy",
+      "packageName": "app.fluffy",
+      "name": "Fluffy",
+      "nameEn": "Fluffy",
+      "summary": "A TV friendly file manager and archive viewer",
+      "description": "Fluffy is a lightweight file manager for phones, tablets, and Android TV.\n\n- Browse internal storage or any SAF folder\n- Create and extract archives: ZIP, 7z, TAR, TGZ, TBZ2, TXZ, APK/JAR\n- Encrypted archives: ZIP (AES) and 7z\n- Background tasks with progress and a Task Center\n- Open archives like folders, or extract selected items\n- TV-friendly UI with DPAD focus and big targets\n- Works without network. No ads, no trackers.",
+      "developer": "MLM Games",
+      "website": "https://github.com/mlm-games/fluffy",
+      "repository": "https://github.com/mlm-games/fluffy",
+      "license": "GPL-3.0-or-later",
+      "categories": [
+        {
+          "id": "file-manager",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "File Manager",
+        "Multimedia"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.EXPAND_STATUS_BAR",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "app.fluffy.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "pinyin": "fluffy",
+      "pinyinInitials": "f",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/app.fluffy/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/app.fluffy/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "app.fluffy",
+          "url": "https://f-droid.org/packages/app.fluffy/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "4.7.4",
+          "versionCode": 1050,
+          "publishedAt": "2026-12-23T16:38:01Z",
+          "changelog": "- Merge direct listings into SAF children",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/app.fluffy/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/app.fluffy_1050.apk",
+              "fileName": "app.fluffy_1050.apk",
+              "sizeBytes": 9464343,
+              "abis": [
+                "arm64-v8a"
+              ],
+              "minSdk": 24,
+              "targetSdk": 37,
+              "sha256": "c90fe06187024734d5734347f8c15fba906e275caf2a58d67e3297164688b3e4",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/app.fluffy/en-US/icon_lIhz5L1B7yNpLSwyILW7OGvbaWHvkksTE5eEqKSLAq8=.png",
+        "tile": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/1.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/2.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/3.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/app.fluffy/en-US/tvScreenshots/4.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-23T16:38:01Z"
+    },
+    {
+      "id": "com-alexcantini-blockstv",
+      "packageName": "com.alexcantini.blockstv",
+      "name": "BlocksTV",
+      "nameEn": "BlocksTV",
+      "summary": "Neon falling-block puzzle for Android TV, remotes and gamepads",
+      "description": "BlocksTV is a falling-block puzzle game designed for Android TV.\n\nFeatures:\n- A neon interface designed for a television screen\n- Ten starting levels\n- Score, cleared lines, level and next-piece preview\n- TV remote, D-pad and left analog stick controls\n- Pause, restart and an exit confirmation dialog\n- No ads, analytics or accounts. Play offline. The online top 10 uses the network when opened, at game over and to check your best offline score when reconnected. Only on confirmation are your public nickname, score,…",
+      "developer": "Alex Cantini",
+      "website": "https://f-droid.org/packages/com.alexcantini.blockstv/",
+      "repository": "https://github.com/22pumba22/BlocksTV",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "games",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Puzzle Game"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "pinyin": "blockstv",
+      "pinyinInitials": "b",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.alexcantini.blockstv/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.alexcantini.blockstv/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.alexcantini.blockstv",
+          "url": "https://f-droid.org/packages/com.alexcantini.blockstv/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.1.1",
+          "versionCode": 15,
+          "publishedAt": "2026-12-20T18:50:14Z",
+          "changelog": "Centered the LINES and DATE headings and values in both leaderboard views.",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.alexcantini.blockstv/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.alexcantini.blockstv_15.apk",
+              "fileName": "com.alexcantini.blockstv_15.apk",
+              "sizeBytes": 1738136,
+              "abis": [],
+              "minSdk": 23,
+              "targetSdk": 35,
+              "sha256": "2015264eb686a32f251912ba56fb1d8fe58695743ca6a4f5cb95385063759919",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/icon_SjJjwTSohXN6zxmvqbDWMmOAM_l7UMz_yGwbEDeafyE=.png",
+        "tile": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/1.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.alexcantini.blockstv/en-US/tvScreenshots/2.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-20T18:50:14Z"
+    },
+    {
+      "id": "com-craftworks-music",
+      "packageName": "com.craftworks.music",
+      "name": "Chora",
+      "nameEn": "Chora",
+      "summary": "Listen to music from Subsonic or Navidrome servers.",
+      "description": "Simple open-source app to stream music from your own Subsonic or Navidrome servers or your phone's storage.\n\nChora has a very simple and modern UI, following Material 3 guidelines, and a native Android TV UI, with support for Android Auto aswell.\n\nImportant: Chora does not provide any music by itself. It's merely a front-end for Subsonic servers and/or local storage, meaning the end user has to provide the music files.",
+      "developer": "CraftWorks",
+      "website": "https://f-droid.org/packages/com.craftworks.music/",
+      "repository": "https://github.com/CraftWorksMC/Chora",
+      "license": "Apache-2.0",
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Online Media Player"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "com.craftworks.music.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "chora",
+      "pinyinInitials": "c",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.craftworks.music/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.craftworks.music/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.craftworks.music",
+          "url": "https://f-droid.org/packages/com.craftworks.music/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.31.1",
+          "versionCode": 311,
+          "publishedAt": "2026-06-30T08:30:18Z",
+          "changelog": "",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.craftworks.music/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.craftworks.music_311.apk",
+              "fileName": "com.craftworks.music_311.apk",
+              "sizeBytes": 4871403,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 23,
+              "targetSdk": 37,
+              "sha256": "09d2f4835f6515f8391c4f1587baade9eb3a6536e949de7b93206a61dbe2efe8",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.craftworks.music/en-US/icon_Vmw98A2W2eRGLnKLOuU85ObAOA2P2JxYytLPkhlseDk=.png",
+        "tile": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/1.png",
+            "license": "Apache-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/2.png",
+            "license": "Apache-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/3.png",
+            "license": "Apache-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/com.craftworks.music/en-US/tvScreenshots/4.png",
+            "license": "Apache-2.0",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.craftworks.music/en-US/featureGraphic_sHJxeIOgrgyPRQEbrFadNtgMkivDtCs6GNmhDJKIM-0=.png",
+            "source": "https://f-droid.org/repo/com.craftworks.music/en-US/featureGraphic_sHJxeIOgrgyPRQEbrFadNtgMkivDtCs6GNmhDJKIM-0=.png",
+            "license": "Apache-2.0",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-06-30T08:30:18Z"
+    },
+    {
+      "id": "com-luncher-launcher",
+      "packageName": "com.luncher.launcher",
+      "name": "Luncher",
+      "nameEn": "Luncher",
+      "summary": "A zero-permission, lightweight, customizable TV launcher that starts instantly.",
+      "description": "Luncher is made with privacy and performance in mind, to run smoothly even on old and weak Android TV devices, and still gives you plenty of customization options to shape it to your taste.\n\nFeatures:\n\n- Reorder your apps\n- Hide the apps you don't use\n- Change the apps' alignment (top / bottom / left / right / center)\n- Show the app names and rename them\n- Access app details easily\n- Customize the tile shape, from square to pill-shaped\n- Set your own pictures as wallpaper, with dim and blur options\n- Set your own…",
+      "developer": "Christoforos Vasilakis",
+      "website": "https://f-droid.org/packages/com.luncher.launcher/",
+      "repository": "https://github.com/CVasilakis/luncher",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Launcher"
+      ],
+      "permissions": [],
+      "pinyin": "luncher",
+      "pinyinInitials": "l",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.luncher.launcher/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.luncher.launcher/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.luncher.launcher/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.luncher.launcher",
+          "url": "https://f-droid.org/packages/com.luncher.launcher/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.0.0",
+          "versionCode": 1000000,
+          "publishedAt": "2026-11-04T02:17:01Z",
+          "changelog": "- 100% of the home screen is now yours to customize\n- Set your own banners for app tiles, with transparency and Light, Dark or Blurred backdrops\n- Rename apps and open their details from the tile's menu\n- Quick, minimal animations for snappier navigation\n- Simplified Chinese translation",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.luncher.launcher/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.luncher.launcher_1000000.apk",
+              "fileName": "com.luncher.launcher_1000000.apk",
+              "sizeBytes": 319733,
+              "abis": [],
+              "minSdk": 22,
+              "targetSdk": 36,
+              "sha256": "0a91c6e091af9f52aff015ac631d4a9bd2388406d5fb5b83e3abacd841b08ee9",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.luncher.launcher/en-US/icon_jMSqiHA640B6p7tt-Hq7y3ZR6BCjTYOtivXnL08IHpY=.png",
+        "tile": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/1.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/2.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/3.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/com.luncher.launcher/en-US/tvScreenshots/4.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.luncher.launcher/en-US/featureGraphic_HPoryMckkRDAWT2_dnZKt2HTS56JYC0EERfVpIK34Eg=.png",
+            "source": "https://f-droid.org/repo/com.luncher.launcher/en-US/featureGraphic_HPoryMckkRDAWT2_dnZKt2HTS56JYC0EERfVpIK34Eg=.png",
+            "license": "MIT",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-11-04T02:17:01Z"
+    },
+    {
+      "id": "com-odiousapps-mx3buttonmapper",
+      "packageName": "com.odiousapps.mx3buttonmapper",
+      "name": "MX3 Button Mapper",
+      "nameEn": "MX3 Button Mapper",
+      "summary": "在 Google TV 上重新映射 MX3 Air Mouse 遥控器按键",
+      "description": "MX3 Button Mapper 可以重新映射连接到 Google TV 设备的 MX3 类空中飞鼠遥控器的硬件按键 -- 也就是那些出厂时发送错误按键码、或根本发送不出任何有用内容的按键。\n\n它结合了 Android 的两种机制：\n\n• 一个无障碍服务，在整个系统范围内监听原始扫描码，并能拦截（吞掉）原来的按键操作。\n• Shizuku，用于注入替代的按键码或按键序列来取代原来的按键。Shizuku 使用的是 'adb shell input keyevent' 本来就有的 shell 级权限，因此无需 root。如果 Shizuku 未连接但设备已 root，应用会改用 'su' 注入按键，因此会向你的 root 管理器请求超级用户权限。\n\n支持的映射类型（内置一套现成的默认映射，因此无需逐个按键配置）:\n\n• 将按键重新映射为另一个按键码（例如把一个错位的 Page Up/Page Down 键改成真正的频道 +/频道 -)。\n• 按一次发送多次相同的按键码（例如一个按键发送三次音量减）。\n• 根据前台应用以不同方式映射按键（例如在电视应用中为频道 +/-，在 Kodi 中为单次 Page Up/Page Down…",
+      "developer": "evilbunny",
+      "website": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+      "repository": "https://github.com/evilbunny2008/MX3ButtonMapper",
+      "license": "Unlicense",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Keyboard & IME",
+        "System"
+      ],
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.CHANGE_NETWORK_STATE",
+        "com.odiousapps.mx3buttonmapper.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "pinyin": "mx3buttonmapper",
+      "pinyinInitials": "mbm",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.odiousapps.mx3buttonmapper",
+          "url": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.0.57",
+          "versionCode": 57,
+          "publishedAt": "2026-12-26T15:39:53Z",
+          "changelog": "* Updated the build's Bouncy Castle dependency to 1.87 to pick up a\n  security fix -- no change to how the app behaves.\n* Updated the Android build tools, Kotlin, Gradle, Compose and other\n  libraries to their latest versions.",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.odiousapps.mx3buttonmapper/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper_57.apk",
+              "fileName": "com.odiousapps.mx3buttonmapper_57.apk",
+              "sizeBytes": 1644523,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 26,
+              "targetSdk": 37,
+              "sha256": "5d2713506397b790b2cc75438f5146929b7dd6841d0b255e91cebe5ece7da6da",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/icon_X86XTVQj8ysWOGGqGJj0PU0wXCf_dk5CXNUyQVI9m4Y=.png",
+        "tile": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/1.png",
+            "license": "Unlicense",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/tvScreenshots/2.png",
+            "license": "Unlicense",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/featureGraphic_6e_kQkVNo9UYzCjZYQ0z8y_dsdWx2nGCjC9AWhPENBQ=.png",
+            "source": "https://f-droid.org/repo/com.odiousapps.mx3buttonmapper/en-US/featureGraphic_6e_kQkVNo9UYzCjZYQ0z8y_dsdWx2nGCjC9AWhPENBQ=.png",
+            "license": "Unlicense",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:39:53Z"
+    },
+    {
+      "id": "com-odiousapps-mx3launcher",
+      "packageName": "com.odiousapps.mx3launcher",
+      "name": "MX3 Launcher",
+      "nameEn": "MX3 Launcher",
+      "summary": "适用于 Google TV 的极简桌面启动器",
+      "description": "一款极简的 Google TV 桌面启动器:只有一个扁平的应用网格,别无其他。它是功能繁多的电视启动器的轻量替代品,没有直播电视集成、内容推荐行,也没有搜索和语音功能。\n\n功能:\n\n* 扁平网格,5、6 或 7 列,显示所有已安装的可启动应用。\n* 顶部栏带实时时钟、可打开网络设置的 Wi-Fi 状态图标,以及系统设置和启动器设置的快捷方式。\n* 主题:跟随系统、浅色或深色,并提供背景渐变预设。\n* 通过上移/下移控件显示/隐藏和重新排序应用,因为拖动手势在方向键上没有合理的对应操作。\n* 在选中的应用图标上按菜单键,可直接跳转到系统的“应用信息”页面(权限、存储、卸载)。\n* 可选的在线备份和恢复(通过 sync.odiousapps.com),支持多个带时间戳的备份,另有一键恢复默认设置(可离线使用)。\n* 可选的“唤醒回音壁”:启动应用前调用你自己服务器上的 URL,将回音壁从待机状态唤醒。\n* 后台服务会检测设备从待机状态唤醒,如果其他内容占据了前台,则将启动器带回前台。\n\nMX3 Launcher 不偏向、不要求也不捆绑任何第三方应用,只是列出已安装的内容。\n\n在线服务(均为可选,配对前处于关闭状态):\n\n其他所…",
+      "developer": "evilbunny",
+      "website": "https://f-droid.org/packages/com.odiousapps.mx3launcher/",
+      "repository": "https://github.com/evilbunny2008/MX3Launcher",
+      "license": "Unlicense",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Launcher"
+      ],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "com.odiousapps.mx3launcher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "mx3launcher",
+      "pinyinInitials": "ml",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 84,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.odiousapps.mx3launcher/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.odiousapps.mx3launcher/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.odiousapps.mx3launcher",
+          "url": "https://f-droid.org/packages/com.odiousapps.mx3launcher/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.0.57",
+          "versionCode": 57,
+          "publishedAt": "2026-12-26T15:39:53Z",
+          "changelog": "* 更新了构建工具和库。",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.odiousapps.mx3launcher/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.odiousapps.mx3launcher_57.apk",
+              "fileName": "com.odiousapps.mx3launcher_57.apk",
+              "sizeBytes": 2514308,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 29,
+              "targetSdk": 37,
+              "sha256": "133feeceab788ced2c8a635d00667fef4a9412444ac7d109bbc084c9773a093a",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": false,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.odiousapps.mx3launcher/en-US/icon_sZjmKouYr2BLEIgQ_tmGCOquKJAhtOFyPu8AE8TwezM=.png",
+        "tile": "https://f-droid.org/repo/com.odiousapps.mx3launcher/en-US/icon_sZjmKouYr2BLEIgQ_tmGCOquKJAhtOFyPu8AE8TwezM=.png",
+        "banner": "https://f-droid.org/repo/com.odiousapps.mx3launcher/en-US/icon_sZjmKouYr2BLEIgQ_tmGCOquKJAhtOFyPu8AE8TwezM=.png",
+        "hero": "https://f-droid.org/repo/com.odiousapps.mx3launcher/en-US/icon_sZjmKouYr2BLEIgQ_tmGCOquKJAhtOFyPu8AE8TwezM=.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:39:53Z"
+    },
+    {
+      "id": "com-rws-kittylauncher",
+      "packageName": "com.rws.kittylauncher",
+      "name": "Kitty Launcher",
+      "nameEn": "Kitty Launcher",
+      "summary": "A fast, private one-screen launcher",
+      "description": "A lightweight home launcher for Android TV & Google TV.\n\nNo ads. No tracking. No accounts. Just your apps.\n\nFeatures\n\n• Carousel, Grid, or Dock layout \n• Video wallpapers from Apple/Amazon aerials (opt-in) \n• VPN status icon with quick-launch \n• Clock, date, network, and VPN in the status bar \n• Organize apps into custom sections \n• Hide apps, toggle labels and category names \n• UI scaling and wallpaper dimming \n• 17 languages (+ English)\n• Fully D-pad — no touch needed \n\nPrivacy\n\nZero network traffic by default.…",
+      "developer": "rwsmith123",
+      "website": "https://f-droid.org/packages/com.rws.kittylauncher/",
+      "repository": "https://github.com/rwsmith1234/kitty-launcher",
+      "license": "GPL-3.0-only",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Launcher"
+      ],
+      "permissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.KILL_BACKGROUND_PROCESSES",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "com.rws.kittylauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "kittylauncher",
+      "pinyinInitials": "kl",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.rws.kittylauncher/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.rws.kittylauncher/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.rws.kittylauncher/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.rws.kittylauncher",
+          "url": "https://f-droid.org/packages/com.rws.kittylauncher/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.0.1",
+          "versionCode": 101,
+          "publishedAt": "2026-12-10T16:05:57Z",
+          "changelog": "",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.rws.kittylauncher/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.rws.kittylauncher_101.apk",
+              "fileName": "com.rws.kittylauncher_101.apk",
+              "sizeBytes": 2457160,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 21,
+              "targetSdk": 34,
+              "sha256": "4ec8ea2463fa75ee0b80a5a9ef075ce9e45509f2fab2c690712203e70d708704",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/icon_1nuRA3vRo5gNLaHPNYeuGA2eswMlnR4Q-ax3g0sSBus=.png",
+        "tile": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/1.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/2.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/3.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/com.rws.kittylauncher/en-US/tvScreenshots/4.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-10T16:05:57Z"
+    },
+    {
+      "id": "com-samyak-iptvminepro",
+      "packageName": "com.samyak.iptvminepro",
+      "name": "IPTV Mine Pro",
+      "nameEn": "IPTV Mine Pro",
+      "summary": "Watch live TV channels, movies, and shows from M3U playlists.",
+      "description": "IPTV Mine Pro is a clean, modern, and open-source IPTV player for Android and Android TV.\n\nFeatures:\n- Stream live TV channels, movies, and TV shows using M3U playlists.\n- Premium, animated navigation UI with custom vector drawable icons.\n- Built-in video player with media control options.\n- Support for television devices with Leanback UI navigation.\n- 100% open-source, private, and free of proprietary Google services/tracking.",
+      "developer": "Samyak Kamble",
+      "website": "https://f-droid.org/packages/com.samyak.iptvminepro/",
+      "repository": "https://github.com/samyak2403/IPTVMine-Pro",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "iptv",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Online Media Player"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CAMERA",
+        "android.permission.WAKE_LOCK",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "com.samyak.iptvminepro.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        "moe.shizuku.manager.permission.API_V23"
+      ],
+      "pinyin": "iptvminepro",
+      "pinyinInitials": "imp",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.samyak.iptvminepro/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.samyak.iptvminepro/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.samyak.iptvminepro",
+          "url": "https://f-droid.org/packages/com.samyak.iptvminepro/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.2.0",
+          "versionCode": 20,
+          "publishedAt": "2026-12-26T15:39:53Z",
+          "changelog": "",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.samyak.iptvminepro/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.samyak.iptvminepro_20.apk",
+              "fileName": "com.samyak.iptvminepro_20.apk",
+              "sizeBytes": 64514137,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 24,
+              "targetSdk": 36,
+              "sha256": "9ded21efd54a8f5727219acf77e7bf755b813ed62b96946cd56c60026372f94a",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/icon_QSzJBoyk_XEI6OV7iiQ4eVf-tXuVIdALCy2eoCJlW2A=.png",
+        "tile": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/1.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/2.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/3.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/com.samyak.iptvminepro/en-US/tvScreenshots/4.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:39:53Z"
+    },
+    {
+      "id": "com-tvlauncher",
+      "packageName": "com.tvlauncher",
+      "name": "TV Launcher",
+      "nameEn": "TV Launcher",
+      "summary": "Lightweight, low-RAM Android TV home launcher",
+      "description": "A fast, minimal home launcher for Android TV and TV boxes. It replaces the stock launcher with a simple app grid, a lightweight dark interface, and low RAM usage.\n\nFeatures:\n* Up to 14 apps on the home screen plus a permanent tile for adding apps\n* App search and filter chips (All / Selected / Shortcuts) when picking apps\n* Long-press context menu: Open, Move Left, Move Right, App Info, Remove\n* Optional pinned shortcuts (e.g. from Activity Launcher)\n* Optional cycling online wallpapers (Wallhaven, Bing, Picsum, R…",
+      "developer": "wiiguy",
+      "website": "https://f-droid.org/packages/com.tvlauncher/",
+      "repository": "https://github.com/wiiguy/lightweight_androidtv_launcher",
+      "license": "GPL-3.0-or-later",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Launcher"
+      ],
+      "permissions": [
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.INTERNET",
+        "android.permission.KILL_BACKGROUND_PROCESSES",
+        "com.tvlauncher.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "tvlauncher",
+      "pinyinInitials": "tl",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.tvlauncher/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.tvlauncher/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.tvlauncher/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.tvlauncher",
+          "url": "https://f-droid.org/packages/com.tvlauncher/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.6.3",
+          "versionCode": 10603,
+          "publishedAt": "2026-12-07T14:46:46Z",
+          "changelog": "* Pinned shortcuts now show their own labels and icons\n* Shortcut selections survive the launcher temporarily losing default-home status\n* New pinned shortcuts are no longer dropped while the home screen is running",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.tvlauncher/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.tvlauncher_10603.apk",
+              "fileName": "com.tvlauncher_10603.apk",
+              "sizeBytes": 1122582,
+              "abis": [],
+              "minSdk": 21,
+              "targetSdk": 34,
+              "sha256": "ec6ed936c2c1752969ee49c9b142ab27c6c49a35b47d931ce3afe4f024d5ec0d",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/icons/com.tvlauncher.10603.png",
+        "tile": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/01_home_screen.png",
+        "banner": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/01_home_screen.png",
+        "hero": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/01_home_screen.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/01_home_screen.png",
+            "source": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/01_home_screen.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/02_app_selection.png",
+            "source": "https://f-droid.org/repo/com.tvlauncher/en-US/tvScreenshots/02_app_selection.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-07T14:46:46Z"
+    },
+    {
+      "id": "com-weenas-castbay",
+      "packageName": "com.weenas.castbay",
+      "name": "映湾投屏 CastBay",
+      "nameEn": "映湾投屏 CastBay",
+      "summary": "安卓电视、电视盒子、车机和平板上的 AirPlay 与 DLNA 投屏接收器",
+      "description": "映湾投屏（CastBay）让安卓大屏——电视、电视盒子、车机和平板——变成 AirPlay 和 DLNA 投屏接收器。把 iPhone、iPad、Mac 的屏幕、音乐和视频投上去，也可以用视频和音乐 App 自带的投屏按钮。 \n\n 功能 \n \n 屏幕镜像 ：支持 iPhone、iPad 和 Mac，最高 60 帧；电视有硬件 HEVC 解码时支持 H.265 4K。 \n 音乐 ：模糊封面背景，可选同步歌词；AirPlay 音乐无损播放，并与手机保持同步。 \n 视频投屏 ：App 里的 AirPlay 视频由电视直接从源地址播放，可切换音轨和字幕。 \n DLNA ：支持哔哩哔哩、爱奇艺、网易云音乐、QQ 音乐等 App 自带的投屏按钮，iPhone 和安卓手机都可以。 \n 遥控器或触摸屏 ：播放时的快捷菜单（画面比例、播放统计、音轨字幕、暂停、快进快退和进度条）；媒体键和车机方向盘按键可以暂停、切歌。 \n 谁可以投屏 ：所有人、在电视上确认的设备、电视显示的 PIN 码（和 Apple TV 一样）或密码，还能拒绝任意设备。 \n 支持 Android 6.0 及以上，中英文界面。 \n \n\n 隐私 ：无需账号，没有广告。默认不…",
+      "developer": "Weenas",
+      "website": "https://castbay.weenas.com",
+      "repository": "https://github.com/weenas/castbay",
+      "license": "GPL-3.0-only",
+      "categories": [
+        {
+          "id": "media-center",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Cast"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
+        "com.weenas.castbay.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "castbay",
+      "pinyinInitials": "c",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/com.weenas.castbay/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/com.weenas.castbay/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/com.weenas.castbay/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "com.weenas.castbay",
+          "url": "https://f-droid.org/packages/com.weenas.castbay/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.15.0",
+          "versionCode": 143,
+          "publishedAt": "2026-12-26T15:39:53Z",
+          "changelog": "• 镜像时隐藏系统栏，获得更完整的画面\n• 视频解码器移出主线程，减少启动卡顿\n• AirPlay 和 RAOP 广播增加自检及自动回退\n• 优化 SSDP 与 HLS 诊断日志，更新日语翻译",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/com.weenas.castbay/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/com.weenas.castbay_143.apk",
+              "fileName": "com.weenas.castbay_143.apk",
+              "sizeBytes": 10138221,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a"
+              ],
+              "minSdk": 23,
+              "targetSdk": 35,
+              "sha256": "773a690f852762ac35210c8468f87b46a4949d53f5db9dbda6bedb270d02f936",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/com.weenas.castbay/en-US/icon_c9nH99-2okGT45uEmfL4ZkDkP3MbB2FqGeQAl0cBS1w=.png",
+        "tile": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/1.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/2.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/3.png",
+            "source": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/3.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/4.png",
+            "source": "https://f-droid.org/repo/com.weenas.castbay/en-US/tvScreenshots/4.png",
+            "license": "GPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/com.weenas.castbay/en-US/featureGraphic_xcESgnfq2i-HqFNpXalGWdRAKZijMdNiH0dav9RRmWU=.png",
+            "source": "https://f-droid.org/repo/com.weenas.castbay/en-US/featureGraphic_xcESgnfq2i-HqFNpXalGWdRAKZijMdNiH0dav9RRmWU=.png",
+            "license": "GPL-3.0-only",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:39:53Z"
+    },
+    {
+      "id": "dev-daika-davy",
+      "packageName": "dev.daika.davy",
+      "name": "DAVY - Daika Anime Viewer because YOLO",
+      "nameEn": "DAVY - Daika Anime Viewer because YOLO",
+      "summary": "Open-source anime client for phones, Android TV & Google TV",
+      "description": "DAVY is a modern, lightweight, and ad-free open-source app for discovering and watching anime on phones, tablets, Android TV, and Google TV. Browse ongoing titles from the current season, search the catalog, explore detailed info, pick your preferred dub or subtitles, and enjoy smooth playback in the built-in video player.\n\nWhether you are watching on the go or from your couch, DAVY adapts to your screen. Choose between a touch-friendly mobile layout or a TV interface designed specifically for D-pad and remote con…",
+      "developer": "David Lishchyshen",
+      "website": "https://f-droid.org/packages/dev.daika.davy/",
+      "repository": "https://github.com/AsfhtgkDavid/davy",
+      "license": "AGPL-3.0-only",
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Multimedia",
+        "Online Media Player"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.FOREGROUND_SERVICE",
+        "dev.daika.davy.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "davydaikaanimeviewerbecauseyolo",
+      "pinyinInitials": "ddavby",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/dev.daika.davy/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/dev.daika.davy/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "dev.daika.davy",
+          "url": "https://f-droid.org/packages/dev.daika.davy/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.8.0",
+          "versionCode": 14,
+          "publishedAt": "2026-12-23T16:38:01Z",
+          "changelog": "Added:\n- New episode notifications for ongoing anime on mobile with scheduled background checks, global and auto-track toggles, and per-anime controls\n- Dedicated Settings screen on both Mobile and Android TV for managing notifications, switching interface mode, and viewing app info\n- Translation view statistics and popularity ranking in the dub/translation selector on Mobile and Android TV, showing formatted view counts, proportional popularity bars, and automatic sorting by popularity\n- About",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/dev.daika.davy/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/dev.daika.davy_14.apk",
+              "fileName": "dev.daika.davy_14.apk",
+              "sizeBytes": 7380920,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86",
+                "x86_64"
+              ],
+              "minSdk": 26,
+              "targetSdk": 36,
+              "sha256": "b1e5511d7d443d79276a827ea1de98600c8fbc3bc7d7ebfc95123e581f924371",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/dev.daika.davy/en-US/icon_4JCo0RnjpcYJz8WvQRKGeR2CbuS75khyoA3AD0R4Ji8=.png",
+        "tile": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/DetailView.png",
+        "banner": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/DetailView.png",
+        "hero": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/DetailView.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/DetailView.png",
+            "source": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/DetailView.png",
+            "license": "AGPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/HomeScreen.png",
+            "source": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/HomeScreen.png",
+            "license": "AGPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/Player.png",
+            "source": "https://f-droid.org/repo/dev.daika.davy/en-US/tvScreenshots/Player.png",
+            "license": "AGPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-23T16:38:01Z"
+    },
+    {
+      "id": "dev-midnightbeam",
+      "packageName": "dev.midnightbeam",
+      "name": "MidnightBeam",
+      "nameEn": "MidnightBeam",
+      "summary": "Screen dimmer and warm filter for Android TV, with phone remote and schedule",
+      "description": "Less blue light, more comfortable movie nights. MidnightBeam is a warm (red) filter and screen dimmer for Android TV boxes, projectors, TVs and phones.\n\nIt draws a click-through overlay above everything, video included. Filter strength, brightness and colour temperature change live, with no flash to full brightness. Made for the many LED projectors and TV boxes that cannot lower their own light.\n\n On the TV \n* a settings screen that needs only the D-pad and OK, with a clearly visible focus highlight\n* a QR code to…",
+      "developer": "MadeinTaly",
+      "website": "https://f-droid.org/packages/dev.midnightbeam/",
+      "repository": "https://github.com/MadeinTaly/midnightbeam",
+      "license": "AGPL-3.0-only",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "System"
+      ],
+      "permissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.INTERNET",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.DUMP",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ],
+      "pinyin": "midnightbeam",
+      "pinyinInitials": "m",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/dev.midnightbeam/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/dev.midnightbeam/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "dev.midnightbeam",
+          "url": "https://f-droid.org/packages/dev.midnightbeam/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.15.1",
+          "versionCode": 42,
+          "publishedAt": "2026-12-26T15:39:53Z",
+          "changelog": "* Phone app and web remote open again on old browsers and WebViews (before Chrome 80)\n* Schedule: slot sizes match the real time of day, unnamed slots show their profile name\n* Schedule: a slot with an invalid time no longer breaks the editor\n* More compact slot editor",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/dev.midnightbeam/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/dev.midnightbeam_42.apk",
+              "fileName": "dev.midnightbeam_42.apk",
+              "sizeBytes": 468078,
+              "abis": [],
+              "minSdk": 26,
+              "targetSdk": 35,
+              "sha256": "bbb9bd87edc11963cb2b90d00b97b501ec301c8a7882db7f55e56ecb4932c221",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/dev.midnightbeam/en-US/icon_kNWnMeiqWTa2sAE4p72G89mVCcM1Z8wdIngzu8CBFfs=.png",
+        "tile": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/1_settings.png",
+        "banner": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/1_settings.png",
+        "hero": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/1_settings.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/1_settings.png",
+            "source": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/1_settings.png",
+            "license": "AGPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/2_advanced.png",
+            "source": "https://f-droid.org/repo/dev.midnightbeam/en-US/tvScreenshots/2_advanced.png",
+            "license": "AGPL-3.0-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/dev.midnightbeam/en-US/featureGraphic_ukwg7DoqEYAFVPZxTn9oUgorDwTyzMZ1P-b5LYSrsrY=.png",
+            "source": "https://f-droid.org/repo/dev.midnightbeam/en-US/featureGraphic_ukwg7DoqEYAFVPZxTn9oUgorDwTyzMZ1P-b5LYSrsrY=.png",
+            "license": "AGPL-3.0-only",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:39:53Z"
+    },
+    {
+      "id": "net-asksakis-massdroidv2-tv",
+      "packageName": "net.asksakis.massdroidv2.tv",
+      "name": "MassDroid TV",
+      "nameEn": "MassDroid TV",
+      "summary": "Music Assistant on your TV: browse, discover and control every player.",
+      "description": "MassDroid TV is the Android TV edition of MassDroid, a native client for Music Assistant (music-assistant.io), the open-source music server that unifies your streaming services, local files and players into one library. It is built for the remote: every screen works with the D-pad, and a mouse works too.\n\nYou need your own Music Assistant server to use this app.\n\nThe sign-in screen finds the Music Assistant servers on your network by itself, through mDNS. This search stays on your local network.\n\nThis edition is m…",
+      "developer": "sfortis",
+      "website": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+      "repository": "https://github.com/sfortis/massdroid_native",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "games",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Online Media Player",
+        "Remote Controller"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.POST_NOTIFICATIONS",
+        "net.asksakis.massdroidv2.tv.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "massdroidtv",
+      "pinyinInitials": "mt",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 92,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（F-Droid 官方 Manifest 已核验）",
+        "evidence": [
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "F-Droid 官方索引 Manifest 声明了 android.software.leanback 电视特性。",
+            "source": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+            "method": "manifest",
+            "confidence": 0.94,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          },
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "net.asksakis.massdroidv2.tv",
+          "url": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2.45.0",
+          "versionCode": 51,
+          "publishedAt": "2026-12-23T16:38:01Z",
+          "changelog": "Smart Mix has more variety and less repetition, and your loved tracks are always part of the mix.\nSpeaker groups work again on Music Assistant 2.11.",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/net.asksakis.massdroidv2.tv/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv_51.apk",
+              "fileName": "net.asksakis.massdroidv2.tv_51.apk",
+              "sizeBytes": 7132407,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a",
+                "x86_64"
+              ],
+              "minSdk": 26,
+              "targetSdk": 35,
+              "sha256": "7becb42ab2cf7fe442512e7bd8b842ea7ee24c5c9bf24a6a02f63e05e078ca09",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/icon_Limbr2SzHilqpVBloBBrSBW2GNyZQ7O_RmVo_Gh2LKg=.png",
+        "tile": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/1.png",
+        "banner": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/1.png",
+        "hero": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/1.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/1.png",
+            "source": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/1.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/2.png",
+            "source": "https://f-droid.org/repo/net.asksakis.massdroidv2.tv/en-US/tvScreenshots/2.png",
+            "license": "MIT",
+            "width": 1920,
+            "height": 1080
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-23T16:38:01Z"
+    },
+    {
+      "id": "nl-neerdael-projectmtv",
+      "packageName": "nl.neerdael.projectmtv",
+      "name": "ProjectM TV",
+      "nameEn": "ProjectM TV",
+      "summary": "MilkDrop music visuals for Android TV",
+      "description": "ProjectM TV renders audio-reactive MilkDrop presets using the open-source ProjectM TV Engine.\n\nVisualize another music app playing on the same TV. Audio uses Android's Visualizer API and needs Record audio permission. Optional notification access provides media-session track titles; notification contents are not read.\n\nStart offline with 20 bundled starter presets. On first launch, choose whether to download the recommended Cream of the Crop collection from GitHub, or continue with the starters. You can download o…",
+      "developer": "John Neerdael",
+      "website": "https://f-droid.org/packages/nl.neerdael.projectmtv/",
+      "repository": "https://github.com/johnneerdael/ProjectM-Android",
+      "license": "LGPL-2.1-only",
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Multimedia"
+      ],
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.INTERNET"
+      ],
+      "pinyin": "projectmtv",
+      "pinyinInitials": "pt",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/nl.neerdael.projectmtv/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/nl.neerdael.projectmtv/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "nl.neerdael.projectmtv",
+          "url": "https://f-droid.org/packages/nl.neerdael.projectmtv/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2.3.57",
+          "versionCode": 106,
+          "publishedAt": "2026-10-22T18:44:52Z",
+          "changelog": "Includes 20 starter presets with an optional verified Cream of the Crop download. App updates are managed by F-Droid.",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/nl.neerdael.projectmtv/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/nl.neerdael.projectmtv_106.apk",
+              "fileName": "nl.neerdael.projectmtv_106.apk",
+              "sizeBytes": 2314771,
+              "abis": [
+                "arm64-v8a",
+                "armeabi-v7a"
+              ],
+              "minSdk": 21,
+              "targetSdk": 34,
+              "sha256": "52a05586f0d5407ac54c9defd13ccca74096640e2f7cc52f78dcd9519428c6bc",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/icon_rCtjeSLK13PxyfozwZLteW_PBd8UFYyxbQ-V_27rLKA=.png",
+        "tile": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/1.jpg",
+        "banner": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/1.jpg",
+        "hero": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/1.jpg",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/1.jpg",
+            "source": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/1.jpg",
+            "license": "LGPL-2.1-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/2.jpg",
+            "source": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/2.jpg",
+            "license": "LGPL-2.1-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/3.jpg",
+            "source": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/3.jpg",
+            "license": "LGPL-2.1-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/4.jpg",
+            "source": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/tvScreenshots/4.jpg",
+            "license": "LGPL-2.1-only",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/featureGraphic_oQ9pna2cK1SvwhJKNmlH-zlDzfhmBp6EZROiCtLewEE=.png",
+            "source": "https://f-droid.org/repo/nl.neerdael.projectmtv/en-US/featureGraphic_oQ9pna2cK1SvwhJKNmlH-zlDzfhmBp6EZROiCtLewEE=.png",
+            "license": "LGPL-2.1-only",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-10-22T18:44:52Z"
+    },
+    {
+      "id": "org-proninyaroslav-libretorrent",
+      "packageName": "org.proninyaroslav.libretorrent",
+      "name": "LibreTorrent",
+      "nameEn": "LibreTorrent",
+      "summary": "Copyleft 自由软件 torrent 客户端。",
+      "description": "* 使用 GPLv3+ 许可证。你可以使用、查看、修改并再次分发给所有人。\n* 支持 BitTorrent 2.0 和 WebTorrent\n* 选择需要下载的文件。\n* 下载时移动文件。\n* 下载后自动移动文件至其他文件夹或外部存储设备。\n* 媒体文件按顺序下载。\n* Android TV。\n* Material design，深色和黑色主题，还有平板适配。\n* 可自定义网络、电池、UI 和更多设置。\n* 35+ 翻译。\n* 按照时间安排行为(Scheduling)。\n* 通过 Atom、RSS 管理，可自动下载。\n* 创建包含多个大文件的 torrents。\n* HTTP\\S 和磁链。\n* DHT、PeX、加密、LSD、UPnP、NAT*PMP、µTP。\n* IP 过滤(eMule dat 和 PeerGuardian).\n* 支持代理 trackers 和节点。\n* 基于 libtorrent4j.\n* 和更多。",
+      "developer": "Yaroslav Pronin",
+      "website": "https://f-droid.org/packages/org.proninyaroslav.libretorrent/",
+      "repository": "https://gitlab.com/proninyaroslav/libretorrent",
+      "license": "GPL-3.0-or-later",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [
+        "Download"
+      ],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.QUICKBOOT_POWERON",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.VIBRATE",
+        "com.android.launcher.permission.INSTALL_SHORTCUT",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_DATA_SYNC",
+        "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.POST_NOTIFICATIONS",
+        "org.proninyaroslav.libretorrent.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+      ],
+      "pinyin": "libretorrent",
+      "pinyinInitials": "l",
+      "popularity": {
+        "stars": 0,
+        "forks": 0,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 76,
+        "confidence": 0.78,
+        "summary": "包含官方 Android TV 截图与元数据",
+        "evidence": [
+          {
+            "code": "HAS_TV_SCREENSHOTS",
+            "content": "F-Droid 官方仓库提供了专属 Android TV 横屏截图。",
+            "source": "https://f-droid.org/packages/org.proninyaroslav.libretorrent/",
+            "method": "metadata",
+            "confidence": 0.9,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://f-droid.org/packages/org.proninyaroslav.libretorrent/",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T01:41:08Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "fdroid",
+          "sourceId": "org.proninyaroslav.libretorrent",
+          "url": "https://f-droid.org/packages/org.proninyaroslav.libretorrent/",
+          "repoFullName": null,
+          "trustLevel": "official",
+          "lastFetchedAt": "2026-12-28T01:41:08Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "4.1.1",
+          "versionCode": 9000354,
+          "publishedAt": "2026-07-28T01:16:43Z",
+          "changelog": "",
+          "prerelease": false,
+          "releaseUrl": "https://f-droid.org/packages/org.proninyaroslav.libretorrent/",
+          "assets": [
+            {
+              "url": "https://f-droid.org/repo/org.proninyaroslav.libretorrent_9000354.apk",
+              "fileName": "org.proninyaroslav.libretorrent_9000354.apk",
+              "sizeBytes": 23776176,
+              "abis": [
+                "x86_64"
+              ],
+              "minSdk": 24,
+              "targetSdk": 35,
+              "sha256": "5276cc6abd6bb28f7fb22b81b8db8c6ad459b08380c97ddd252f4662f848b774",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "fdroid"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/icon_dPU2aB1n6sbQiEF2K88eVegKSG2gT4D8W3LUenntoCQ=.png",
+        "tile": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/Screenshot_1583342182.png",
+        "banner": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/Screenshot_1583342182.png",
+        "hero": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/Screenshot_1583342182.png",
+        "screenshots": [
+          {
+            "url": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/Screenshot_1583342182.png",
+            "source": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/Screenshot_1583342182.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/s1.png",
+            "source": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/tvScreenshots/s1.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1920,
+            "height": 1080
+          },
+          {
+            "url": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/featureGraphic_TkYXSGkkLf29ynY7KBQZUjae-f643Y2HsVbULKh7Pp8=.png",
+            "source": "https://f-droid.org/repo/org.proninyaroslav.libretorrent/en-US/featureGraphic_TkYXSGkkLf29ynY7KBQZUjae-f643Y2HsVbULKh7Pp8=.png",
+            "license": "GPL-3.0-or-later",
+            "width": 1024,
+            "height": 500
+          }
+        ]
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-07-28T01:16:43Z"
+    }
+  ]
+}

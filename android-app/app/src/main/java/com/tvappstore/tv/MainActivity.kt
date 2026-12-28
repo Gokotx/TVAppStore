@@ -1,0 +1,296 @@
+package com.tvappstore.tv
+
+import android.os.Bundle
+import android.view.KeyEvent
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import com.tvappstore.tv.ui.components.TopNavTab
+import com.tvappstore.tv.ui.components.TvTopNavBar
+import com.tvappstore.tv.ui.i18n.AppLanguage
+import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.i18n.loadSavedLanguage
+import com.tvappstore.tv.ui.i18n.saveLanguage
+import com.tvappstore.tv.ui.i18n.stringsFor
+import com.tvappstore.tv.ui.screens.AppDetailScreen
+import com.tvappstore.tv.ui.screens.CategoryScreen
+import com.tvappstore.tv.ui.screens.HomeScreen
+import com.tvappstore.tv.ui.screens.SearchScreen
+import com.tvappstore.tv.ui.screens.SettingsScreen
+import com.tvappstore.tv.ui.theme.TvAppStoreTheme
+import com.tvappstore.tv.ui.theme.TvColors
+import kotlinx.coroutines.launch
+
+class MainActivity : ComponentActivity() {
+    private var onMenuKeyToggleSettings: ((isFromKeyboardM: Boolean) -> Unit)? = null
+
+    @Volatile
+    private var isTypingInSearch: Boolean = false
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_DOWN) {
+            when (event.keyCode) {
+                KeyEvent.KEYCODE_MENU -> {
+                    onMenuKeyToggleSettings?.invoke(false)
+                    return true
+                }
+                KeyEvent.KEYCODE_M -> {
+                    val handler = onMenuKeyToggleSettings
+                    if (handler != null && !isTypingInSearch) {
+                        handler.invoke(true)
+                        return true
+                    }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val repository = (application as TvAppStoreApp).repository
+
+        setContent {
+            var currentLanguage by remember { mutableStateOf(loadSavedLanguage(this)) }
+            val appStrings = remember(currentLanguage) { stringsFor(currentLanguage) }
+
+            CompositionLocalProvider(LocalAppStrings provides appStrings) {
+                TvAppStoreTheme(darkTheme = true) {
+                    val navController = rememberNavController()
+                    val scope = rememberCoroutineScope()
+                    val apps by repository.observeApps().collectAsState(initial = emptyList())
+                    var searchQuery by remember { mutableStateOf("") }
+                    val searchResults by repository.searchApps(searchQuery).collectAsState(initial = apps)
+                    var lastHomeFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
+                    var lastHomeHeroIndex by rememberSaveable { mutableIntStateOf(0) }
+
+                    LaunchedEffect(navController) {
+                        navController.addOnDestinationChangedListener { _, destination, _ ->
+                            isTypingInSearch = destination.route == "search"
+                        }
+                        onMenuKeyToggleSettings = { _ ->
+                            val current = navController.currentDestination?.route
+                            if (current == "settings") {
+                                navController.popBackStack()
+                            } else {
+                                navController.navigate("settings") {
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
+                    }
+
+                    LaunchedEffect(Unit) {
+                        repository.ensureBootstrapSeeded()
+                        launch { repository.syncRemoteCatalog() }
+                    }
+
+                    val navBackStackEntry by navController.currentBackStackEntryAsState()
+                    val currentRoute = navBackStackEntry?.destination?.route ?: "home"
+                    val isTopLevelRoute = currentRoute == "home" || currentRoute == "categories" || currentRoute == "search"
+                    val activeTopTab = when (currentRoute) {
+                        "categories" -> TopNavTab.CATEGORIES
+                        "search" -> TopNavTab.SEARCH
+                        else -> TopNavTab.HOME
+                    }
+
+                    // Single persistent top bar state across Home / Categories / Search:
+                    // eliminates top-bar fade/recreation flicker and focus bounce bugs permanently.
+                    var homeAmbientTint by remember { mutableStateOf(Color(0xFF0A84FF)) }
+                    val homeListState = rememberLazyListState()
+                    val categoriesListState = rememberLazyListState()
+                    val searchListState = rememberLazyListState()
+                    val activeListState = when (activeTopTab) {
+                        TopNavTab.HOME -> homeListState
+                        TopNavTab.CATEGORIES -> categoriesListState
+                        TopNavTab.SEARCH -> searchListState
+                    }
+                    val sharedActiveTabFocus = remember { FocusRequester() }
+                    val homeHeroFocus = remember { FocusRequester() }
+                    val categoriesSelectedFocus = remember { FocusRequester() }
+                    val searchInputFocus = remember { FocusRequester() }
+                    val activeDownFocus = when (activeTopTab) {
+                        TopNavTab.HOME -> homeHeroFocus
+                        TopNavTab.CATEGORIES -> categoriesSelectedFocus
+                        TopNavTab.SEARCH -> searchInputFocus
+                    }
+
+                    fun navigateTopTab(route: String) {
+                        if (navController.currentDestination?.route == route) return
+                        navController.navigate(route) {
+                            popUpTo("home") { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(TvColors.Background),
+                    ) {
+                        NavHost(
+                            navController = navController,
+                            startDestination = "home",
+                            enterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                            exitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            popEnterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                            popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            composable("home") {
+                                HomeScreen(
+                                    apps = apps,
+                                    restoreFocusKey = lastHomeFocusKey,
+                                    initialHeroIndex = lastHomeHeroIndex,
+                                    onRememberFocusKey = { key, heroIdx ->
+                                        lastHomeFocusKey = key
+                                        lastHomeHeroIndex = heroIdx
+                                    },
+                                    onFocusRestored = {},
+                                    onAppClick = { id -> navController.navigate("detail/$id") },
+                                    onNavigateCategories = {
+                                        lastHomeFocusKey = null
+                                        navigateTopTab("categories")
+                                    },
+                                    onNavigateSearch = {
+                                        lastHomeFocusKey = null
+                                        navigateTopTab("search")
+                                    },
+                                    onOpenSettings = {},
+                                    showTopNavBar = false,
+                                    topTabFocusRequester = sharedActiveTabFocus,
+                                    heroFocusRequesterOverride = homeHeroFocus,
+                                    listStateOverride = homeListState,
+                                    onAmbientTintChange = { homeAmbientTint = it },
+                                    onRefresh = { scope.launch { repository.syncRemoteCatalog() } },
+                                )
+                            }
+                            composable("categories") {
+                                CategoryScreen(
+                                    apps = apps,
+                                    onAppClick = { id -> navController.navigate("detail/$id") },
+                                    onNavigateHome = { navigateTopTab("home") },
+                                    onNavigateSearch = { navigateTopTab("search") },
+                                    onOpenSettings = {},
+                                    showTopNavBar = false,
+                                    topTabFocusRequester = sharedActiveTabFocus,
+                                    selectedCategoryFocusOverride = categoriesSelectedFocus,
+                                    listStateOverride = categoriesListState,
+                                    onBack = { navController.popBackStack() },
+                                )
+                            }
+                            composable("search") {
+                                SearchScreen(
+                                    apps = searchResults,
+                                    onQueryChange = { searchQuery = it },
+                                    onAppClick = { id -> navController.navigate("detail/$id") },
+                                    onNavigateHome = { navigateTopTab("home") },
+                                    onNavigateCategories = { navigateTopTab("categories") },
+                                    onOpenSettings = {},
+                                    showTopNavBar = false,
+                                    topTabFocusRequester = sharedActiveTabFocus,
+                                    searchInputFocusOverride = searchInputFocus,
+                                    listStateOverride = searchListState,
+                                    onBack = { navController.popBackStack() },
+                                )
+                            }
+                        composable(
+                            route = "settings",
+                            enterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
+                            exitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                            popEnterTransition = { fadeIn(tween(140, easing = FastOutSlowInEasing)) },
+                            popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                        ) {
+                            SettingsScreen(
+                                currentLanguage = currentLanguage,
+                                onSelectLanguage = { lang: AppLanguage ->
+                                    currentLanguage = lang
+                                    saveLanguage(this@MainActivity, lang)
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                        composable(
+                            route = "detail/{appId}",
+                            enterTransition = { fadeIn(tween(180, easing = FastOutSlowInEasing)) },
+                            exitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                            popEnterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
+                            popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                        ) { entry ->
+                            val appId = entry.arguments?.getString("appId") ?: return@composable
+                            val app = apps.firstOrNull { it.id == appId } ?: return@composable
+                            val related = apps.filter { it.id != appId }
+                            AppDetailScreen(
+                                app = app,
+                                relatedApps = related,
+                                onRelatedAppClick = { nextId -> navController.navigate("detail/$nextId") },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                    }
+
+                    if (isTopLevelRoute) {
+                        TvTopNavBar(
+                            activeTab = activeTopTab,
+                            ambientTint = if (activeTopTab == TopNavTab.HOME) homeAmbientTint else Color(0xFF0A84FF),
+                            autoFocusActiveTab = lastHomeFocusKey == null,
+                            activeTabFocusRequester = sharedActiveTabFocus,
+                            downFocusRequester = activeDownFocus,
+                            onSelectHome = { navigateTopTab("home") },
+                            onSelectCategories = {
+                                lastHomeFocusKey = null
+                                navigateTopTab("categories")
+                            },
+                            onSelectSearch = {
+                                lastHomeFocusKey = null
+                                navigateTopTab("search")
+                            },
+                            onOpenSettings = {},
+                            onRefresh = null,
+                            modifier = Modifier
+                                .align(Alignment.TopCenter)
+                                .graphicsLayer {
+                                    val offset = if (activeListState.firstVisibleItemIndex == 0) {
+                                        activeListState.firstVisibleItemScrollOffset.toFloat()
+                                    } else {
+                                        600f
+                                    }
+                                    translationY = -offset
+                                    alpha = (1f - (offset / 164f)).coerceIn(0f, 1f)
+                                },
+                        )
+                    }
+                    }
+                }
+            }
+        }
+    }
+}

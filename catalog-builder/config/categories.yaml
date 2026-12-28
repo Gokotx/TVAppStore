@@ -1,0 +1,66 @@
+categories:
+  - id: video-player
+    name: 视频播放
+    nameEn: Video Player
+    order: 10
+    keywords: [video, player, mpv, vlc, exoplayer, media3, mkv, streaming]
+  - id: music-player
+    name: 音乐播放
+    nameEn: Music Player
+    order: 20
+    keywords: [music, audio, podcast, radio, flac, mp3]
+  - id: media-center
+    name: 媒体中心
+    nameEn: Media Center
+    order: 30
+    keywords: [kodi, jellyfin, emby, plex, media center, home theater]
+  - id: iptv
+    name: IPTV
+    nameEn: IPTV
+    order: 40
+    keywords: [iptv, m3u, m3u8, xtream, epg, live tv]
+  - id: file-manager
+    name: 文件管理
+    nameEn: File Manager
+    order: 50
+    keywords: [file manager, explorer, smb, webdav, ftp, nas]
+  - id: launcher
+    name: 桌面启动器
+    nameEn: Launcher
+    order: 60
+    keywords: [launcher, home screen, tv home, leanback launcher]
+  - id: network-tools
+    name: 网络工具
+    nameEn: Network Tools
+    order: 70
+    keywords: [dns, proxy, vpn, network, speedtest, wireguard, ssh]
+  - id: system-tools
+    name: 系统工具
+    nameEn: System Tools
+    order: 80
+    keywords: [adb, backup, cleaner, settings, benchmark, info, tool]
+  - id: remote-control
+    name: 遥控工具
+    nameEn: Remote Control
+    order: 90
+    keywords: [remote, controller, mouse, keyboard, cast, dlna, airplay]
+  - id: streaming
+    name: 在线串流
+    nameEn: Streaming
+    order: 100
+    keywords: [stream, twitch, youtube, bilibili, live, moonlight, sunshine]
+  - id: games
+    name: 游戏
+    nameEn: Games
+    order: 110
+    keywords: [game, emulator, retroarch, controller, gamepad]
+  - id: reading
+    name: 阅读
+    nameEn: Reading
+    order: 120
+    keywords: [book, reader, comic, manga, epub, pdf]
+  - id: other
+    name: 其他
+    nameEn: Other
+    order: 999
+    keywords: []

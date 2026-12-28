@@ -1,0 +1,20 @@
+sources:
+  github:
+    enabled: true
+    api_base: "https://api.github.com"
+    timeout_seconds: 15
+    max_retries: 3
+    per_page: 30
+    trust_level: verified_repo
+  fdroid:
+    enabled: true
+    index_url: "https://f-droid.org/repo/index-v2.json"
+    fallback_index_url: "https://f-droid.org/repo/index-v1.json"
+    timeout_seconds: 30
+    max_retries: 3
+    trust_level: official
+
+mirrors:
+  # 镜像仅作传输加速，不可作为可信校验来源
+  enabled: false
+  entries: []

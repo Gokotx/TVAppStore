@@ -1,0 +1,25 @@
+[project]
+name = "tvappstore-catalog-builder"
+version = "0.1.0"
+description = "Catalog discovery, analysis, scoring, validation, and signing pipeline for TVAppStore."
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "PyYAML>=6.0",
+    "Pillow>=10.3",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "tenacity>=8.3",
+    "jsonschema>=4.22",
+    "cryptography>=42.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

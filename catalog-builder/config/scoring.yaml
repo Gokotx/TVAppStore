@@ -1,0 +1,19 @@
+weights:
+  leanback_launcher: 20
+  leanback_feature: 10
+  dpad_evidence: 20
+  tv_ui_evidence: 15
+  no_required_touchscreen: 10
+  hardware_compatibility: 10
+  apk_install_compatibility: 10
+  runtime_verification: 5
+
+thresholds:
+  T1: 85
+  T2: 65
+  T3: 45
+  T4: 20
+
+rules:
+  unknown_is_penalty: false
+  blocking_forces_t5: true

@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tvappstore.local/schema/catalog.schema.json",
+  "title": "TVAppStore Catalog",
+  "description": "Shared catalog contract for TVAppStore Python Catalog Builder and Android TV client.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "catalogVersion",
+    "generatedAt",
+    "contentHash",
+    "apps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "catalogVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Monotonically increasing version used for rollback protection."
+    },
+    "generatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "contentHash": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "signature": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["algorithm", "keyId", "value"],
+      "properties": {
+        "algorithm": {
+          "type": "string",
+          "enum": ["ed25519", "ecdsa-p256-sha256"]
+        },
+        "keyId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "categories": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/categoryDefinition"
+      }
+    },
+    "featuredCollections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/collection"
+      }
+    },
+    "apps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/appEntry"
+      }
+    }
+  },
+  "$defs": {
+    "categoryDefinition": {
+      "type": "object",
+      "required": ["id", "name", "nameEn"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "nameEn": { "type": "string", "minLength": 1 },
+        "order": { "type": "integer", "default": 0 }
+      }
+    },
+    "collection": {
+      "type": "object",
+      "required": ["id", "title", "appIds"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "subtitle": { "type": ["string", "null"] },
+        "appIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "categoryAssignment": {
+      "type": "object",
+      "required": ["id", "confidence", "isPrimary"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "isPrimary": { "type": "boolean" },
+        "source": {
+          "type": "string",
+          "enum": ["rule", "fdroid", "manual"]
+        }
+      }
+    },
+    "popularity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "stars": { "type": ["integer", "null"], "minimum": 0 },
+        "forks": { "type": ["integer", "null"], "minimum": 0 },
+        "watchers": { "type": ["integer", "null"], "minimum": 0 },
+        "openIssues": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "evidenceItem": {
+      "type": "object",
+      "required": ["content", "source", "method", "confidence", "detectedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": ["string", "null"] },
+        "content": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "method": {
+          "type": "string",
+          "enum": ["manifest", "static_source", "apk_analysis", "readme", "metadata", "runtime_test", "manual_review"]
+        },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "detectedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "blockingReason": {
+      "type": "object",
+      "required": ["code", "message"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string", "minLength": 1 },
+        "message": { "type": "string", "minLength": 1 },
+        "source": { "type": ["string", "null"] }
+      }
+    },
+    "compatibility": {
+      "type": "object",
+      "required": [
+        "level",
+        "score",
+        "confidence",
+        "evidence",
+        "negativeEvidence",
+        "unknownEvidence",
+        "blockingReasons"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": ["T1", "T2", "T3", "T4", "T5"]
+        },
+        "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "summary": { "type": ["string", "null"] },
+        "evidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceItem" }
+        },
+        "negativeEvidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceItem" }
+        },
+        "unknownEvidence": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/evidenceItem" }
+        },
+        "blockingReasons": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/blockingReason" }
+        },
+        "verifiedOnDevice": { "type": "boolean", "default": false }
+      }
+    },
+    "sourceRef": {
+      "type": "object",
+      "required": ["type", "sourceId", "url", "trustLevel"],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["github", "fdroid", "official_website", "other"]
+        },
+        "sourceId": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "repoFullName": { "type": ["string", "null"] },
+        "trustLevel": {
+          "type": "string",
+          "enum": ["official", "verified_repo", "community", "mirror"]
+        },
+        "lastFetchedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "apkAsset": {
+      "type": "object",
+      "required": ["url", "fileName", "isSplitApk", "sourceType"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "fileName": { "type": "string", "minLength": 1 },
+        "sizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+        "abis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal"]
+          }
+        },
+        "minSdk": { "type": ["integer", "null"], "minimum": 1 },
+        "targetSdk": { "type": ["integer", "null"], "minimum": 1 },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "Official or trusted-source SHA-256 only. Must be null if source does not provide it."
+        },
+        "localSha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$",
+          "description": "Locally computed file fingerprint only; does not prove source authenticity."
+        },
+        "signingCertSha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "isSplitApk": { "type": "boolean" },
+        "hasTvBanner": { "type": ["boolean", "null"] },
+        "sourceType": {
+          "type": "string",
+          "enum": ["github_release", "fdroid", "official_website", "mirror", "other"]
+        }
+      }
+    },
+    "releaseInfo": {
+      "type": "object",
+      "required": ["versionName", "assets"],
+      "additionalProperties": false,
+      "properties": {
+        "versionName": { "type": "string", "minLength": 1 },
+        "versionCode": { "type": ["integer", "null"], "minimum": 0 },
+        "publishedAt": { "type": ["string", "null"], "format": "date-time" },
+        "changelog": { "type": ["string", "null"] },
+        "prerelease": { "type": "boolean", "default": false },
+        "releaseUrl": { "type": ["string", "null"], "format": "uri" },
+        "assets": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/apkAsset" }
+        }
+      }
+    },
+    "mediaAsset": {
+      "type": "object",
+      "required": ["url"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri" },
+        "source": { "type": ["string", "null"] },
+        "license": { "type": ["string", "null"] },
+        "width": { "type": ["integer", "null"], "minimum": 1 },
+        "height": { "type": ["integer", "null"], "minimum": 1 }
+      }
+    },
+    "media": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "icon": { "type": ["string", "null"] },
+        "tile": { "type": ["string", "null"] },
+        "banner": { "type": ["string", "null"] },
+        "hero": { "type": ["string", "null"] },
+        "screenshots": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mediaAsset" }
+        }
+      }
+    },
+    "appEntry": {
+      "type": "object",
+      "required": [
+        "id",
+        "packageName",
+        "name",
+        "summary",
+        "categories",
+        "tags",
+        "compatibility",
+        "sources",
+        "releases",
+        "media",
+        "featured"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,127}$"
+        },
+        "packageName": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z][a-zA-Z0-9_]*)+$"
+        },
+        "name": { "type": "string", "minLength": 1 },
+        "nameEn": { "type": ["string", "null"] },
+        "summary": { "type": "string" },
+        "description": { "type": "string", "default": "" },
+        "developer": { "type": ["string", "null"] },
+        "website": { "type": ["string", "null"], "format": "uri" },
+        "repository": { "type": ["string", "null"], "format": "uri" },
+        "license": { "type": ["string", "null"] },
+        "categories": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/categoryAssignment" }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "permissions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "pinyin": { "type": "string", "default": "" },
+        "pinyinInitials": { "type": "string", "default": "" },
+        "popularity": { "$ref": "#/$defs/popularity" },
+        "compatibility": { "$ref": "#/$defs/compatibility" },
+        "sources": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/sourceRef" }
+        },
+        "releases": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/releaseInfo" }
+        },
+        "media": { "$ref": "#/$defs/media" },
+        "featured": { "type": "boolean" },
+        "reviewStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected", "deferred"],
+          "default": "pending"
+        },
+        "updatedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}

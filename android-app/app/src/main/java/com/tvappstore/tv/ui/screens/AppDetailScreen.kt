@@ -1,0 +1,952 @@
+package com.tvappstore.tv.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.focusable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.sp
+import androidx.tv.material3.Text
+import coil3.SingletonImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import coil3.request.allowHardware
+import coil3.request.crossfade
+import coil3.toBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.ui.CompatibilityLabels
+import com.tvappstore.tv.ui.TvArtwork
+import com.tvappstore.tv.ui.components.TvAppIconTile
+import com.tvappstore.tv.ui.components.TvBackButton
+import com.tvappstore.tv.ui.components.TvIconShelfCard
+import com.tvappstore.tv.ui.components.TvInfoIconButton
+import com.tvappstore.tv.ui.components.TvQrCodeModal
+import com.tvappstore.tv.ui.components.TvPillButton
+import com.tvappstore.tv.ui.components.backdropBlurIfSupported
+import com.tvappstore.tv.ui.components.haloGlassPlate
+import com.tvappstore.tv.ui.theme.TvColors
+import java.util.Locale
+
+@Composable
+fun AppDetailScreen(
+    app: AppEntry,
+    relatedApps: List<AppEntry> = emptyList(),
+    onRelatedAppClick: (String) -> Unit = {},
+    onBack: () -> Unit,
+) {
+    val basePalette = remember(app.id) { TvArtwork.paletteFor(app) }
+    val appContext = LocalContext.current
+    var sampledPalette by remember(app.id, app.media.icon) { mutableStateOf<com.tvappstore.tv.ui.ArtworkPalette?>(null) }
+
+    LaunchedEffect(app.id, app.media.icon) {
+        val iconUrl = app.media.icon
+        if (iconUrl.isNullOrBlank()) {
+            sampledPalette = null
+            return@LaunchedEffect
+        }
+        runCatching {
+            val request = ImageRequest.Builder(appContext)
+                .data(iconUrl)
+                .size(64, 64)
+                .allowHardware(false)
+                .build()
+            val result = SingletonImageLoader.get(appContext).execute(request)
+            if (result is SuccessResult) {
+                val bitmap = result.image.toBitmap()
+                sampledPalette = withContext(Dispatchers.Default) {
+                    TvArtwork.extractPaletteFromBitmap(bitmap, basePalette)
+                }
+            }
+        }
+    }
+
+    val targetPalette = sampledPalette ?: basePalette
+    val animatedAccent by animateColorAsState(
+        targetValue = targetPalette.accentGlow,
+        animationSpec = tween(durationMillis = 480),
+        label = "detailAccentColor",
+    )
+    val animatedStart by animateColorAsState(
+        targetValue = targetPalette.start,
+        animationSpec = tween(durationMillis = 480),
+        label = "detailStartColor",
+    )
+    val palette = targetPalette.copy(
+        start = animatedStart,
+        accentGlow = animatedAccent,
+    )
+
+    val latestRelease = app.releases.firstOrNull()
+    val firstAsset = latestRelease?.assets?.firstOrNull()
+    val sourcesLabel = remember(app.sources) {
+        if (app.sources.isEmpty()) "本地离线演示"
+        else app.sources.joinToString(" / ") { source ->
+            when (source.type.lowercase(Locale.US)) {
+                "github" -> "GitHub"
+                "fdroid", "f-droid" -> "F-Droid"
+                else -> source.type
+            }
+        }
+    }
+    val starsLabel = remember(app.popularity.stars) {
+        val s = app.popularity.stars
+        when {
+            s == null -> "—"
+            s >= 1000 -> String.format(Locale.US, "%.1fk", s / 1000.0)
+            else -> "$s"
+        }
+    }
+    val sizeLabel = remember(firstAsset?.sizeBytes) {
+        val bytes = firstAsset?.sizeBytes
+        if (bytes == null || bytes <= 0L) "—"
+        else String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024.0))
+    }
+
+    val sha256Label = remember(firstAsset?.sha256) {
+        if (firstAsset?.sha256.isNullOrBlank()) "未提供" else "已提供 SHA-256"
+    }
+    val updatedDate = remember(app.updatedAt) {
+        app.updatedAt?.take(10) ?: "—"
+    }
+    var viewerIndex by remember { mutableStateOf<Int?>(null) }
+    var viewerDirection by remember { mutableIntStateOf(1) }
+    var qrPayload by remember { mutableStateOf<Triple<String, String, String>?>(null) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TvColors.Background),
+    ) {
+        // Full-bleed Apple TV ambient glow backdrop
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(420.dp)
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            palette.accentGlow.copy(alpha = 0.34f),
+                            palette.start.copy(alpha = 0.16f),
+                            Color.Transparent,
+                        ),
+                    ),
+                ),
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = 56.dp),
+        ) {
+            // Minimal top bar: only Back pill on left, category label on right
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 56.dp, vertical = 22.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TvBackButton(
+                    onClick = onBack,
+                    ambientTint = palette.accentGlow,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = palette.categoryLabel,
+                    color = TvColors.OnSurfaceMuted,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+
+            // 1. Apple TV App Store split hero lockup (no favorite button)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 56.dp)
+                    .padding(top = 8.dp, bottom = 28.dp),
+                horizontalArrangement = Arrangement.spacedBy(44.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(7.dp)
+                                .clip(CircleShape)
+                                .background(palette.accentGlow),
+                        )
+                        Text(
+                            text = palette.categoryLabel,
+                            color = TvColors.OnSurfaceSecondary,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                    Text(
+                        text = app.name,
+                        color = Color.White,
+                        fontSize = 40.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.8).sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = listOfNotNull(app.developer, app.nameEn).joinToString("  ·  "),
+                        color = TvColors.OnSurfaceMuted,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = app.summary,
+                        color = TvColors.OnSurfaceSecondary,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TvPillButton(
+                            label = if (app.releases.isNotEmpty()) "获取" else "暂无可下载 APK",
+                            primary = app.releases.isNotEmpty(),
+                            enabled = app.releases.isNotEmpty(),
+                            onClick = {},
+                        )
+                        if (app.license != null) {
+                            Text(
+                                text = "开源许可 · ${app.license}",
+                                color = TvColors.OnSurfaceMuted,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                }
+
+                // Right large squircle app icon with soft ambient glow
+                Box(
+                    modifier = Modifier
+                        .shadow(
+                            elevation = 28.dp,
+                            shape = RoundedCornerShape(36.dp),
+                            ambientColor = palette.accentGlow,
+                            spotColor = palette.accentGlow,
+                        ),
+                ) {
+                    TvAppIconTile(
+                        app = app,
+                        size = 176.dp,
+                        cornerRadius = 36.dp,
+                    )
+                }
+            }
+
+            // 2. Apple TV App Store horizontal stats ribbon (hairline dividers, real fields only)
+            Column(modifier = Modifier.padding(horizontal = 56.dp)) {
+                HairlineDivider()
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 18.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    StatRibbonItem(
+                        label = "GITHUB 星标",
+                        value = starsLabel,
+                        sub = if (app.popularity.stars != null) "仓库热度" else "暂无数据",
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerticalHairline()
+                    StatRibbonItem(
+                        label = "类别",
+                        value = palette.categoryLabel,
+                        sub = app.developer ?: "开源项目",
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerticalHairline()
+                    StatRibbonItem(
+                        label = "安装包",
+                        value = sizeLabel,
+                        sub = latestRelease?.versionName ?: "无发布版本",
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerticalHairline()
+                    StatRibbonItem(
+                        label = "开源许可",
+                        value = app.license ?: "未声明",
+                        sub = sourcesLabel,
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerticalHairline()
+                    StatRibbonItem(
+                        label = "最近更新",
+                        value = updatedDate,
+                        sub = if (app.updatedAt != null) "更新日期" else "暂无记录",
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                HairlineDivider()
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // 3. Preview / Screenshots section (edge-to-edge LazyRow with focus breathing room)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    text = "预览",
+                    color = TvColors.OnSurface,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 56.dp),
+                )
+                if (app.media.screenshots.isEmpty()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 56.dp)
+                            .height(110.dp)
+                            .haloGlassPlate(
+                                shape = RoundedCornerShape(16.dp),
+                                ambientTint = palette.accentGlow,
+                                baseDarkColor = Color(0xFF14161B),
+                                baseAlpha = 0.62f,
+                                tintStrength = 0.06f,
+                                borderWidth = 0.75.dp,
+                            ),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "暂无应用截图",
+                            color = TvColors.OnSurfaceMuted,
+                            fontSize = 14.sp,
+                        )
+                    }
+                } else {
+                    val context = LocalContext.current
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(20.dp),
+                        contentPadding = PaddingValues(horizontal = 56.dp, vertical = 12.dp),
+                    ) {
+                        itemsIndexed(app.media.screenshots, key = { _, it -> it.url }) { index, shot ->
+                            var shotFocused by remember { mutableStateOf(false) }
+                            val shotShape = RoundedCornerShape(16.dp)
+                            Box(
+                                modifier = Modifier
+                                    .width(340.dp)
+                                    .height(192.dp)
+                                    .graphicsLayer {
+                                        val s = if (shotFocused) 1.04f else 1f
+                                        scaleX = s
+                                        scaleY = s
+                                    }
+                                    .clip(shotShape)
+                                    .background(Color(0xFF16181F))
+                                    .border(
+                                        width = if (shotFocused) 2.dp else 0.75.dp,
+                                        color = if (shotFocused) Color.White.copy(alpha = 0.92f) else Color.White.copy(alpha = 0.12f),
+                                        shape = shotShape,
+                                    )
+                                    .onFocusChanged { shotFocused = it.isFocused }
+                                    .focusable()
+                                    .clickable {
+                                        viewerDirection = 1
+                                        viewerIndex = index
+                                    },
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                AsyncImage(
+                                    model = remember(shot.url) {
+                                        ImageRequest.Builder(context)
+                                            .data(shot.url)
+                                            .crossfade(true)
+                                            .build()
+                                    },
+                                    contentDescription = "${app.name} 截图",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+
+            // 4. Two-column Description & Compatibility Evidence (Apple TV reading layout)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 56.dp),
+                horizontalArrangement = Arrangement.spacedBy(28.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                val repoLink = app.sources.firstOrNull()?.url
+                Column(
+                    modifier = Modifier.weight(1.2f),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "应用简介",
+                            color = TvColors.OnSurface,
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        if (!repoLink.isNullOrBlank()) {
+                            TvInfoIconButton(
+                                size = 22.dp,
+                                onClick = {
+                                    qrPayload = Triple(
+                                        "手机扫码查看来源",
+                                        "使用手机扫描二维码查看「${app.name}」的开源仓库与完整说明",
+                                        repoLink,
+                                    )
+                                },
+                            )
+                        }
+                    }
+                    Text(
+                        text = if (app.description.isNotBlank()) app.description else app.summary,
+                        color = TvColors.OnSurfaceSecondary,
+                        fontSize = 15.sp,
+                        lineHeight = 24.sp,
+                    )
+                }
+
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .haloGlassPlate(
+                            shape = RoundedCornerShape(18.dp),
+                            ambientTint = palette.accentGlow,
+                            baseDarkColor = Color(0xFF14161B),
+                            baseAlpha = 0.72f,
+                            tintStrength = 0.08f,
+                            borderWidth = 0.75.dp,
+                        )
+                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = "所需权限",
+                        color = TvColors.OnSurface,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    if (app.permissions.isEmpty()) {
+                        Text(
+                            text = "暂无权限信息",
+                            color = TvColors.OnSurfaceMuted,
+                            fontSize = 13.sp,
+                            lineHeight = 19.sp,
+                        )
+                    } else {
+                        app.permissions.take(8).forEach { perm ->
+                            val (title, desc) = CompatibilityLabels.friendlyPermission(perm)
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.Top,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .padding(top = 6.dp)
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(palette.accentGlow),
+                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        text = title,
+                                        color = TvColors.OnSurface,
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    )
+                                    Text(
+                                        text = desc,
+                                        color = TvColors.OnSurfaceMuted,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.sp,
+                                    )
+                                }
+                            }
+                        }
+                        if (app.permissions.size > 8) {
+                            Text(
+                                text = "以及另外 ${app.permissions.size - 8} 项系统权限",
+                                color = TvColors.OnSurfaceMuted,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(30.dp))
+
+            // 5. Apple TV App Store "信息" specification table (strictly acquirable catalog fields)
+            Column(
+                modifier = Modifier.padding(horizontal = 56.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                Text(
+                    text = "信息",
+                    color = TvColors.OnSurface,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(36.dp),
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        InfoSpecRow("开发者", app.developer ?: "未知")
+                        InfoSpecRow("包名", app.packageName)
+                        InfoSpecRow("分类", palette.categoryLabel)
+                        InfoSpecRow("许可证", app.license ?: "未声明")
+                    }
+                    Column(modifier = Modifier.weight(1f)) {
+                        InfoSpecRow("最新版本", latestRelease?.versionName ?: "暂无发布版本")
+                        InfoSpecRow("校验哈希", sha256Label)
+                        InfoSpecRow("更新时间", updatedDate)
+                        InfoSpecRow("数据来源", sourcesLabel)
+                    }
+                }
+            }
+
+            // 6. Related apps shelf ("您可能也喜欢")
+            if (relatedApps.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(34.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Text(
+                        text = "更多应用",
+                        color = TvColors.OnSurface,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(horizontal = 56.dp),
+                    )
+                    LazyRow(
+                        contentPadding = PaddingValues(horizontal = 56.dp),
+                        horizontalArrangement = Arrangement.spacedBy(22.dp),
+                    ) {
+                        items(relatedApps.take(8), key = { "rel_${it.id}" }) { rel ->
+                            TvIconShelfCard(
+                                app = rel,
+                                onClick = { onRelatedAppClick(rel.id) },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        // QR code popup modal for links that cannot be browsed directly on TV
+        val activeQr = qrPayload
+
+        if (activeQr != null) {
+            TvQrCodeModal(
+                title = activeQr.first,
+                subtitle = activeQr.second,
+                url = activeQr.third,
+                accentTint = palette.accentGlow,
+                onDismiss = { qrPayload = null },
+            )
+        }
+
+        // Full-screen screenshot lightbox viewer (supports D-pad Left / Right switching)
+        val activeShotIdx = viewerIndex
+        if (activeShotIdx != null && app.media.screenshots.isNotEmpty()) {
+            val shots = app.media.screenshots
+            val safeIdx = activeShotIdx.coerceIn(0, shots.lastIndex)
+            val currentShot = shots[safeIdx]
+            val focusRequester = remember { FocusRequester() }
+            val viewerContext = LocalContext.current
+
+            // Extract dominant palette from the currently viewed large screenshot
+            var shotPalette by remember(app.id) { mutableStateOf(palette) }
+            LaunchedEffect(currentShot.url) {
+                runCatching {
+                    val request = ImageRequest.Builder(viewerContext)
+                        .data(currentShot.url)
+                        .size(96, 96)
+                        .allowHardware(false)
+                        .build()
+                    val result = SingletonImageLoader.get(viewerContext).execute(request)
+                    if (result is SuccessResult) {
+                        val bitmap = result.image.toBitmap()
+                        shotPalette = withContext(Dispatchers.Default) {
+                            TvArtwork.extractPaletteFromBitmap(bitmap, basePalette)
+                        }
+                    }
+                }
+            }
+
+            val viewerAccent by animateColorAsState(
+                targetValue = shotPalette.accentGlow,
+                animationSpec = tween(durationMillis = 420),
+                label = "viewerAccentColor",
+            )
+            val viewerStart by animateColorAsState(
+                targetValue = shotPalette.start,
+                animationSpec = tween(durationMillis = 420),
+                label = "viewerStartColor",
+            )
+
+            BackHandler { viewerIndex = null }
+            LaunchedEffect(Unit) {
+                focusRequester.requestFocus()
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color(0xFF0A0B0F))
+                    .focusRequester(focusRequester)
+                    .focusable()
+                    .onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown) {
+                            when (event.key) {
+                                Key.DirectionRight -> {
+                                    if (shots.size > 1) {
+                                        viewerDirection = 1
+                                        viewerIndex = (safeIdx + 1) % shots.size
+                                    }
+                                    true
+                                }
+                                Key.DirectionLeft -> {
+                                    if (shots.size > 1) {
+                                        viewerDirection = -1
+                                        viewerIndex = (safeIdx - 1 + shots.size) % shots.size
+                                    }
+                                    true
+                                }
+                                Key.Back, Key.Escape, Key.DirectionCenter, Key.Enter -> {
+                                    viewerIndex = null
+                                    true
+                                }
+                                else -> false
+                            }
+                        } else {
+                            false
+                        }
+                    }
+                    .clickable { viewerIndex = null },
+            ) {
+                // Full-bleed Gaussian-blurred copy of the current screenshot
+                AsyncImage(
+                    model = remember(currentShot.url) {
+                        ImageRequest.Builder(viewerContext)
+                            .data(currentShot.url)
+                            .crossfade(true)
+                            .build()
+                    },
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            scaleX = 1.24f
+                            scaleY = 1.24f
+                            alpha = 0.62f
+                        }
+                        .backdropBlurIfSupported(radiusPx = 110f),
+                )
+
+                // Dominant-color tinted atmospheric scrim derived from the current large image
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.radialGradient(
+                                colors = listOf(
+                                    viewerAccent.copy(alpha = 0.34f),
+                                    viewerStart.copy(alpha = 0.60f),
+                                    Color.Black.copy(alpha = 0.72f),
+                                ),
+                                radius = 1200f,
+                            ),
+                        ),
+                )
+
+                AnimatedContent(
+                    targetState = safeIdx,
+                    transitionSpec = {
+                        val enterOffset = if (viewerDirection >= 0) { full: Int -> full / 5 } else { full: Int -> -full / 5 }
+                        val exitOffset = if (viewerDirection >= 0) { full: Int -> -full / 5 } else { full: Int -> full / 5 }
+                        (slideInHorizontally(
+                            animationSpec = tween(durationMillis = 360, easing = FastOutSlowInEasing),
+                            initialOffsetX = enterOffset,
+                        ) + fadeIn(animationSpec = tween(durationMillis = 280))) togetherWith
+                            (slideOutHorizontally(
+                                animationSpec = tween(durationMillis = 300, easing = FastOutSlowInEasing),
+                                targetOffsetX = exitOffset,
+                            ) + fadeOut(animationSpec = tween(durationMillis = 220)))
+                    },
+                    label = "screenshotLightboxTransition",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 64.dp, vertical = 72.dp),
+                ) { idx ->
+                    val shot = shots[idx]
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        val w = shot.width
+                        val h = shot.height
+                        val imageShape = RoundedCornerShape(20.dp)
+                        val imageModifier = if (w != null && h != null && w > 0 && h > 0) {
+                            Modifier
+                                .aspectRatio(w.toFloat() / h.toFloat())
+                                .clip(imageShape)
+                        } else {
+                            Modifier.clip(imageShape)
+                        }
+                        AsyncImage(
+                            model = remember(shot.url) {
+                                ImageRequest.Builder(viewerContext)
+                                    .data(shot.url)
+                                    .crossfade(true)
+                                    .build()
+                            },
+                            contentDescription = "${app.name} 预览图 ${idx + 1}",
+                            contentScale = ContentScale.Fit,
+                            modifier = imageModifier,
+                        )
+                    }
+                }
+
+                // Top header: app name & counter
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopCenter)
+                        .padding(horizontal = 56.dp, vertical = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = app.name,
+                        color = Color.White.copy(alpha = 0.90f),
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(modifier = Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                    ) {
+                        Text(
+                            text = "${safeIdx + 1} / ${shots.size}",
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+
+                // Bottom hint
+                Text(
+                    text = if (shots.size > 1) "按 ← / → 切换预览图  ·  按 返回键 / 确定键 关闭" else "按 返回键 / 确定键 关闭",
+                    color = Color.White.copy(alpha = 0.62f),
+                    fontSize = 13.sp,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 24.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatRibbonItem(
+    label: String,
+    value: String,
+    sub: String,
+    valueColor: Color = TvColors.OnSurface,
+    accentTint: Color = Color(0xFF0A84FF),
+    onClick: (() -> Unit)? = null,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val interactiveModifier = if (onClick != null) {
+        Modifier
+            .graphicsLayer {
+                val s = if (focused) 1.04f else 1f
+                scaleX = s
+                scaleY = s
+            }
+            .clip(RoundedCornerShape(14.dp))
+            .background(if (focused) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+            .border(
+                width = if (focused) 1.5.dp else 0.dp,
+                color = if (focused) TvColors.FocusRing.copy(alpha = 0.88f) else Color.Transparent,
+                shape = RoundedCornerShape(14.dp),
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable(onClick = onClick)
+    } else {
+        Modifier
+    }
+
+    Column(
+        modifier = modifier
+            .then(interactiveModifier)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            text = label,
+            color = if (focused) TvColors.OnSurface else TvColors.OnSurfaceSubtle,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.6.sp,
+        )
+        Text(
+            text = value,
+            color = valueColor,
+            fontSize = 21.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            text = sub,
+            color = if (focused) TvColors.OnSurfaceSecondary else TvColors.OnSurfaceMuted,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun InfoSpecRow(label: String, value: String) {
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 11.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = label,
+                color = TvColors.OnSurfaceMuted,
+                fontSize = 13.sp,
+            )
+            Spacer(modifier = Modifier.width(16.dp))
+            Text(
+                text = value,
+                color = TvColors.OnSurface,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.Medium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        HairlineDivider()
+    }
+}
+
+@Composable
+private fun HairlineDivider() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .background(TvColors.Divider),
+    )
+}
+
+@Composable
+private fun VerticalHairline() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(44.dp)
+            .background(TvColors.Divider),
+    )
+}
