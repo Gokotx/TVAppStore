@@ -491,6 +491,17 @@ fun AppDetailScreen(
                     )
                 }
 
+                // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
+                // READ_EXTERNAL_STORAGE both become "读取本地文件"), so collapse them by title.
+                val permissionItems = remember(app.permissions) {
+                    app.permissions
+                        .asSequence()
+                        .map { CompatibilityLabels.friendlyPermission(it) }
+                        .filter { it.first.isNotBlank() }
+                        .distinctBy { it.first }
+                        .toList()
+                }
+
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -511,7 +522,7 @@ fun AppDetailScreen(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
-                    if (app.permissions.isEmpty()) {
+                    if (permissionItems.isEmpty()) {
                         Text(
                             text = "暂无权限信息",
                             color = TvColors.OnSurfaceMuted,
@@ -519,8 +530,7 @@ fun AppDetailScreen(
                             lineHeight = 19.sp,
                         )
                     } else {
-                        app.permissions.take(8).forEach { perm ->
-                            val (title, desc) = CompatibilityLabels.friendlyPermission(perm)
+                        permissionItems.take(8).forEach { (title, desc) ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.Top,
@@ -549,9 +559,9 @@ fun AppDetailScreen(
                                 }
                             }
                         }
-                        if (app.permissions.size > 8) {
+                        if (permissionItems.size > 8) {
                             Text(
-                                text = "以及另外 ${app.permissions.size - 8} 项系统权限",
+                                text = "以及另外 ${permissionItems.size - 8} 项系统权限",
                                 color = TvColors.OnSurfaceMuted,
                                 fontSize = 12.sp,
                             )
