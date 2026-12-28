@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -45,11 +46,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -71,6 +74,7 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.ui.CompatibilityLabels
@@ -170,6 +174,28 @@ fun AppDetailScreen(
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
     var viewerDirection by remember { mutableIntStateOf(1) }
     var qrPayload by remember { mutableStateOf<Triple<String, String, String>?>(null) }
+    var allPermissionsVisible by remember { mutableStateOf(false) }
+
+    // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
+    // READ_EXTERNAL_STORAGE both become "读取本地文件"), so collapse them by title.
+    // Sensitive ones are listed first; the rest fill the remaining slots so the card never
+    // collapses to a single line. Anything beyond 5 entries moves into the "More" popup.
+    val permissionEntries = remember(app.permissions) {
+        val seen = mutableSetOf<String>()
+        app.permissions.mapNotNull { raw ->
+            val (title, desc) = CompatibilityLabels.friendlyPermission(raw)
+            if (title.isBlank() || !seen.add(title)) {
+                null
+            } else {
+                PermissionEntry(
+                    title = title,
+                    description = desc,
+                    sensitive = CompatibilityLabels.isSensitivePermission(raw),
+                )
+            }
+        }.sortedBy { if (it.sensitive) 0 else 1 }
+    }
+    val highlightedPermissions = permissionEntries.take(MAX_VISIBLE_PERMISSIONS)
 
     Box(
         modifier = Modifier
@@ -491,16 +517,7 @@ fun AppDetailScreen(
                     )
                 }
 
-                // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
-                // READ_EXTERNAL_STORAGE both become "读取本地文件"), so collapse them by title.
-                val permissionItems = remember(app.permissions) {
-                    app.permissions
-                        .asSequence()
-                        .map { CompatibilityLabels.friendlyPermission(it) }
-                        .filter { it.first.isNotBlank() }
-                        .distinctBy { it.first }
-                        .toList()
-                }
+
 
                 Column(
                     modifier = Modifier
@@ -522,7 +539,7 @@ fun AppDetailScreen(
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                     )
-                    if (permissionItems.isEmpty()) {
+                    if (permissionEntries.isEmpty()) {
                         Text(
                             text = "暂无权限信息",
                             color = TvColors.OnSurfaceMuted,
@@ -530,40 +547,31 @@ fun AppDetailScreen(
                             lineHeight = 19.sp,
                         )
                     } else {
-                        permissionItems.take(8).forEach { (title, desc) ->
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.Top,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .padding(top = 6.dp)
-                                        .size(6.dp)
-                                        .clip(CircleShape)
-                                        .background(palette.accentGlow),
+                        if (highlightedPermissions.isEmpty()) {
+                            Text(
+                                text = "该应用未申请敏感权限",
+                                color = TvColors.OnSurfaceMuted,
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp,
+                            )
+                        } else {
+                            highlightedPermissions.forEach { entry ->
+                                PermissionRow(
+                                    title = entry.title,
+                                    description = entry.description,
+                                    accent = palette.accentGlow,
                                 )
-                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                                    Text(
-                                        text = title,
-                                        color = TvColors.OnSurface,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                    Text(
-                                        text = desc,
-                                        color = TvColors.OnSurfaceMuted,
-                                        fontSize = 12.sp,
-                                        lineHeight = 16.sp,
-                                    )
-                                }
                             }
                         }
-                        if (permissionItems.size > 8) {
-                            Text(
-                                text = "以及另外 ${permissionItems.size - 8} 项系统权限",
-                                color = TvColors.OnSurfaceMuted,
-                                fontSize = 12.sp,
+                        // Long permission lists hijack D-pad focus, so the full list is a
+                        // popup reached through this one focusable pill instead.
+                        if (permissionEntries.size > highlightedPermissions.size) {
+                            TvPillButton(
+                                label = "更多权限",
+                                compact = true,
+                                ambientTint = palette.accentGlow,
+                                onClick = { allPermissionsVisible = true },
+                                modifier = Modifier.padding(top = 2.dp),
                             )
                         }
                     }
@@ -638,6 +646,15 @@ fun AppDetailScreen(
                 url = activeQr.third,
                 accentTint = palette.accentGlow,
                 onDismiss = { qrPayload = null },
+            )
+        }
+
+        if (allPermissionsVisible) {
+            TvPermissionListModal(
+                appName = app.name,
+                entries = permissionEntries,
+                accentTint = palette.accentGlow,
+                onDismiss = { allPermissionsVisible = false },
             )
         }
 
@@ -959,4 +976,169 @@ private fun VerticalHairline() {
             .height(44.dp)
             .background(TvColors.Divider),
     )
+}
+
+/** How many permissions the detail card lists before the rest moves into the "More" popup. */
+private const val MAX_VISIBLE_PERMISSIONS = 5
+
+private data class PermissionEntry(
+    val title: String,
+    val description: String,
+    val sensitive: Boolean,
+)
+
+/** One permission bullet used by both the detail card and the full-list popup. */
+@Composable
+private fun PermissionRow(title: String, description: String, accent: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .padding(top = 6.dp)
+                .size(6.dp)
+                .clip(CircleShape)
+                .background(accent),
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                color = TvColors.OnSurface,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                text = description,
+                color = TvColors.OnSurfaceMuted,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+            )
+        }
+    }
+}
+
+/**
+ * Full permission list in a two-column layout. The overlay itself owns focus and scrolls
+ * with D-pad Up / Down, so a long list can be read completely instead of yanking focus away.
+ */
+@Composable
+private fun TvPermissionListModal(
+    appName: String,
+    entries: List<PermissionEntry>,
+    accentTint: Color,
+    onDismiss: () -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val scrollState = rememberScrollState()
+    val focusRequester = remember { FocusRequester() }
+
+    BackHandler(onBack = onDismiss)
+    LaunchedEffect(Unit) {
+        runCatching { focusRequester.requestFocus() }
+    }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.78f))
+            .focusRequester(focusRequester)
+            .focusable()
+            .onPreviewKeyEvent { event ->
+                when {
+                    event.type != KeyEventType.KeyDown -> false
+                    else -> when (event.key) {
+                        Key.Back, Key.Escape, Key.DirectionCenter, Key.Enter -> {
+                            onDismiss()
+                            true
+                        }
+                        Key.DirectionDown -> {
+                            if (scrollState.value < scrollState.maxValue) {
+                                scope.launch { scrollState.animateScrollBy(160f) }
+                            }
+                            true
+                        }
+                        Key.DirectionUp -> {
+                            if (scrollState.value > 0) {
+                                scope.launch { scrollState.animateScrollBy(-160f) }
+                            }
+                            true
+                        }
+                        else -> false
+                    }
+                }
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 1040.dp)
+                .haloGlassPlate(
+                    shape = RoundedCornerShape(24.dp),
+                    ambientTint = accentTint,
+                    baseDarkColor = Color(0xFF141720),
+                    baseAlpha = 0.94f,
+                    tintStrength = 0.10f,
+                    borderWidth = 1.dp,
+                    elevation = 24.dp,
+                )
+                .padding(horizontal = 34.dp, vertical = 26.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = "所需权限",
+                        color = Color.White,
+                        fontSize = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "${appName} · 共 ${entries.size} 项",
+                        color = TvColors.OnSurfaceMuted,
+                        fontSize = 12.sp,
+                    )
+                }
+                TvPillButton(
+                    label = "关闭",
+                    compact = true,
+                    ambientTint = accentTint,
+                    onClick = onDismiss,
+                )
+            }
+            Column(
+                modifier = Modifier.verticalScroll(scrollState),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
+                entries.chunked(2).forEach { rowEntries ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(30.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
+                        rowEntries.forEach { entry ->
+                            Box(modifier = Modifier.weight(1f)) {
+                                PermissionRow(
+                                    title = entry.title,
+                                    description = entry.description,
+                                    accent = accentTint,
+                                )
+                            }
+                        }
+                        if (rowEntries.size == 1) Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+            Text(
+                text = "使用遥控器上下键浏览，按返回键关闭",
+                color = TvColors.OnSurfaceMuted,
+                fontSize = 12.sp,
+            )
+        }
+    }
 }

@@ -102,6 +102,43 @@ object CompatibilityLabels {
         CompatibilityLevel.T5 -> TvColors.CompatBad
     }
 
+    /**
+     * Permissions worth calling out on the detail page (privacy / install / device
+     * control). Everything else is tucked into the "More" popup so the card stays short
+     * and D-pad navigation never gets stuck in a long list.
+     */
+    private val sensitivePermissions = setOf(
+        "RECORD_AUDIO",
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "READ_CONTACTS",
+        "READ_SMS",
+        "READ_PHONE_STATE",
+        "READ_CALL_LOG",
+        "CALL_PHONE",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE",
+        "MANAGE_EXTERNAL_STORAGE",
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO",
+        "READ_MEDIA_IMAGES",
+        "READ_MEDIA_VISUAL_USER_SELECTED",
+        "REQUEST_INSTALL_PACKAGES",
+        "SYSTEM_ALERT_WINDOW",
+        "QUERY_ALL_PACKAGES",
+        "POST_NOTIFICATIONS",
+        "BLUETOOTH",
+        "BLUETOOTH_CONNECT",
+        "BLUETOOTH_SCAN",
+        "CAPTURE_AUDIO_OUTPUT",
+        "CAPTURE_VIDEO_OUTPUT",
+    )
+
+    fun isSensitivePermission(raw: String): Boolean =
+        raw.substringAfterLast('.').uppercase() in sensitivePermissions
+
     fun friendlyPermission(raw: String): Pair<String, String> {
         val short = raw.substringAfterLast('.').uppercase()
         return when (short) {
