@@ -13,14 +13,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -42,21 +39,17 @@ import com.tvappstore.tv.ui.components.haloGlassPlate
 import com.tvappstore.tv.ui.i18n.AppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.TvColors
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen(
     currentLanguage: AppLanguage,
     onSelectLanguage: (AppLanguage) -> Unit,
+    onOpenUpdate: () -> Unit,
     onBack: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
-    val scope = rememberCoroutineScope()
     val firstFocus = remember { FocusRequester() }
     val selectedLanguageFocus = remember { FocusRequester() }
-    var isCheckingUpdate by remember { mutableStateOf(false) }
-    var isUpToDate by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         runCatching { firstFocus.requestFocus() }
@@ -105,7 +98,7 @@ fun SettingsScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
-            // Authentic Apple TV Settings two-column split layout (top of icon & bottom of Check Update flush with right column)
+            // Authentic Apple TV Settings two-column split layout
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -120,7 +113,7 @@ fun SettingsScreen(
                     horizontalArrangement = Arrangement.spacedBy(48.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
-                    // Left column: stretched to exact height of right column so icon top & button bottom align flush
+                    // Left column: app identity + entry to the Software Update page
                     Column(
                         modifier = Modifier
                             .weight(0.36f)
@@ -152,37 +145,25 @@ fun SettingsScreen(
                                 letterSpacing = (-0.5).sp,
                             )
                             Text(
-                                text = "v${BuildConfig.VERSION_NAME}",
+                                text = "v" + BuildConfig.VERSION_NAME,
                                 color = TvColors.OnSurfaceMuted,
                                 fontSize = 14.sp,
                                 fontWeight = FontWeight.Medium,
                             )
                         }
 
-                        Box(contentAlignment = Alignment.TopCenter) {
-                            TvPillButton(
-                                label = if (isCheckingUpdate) strings.checkingUpdate else strings.checkUpdateButton,
-                                primary = false,
-                                compact = true,
-                                enabled = !isCheckingUpdate,
-                                onClick = {
-                                    isCheckingUpdate = true
-                                    isUpToDate = false
-                                    scope.launch {
-                                        delay(650)
-                                        isCheckingUpdate = false
-                                        isUpToDate = true
-                                    }
+                        TvPillButton(
+                            label = strings.checkUpdateButton,
+                            primary = true,
+                            onClick = onOpenUpdate,
+                            modifier = Modifier
+                                .widthIn(min = 168.dp)
+                                .focusRequester(firstFocus)
+                                .focusProperties {
+                                    up = selectedLanguageFocus
+                                    right = selectedLanguageFocus
                                 },
-                                modifier = Modifier
-                                    .width(156.dp)
-                                    .focusRequester(firstFocus)
-                                    .focusProperties {
-                                        up = selectedLanguageFocus
-                                        right = selectedLanguageFocus
-                                    },
-                            )
-                        }
+                        )
                     }
 
                     // Right column: unified glass grouped table sections
@@ -190,70 +171,49 @@ fun SettingsScreen(
                         modifier = Modifier.weight(0.64f),
                         verticalArrangement = Arrangement.spacedBy(26.dp),
                     ) {
-                    SettingsGroup(header = strings.sectionLanguage) {
-                        SettingsRow(title = strings.languageLabel) {
-                            // Exact same Jelly Sliding Tab Bar style as Home top navigation
-                            TvJellyTabBar(
-                                options = listOf(
-                                    AppLanguage.EN to AppLanguage.EN.displayName,
-                                    AppLanguage.ZH to AppLanguage.ZH.displayName,
-                                ),
-                                selected = currentLanguage,
-                                onSelect = onSelectLanguage,
-                                autoSelectOnFocus = true,
-                                compact = true,
-                                activeFocusRequester = selectedLanguageFocus,
-                            )
+                        SettingsGroup(header = strings.sectionLanguage) {
+                            SettingsRow(title = strings.languageLabel) {
+                                // Exact same Jelly Sliding Tab Bar style as Home top navigation
+                                TvJellyTabBar(
+                                    options = listOf(
+                                        AppLanguage.EN to AppLanguage.EN.displayName,
+                                        AppLanguage.ZH to AppLanguage.ZH.displayName,
+                                    ),
+                                    selected = currentLanguage,
+                                    onSelect = onSelectLanguage,
+                                    autoSelectOnFocus = true,
+                                    compact = true,
+                                    activeFocusRequester = selectedLanguageFocus,
+                                )
+                            }
                         }
-                    }
 
-                    // Compact About section: ONLY app name + version
-                    SettingsGroup(header = strings.sectionAbout) {
-                        SettingsRow(title = strings.appNameLabel) {
-                            Text(
-                                text = "TVAppStore",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
+                        // Compact About section: ONLY app name + version
+                        SettingsGroup(header = strings.sectionAbout) {
+                            SettingsRow(title = strings.appNameLabel) {
+                                Text(
+                                    text = "TVAppStore",
+                                    color = Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .height(0.6.dp)
+                                    .background(TvColors.Divider),
                             )
+                            SettingsRow(title = strings.versionLabel) {
+                                Text(
+                                    text = "v" + BuildConfig.VERSION_NAME,
+                                    color = Color.White,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                            }
                         }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp)
-                                .height(0.6.dp)
-                                .background(TvColors.Divider),
-                        )
-                        SettingsRow(title = strings.versionLabel) {
-                            Text(
-                                text = "v${BuildConfig.VERSION_NAME}",
-                                color = Color.White,
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.Medium,
-                            )
-                        }
-                    }
-                }
-                }
-                if (isUpToDate && !isCheckingUpdate) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 286.dp),
-                        horizontalArrangement = Arrangement.spacedBy(48.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier.weight(0.36f),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = strings.updateUpToDateShort,
-                                color = TvColors.CompatGood,
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
-                        Spacer(modifier = Modifier.weight(0.64f))
                     }
                 }
             }

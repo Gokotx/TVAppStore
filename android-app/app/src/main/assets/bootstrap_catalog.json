@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 8,
-  "generatedAt": "2026-12-28T01:41:08Z",
+  "catalogVersion": 9,
+  "generatedAt": "2026-12-28T14:52:47Z",
   "contentHash": "sha256:172e28f6b29fa5ac1b2ec84c1a8d480e846a84e908a8036537700b104fc20bef",
   "signature": null,
   "categories": [
@@ -4586,6 +4586,1966 @@
       "featured": false,
       "reviewStatus": "approved",
       "updatedAt": "2026-07-28T01:16:43Z"
+    },
+    {
+      "id": "yalpstore",
+      "packageName": "com.github.yeriomin.yalpstore",
+      "name": "YalpStore",
+      "nameEn": "YalpStore",
+      "summary": "Download apks from Google Play Store",
+      "description": "Yalp Store lets you download apps from Google Play Store **as apk files**. It can search for **updates** of installed apps and lets you **search** for other apps. Yalp saves downloaded apks to your default download folder. Other features include browsing categories, viewing and leaving reviews, black/whitelisting apps for updates, filtering apps by being free/paid and containing/not containing ads.\n\nTo supplement the features related to Google Play, Yalp Store has ordinary package manager features: listing, runnin…",
+      "developer": "yeriomin",
+      "website": "https://github.com/yeriomin/YalpStore",
+      "repository": "https://github.com/yeriomin/YalpStore",
+      "license": "GPL-2.0",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.INSTALL_PACKAGES"
+      ],
+      "pinyin": "yalpstore",
+      "pinyinInitials": "y",
+      "popularity": {
+        "stars": 2565,
+        "forks": 268,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "yeriomin/YalpStore",
+          "url": "https://github.com/yeriomin/YalpStore",
+          "repoFullName": "yeriomin/YalpStore",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.45",
+          "versionCode": null,
+          "publishedAt": "2018-10-16T01:04:51Z",
+          "changelog": "* This is a maintainance release\r\n* Manual download crash fixed\r\n* Crash on devices which have no download directory at the time of launch fixed\r\n\r\nNote: this apk is not signed with the same signature as the f-droid apk. Uninstall the f-droid version before installing this one. Or just wait for the f-droid version to avoid confusion.\r\n\r\nNote: contemporary and ordinary versions have identical functionality, but different UI implementation. Contemporary version has navigation drawer instead of the options menu and some other minor UI improvements. For that [Google Support Library](https://developer.android.com/topic/libraries/support-library/) was used. Contemporary version supports Ice Cream Sandwich (minApi 14) and up. There is no reason to download the ordinary version unless you have an old device. See #439 for details.",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/yeriomin/YalpStore/releases/tag/0.45",
+          "assets": [
+            {
+              "url": "https://github.com/yeriomin/YalpStore/releases/download/0.45/com.github.yeriomin.yalpstore.contemporary_45.apk",
+              "fileName": "com.github.yeriomin.yalpstore.contemporary_45.apk",
+              "sizeBytes": 2545100,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/yeriomin/YalpStore/releases/download/0.45/com.github.yeriomin.yalpstore_45.apk",
+              "fileName": "com.github.yeriomin.yalpstore_45.apk",
+              "sizeBytes": 1496920,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "0.44",
+          "versionCode": null,
+          "publishedAt": "2018-10-14T18:11:49Z",
+          "changelog": "* Multiple accounts support.\r\n* \"Cancel all\" button in update list\r\n* Issue #404 Added events list. App installation/updates/removals are listed there. Useful for keeping tabs on apps' changelogs.\r\n* Issue #502 Built-in account should be more stable.\r\n* Issue #509 Fixed adding and viewing user reviews after a Google API change.\r\n* Issue #517 Moved the user account disclaimer message to a separate dialog.\r\n* Issue #523 Using base apk signature to decide if delta is applicable. Signature mismatches should no longer happen when deltas are enabled.\r\n* Issue #525 Installation completion notifications should now appear if installation was started from Yalp Store UI, but it was minimized after that.\r\n* Issue #526 Dropped Android DownloadManager in favor of a built-in implementation. It is more than a year old and should be stable enough. And the DownloadManager's problems were not going anywhere.\r\n* APK splits are now detected and their installation is supported by root and privileged installers.\r\n* Gzipped apk is downloaded if link is provided.\r\n* Tested on Android P.\r\n\r\nNote: this apk is not signed with the same signature as the f-droid apk. Uninstall the f-droid version before installi",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/yeriomin/YalpStore/releases/tag/0.44",
+          "assets": [
+            {
+              "url": "https://github.com/yeriomin/YalpStore/releases/download/0.44/com.github.yeriomin.yalpstore.contemporary_44.apk",
+              "fileName": "com.github.yeriomin.yalpstore.contemporary_44.apk",
+              "sizeBytes": 2545885,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/yeriomin/YalpStore/releases/download/0.44/com.github.yeriomin.yalpstore_44.apk",
+              "fileName": "com.github.yeriomin.yalpstore_44.apk",
+              "sizeBytes": 1498217,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "tile": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "banner": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "hero": "https://raw.githubusercontent.com/yeriomin/YalpStore/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-28T13:00:12Z"
+    },
+    {
+      "id": "yourtv",
+      "packageName": "com.horsenma.yourtv",
+      "name": "yourtv",
+      "nameEn": "yourtv",
+      "summary": "安卓电视直播APK：IPTV/網頁視頻支持X5，可自定義源(支持webview://格式)，IPTV支持畫中畫和熄屏播放。 Android TV Live APK: IPTV/web video supports X5, customizable sources (support webview:// format), IPTV supports picture-in-picture and off-screen playback.",
+      "description": "- 🇺🇸 English Version\n支持安卓6.0(API23)級以上版本\n綜合my-tv/my-tv-0/my-tv-1/mytv-android/WebViewTVLive等項目的功能。\nIPTV/網頁視頻播放安卓APK軟件，支持腾讯webview x5，\n可自定義源(支持webview://格式網頁視頻源)，支持手機畫中畫，IPTV支持手機熄屏播放。\nhttps://yourtvcrypto.horsenma.net\n\nhttps://t.me/yourtvapp\n\n* 遇到問題可以先考慮重啟/恢復默認/清除數據/重新安裝等方式自助解決",
+      "developer": "horsemail",
+      "website": "https://github.com/horsemail/yourtv",
+      "repository": "https://github.com/horsemail/yourtv",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "iptv",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.REQUEST_INSTALL_PACKAGES",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE"
+      ],
+      "pinyin": "yourtv",
+      "pinyinInitials": "y",
+      "popularity": {
+        "stars": 1370,
+        "forks": 161,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "horsemail/yourtv",
+          "url": "https://github.com/horsemail/yourtv",
+          "repoFullName": "horsemail/yourtv",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2.4.3",
+          "versionCode": null,
+          "publishedAt": "2026-07-03T04:32:35Z",
+          "changelog": "1、視頻教程移到第二分組不再開機播放\r\n2、增加頻道及線路的隱藏和恢復功能\r\n這樣，不喜歡或者失效的線路/頻道/分組都可以隱藏和恢復了。\r\n長按分組/頻道/線路隱藏選中的分組/頻道/線路\r\n雙擊分組/頻道恢復隱藏的頻道/線路\r\n長按全部分組/收藏分組，恢復顯示所有分組",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/horsemail/yourtv/releases/tag/v2.4.3",
+          "assets": [
+            {
+              "url": "https://github.com/horsemail/yourtv/releases/download/v2.4.3/yourtv_v2.4.3.apk",
+              "fileName": "yourtv_v2.4.3.apk",
+              "sizeBytes": 14639062,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "9f240725a9ccad5e8eee46a2c522d6165c2edb6150d471be79a359a4a287f128",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "2.4.2",
+          "versionCode": null,
+          "publishedAt": "2026-06-02T11:58:01Z",
+          "changelog": "EPG節目清單為空時不顯示EPG窗口\r\n刪除錯誤的授權失效提示信息顯示",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/horsemail/yourtv/releases/tag/v2.4.2",
+          "assets": [
+            {
+              "url": "https://github.com/horsemail/yourtv/releases/download/v2.4.2/yourtv_v2.4.2.apk",
+              "fileName": "yourtv_v2.4.2.apk",
+              "sizeBytes": 14630246,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "ac924ed09a0a3147e8f19176bacc95cd4902ef15edd883bc5268902e64edcf3e",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+        "tile": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+        "banner": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+        "hero": "https://raw.githubusercontent.com/horsemail/yourtv/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-26T15:04:16Z"
+    },
+    {
+      "id": "marcotv",
+      "packageName": "com.pilipala.tvhome",
+      "name": "MarcoTV",
+      "nameEn": "MarcoTV",
+      "summary": "Marco TV · Pilipala 开发的免费开源 Android 电视桌面 | 卡片定制、时钟屏保、系统最近任务、本地备份与诊断",
+      "description": "**品牌设计与复用：** MarcoTV 品牌视觉手册及固定模板。新文档、网页、视频与跨项目素材统一从此处引用。\n\n**打开电视，先看到常用的应用、时间和天气。**\n\n作者：**Pilipala** · 当前版本：**0.26.3** · 协议：GPL-3.0-only",
+      "developer": "Pilipala9919",
+      "website": "https://github.com/Pilipala9919/MarcoTV",
+      "repository": "https://github.com/Pilipala9919/MarcoTV",
+      "license": "GPL-3.0",
+      "categories": [
+        {
+          "id": "system-tools",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_STATE",
+        "android.permission.CHANGE_WIFI_MULTICAST_STATE",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.REQUEST_DELETE_PACKAGES",
+        "android.permission.REQUEST_INSTALL_PACKAGES"
+      ],
+      "pinyin": "marcotv",
+      "pinyinInitials": "m",
+      "popularity": {
+        "stars": 363,
+        "forks": 31,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/Pilipala9919/MarcoTV/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/Pilipala9919/MarcoTV/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/Pilipala9919/MarcoTV/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/Pilipala9919/MarcoTV/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/Pilipala9919/MarcoTV/main/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "Pilipala9919/MarcoTV",
+          "url": "https://github.com/Pilipala9919/MarcoTV",
+          "repoFullName": "Pilipala9919/MarcoTV",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.26.1",
+          "versionCode": null,
+          "publishedAt": "2026-12-23T02:25:28Z",
+          "changelog": "> 官网首发下载（夸克 / 百度网盘）：https://marco.pilipala9919.com/tv/ —— GitHub 延迟 72 小时同步公开，国内下载认准官网，完全免费。\n\n<!-- publish-after: 2026-12-23T01:13:34Z -->\n<!-- manual-only-ota -->\n\nMarco TV 0.26.1 · 更新说明\n\n- **切换全新双通道 OTA 升级架构（官网网盘优先 + 应用内直连代理）**：将标准版与受限版的在线更新通道切换至独立 `*-ota.json` 与 `/tv-ota/` 官网代理路线。本次 `0.26.1` 作为过渡切换版，老版本（`≤ 0.26.0`）会收到新版本提示并引导前往官网网盘手动覆盖安装（完整保留桌面布局与配置）；覆盖升级至 `0.26.1` 后，自下个版本起恢复应用内与官网网盘同步直连更新，GitHub Release 延迟 72 小时同步公开。\n- **稳定性与版本兼容性维护**：优化更新通道检测稳定性与发布校验流程，保持标准版与受限系统兼容版在 Android 6.0+ 电视与盒子上的流畅运行体验。\n\n标准版与受限系统兼容版均适用于 Android 6.0 及以上，请选择与当前安装一致的版本。本软件免费开源，如果你付费购买了本软件，请尽快向购买平台申请退款。",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/Pilipala9919/MarcoTV/releases/tag/v0.26.1",
+          "assets": [
+            {
+              "url": "https://github.com/Pilipala9919/MarcoTV/releases/download/v0.26.1/MarcoTV-0.26.1-Restricted.apk",
+              "fileName": "MarcoTV-0.26.1-Restricted.apk",
+              "sizeBytes": 1957739,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "9e0e11fe70e4db1351dfc4287117361df04b340a85063e175d9612d529c58545",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/Pilipala9919/MarcoTV/releases/download/v0.26.1/MarcoTV-0.26.1.apk",
+              "fileName": "MarcoTV-0.26.1.apk",
+              "sizeBytes": 1957739,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "775f78519ee541a257897d1cbad1a325e036aafc41739c200a27afa4edf4dfb3",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "0.26.0",
+          "versionCode": null,
+          "publishedAt": "2026-12-15T03:48:56Z",
+          "changelog": "Marco TV 0.26.0 · 全量整合与低配流畅度优化版\n\n- 全量整合 0.22.2 / 0.22.3 与近期桌面增强：保留离开桌面自动释放动态壁纸解码器（播放 4K 高码率视频不抢解码器，回桌自动恢复）、Marco 互联手机发送文件收件夹、Android 6 壁纸传输修复，并集成新版控制中心（含 iPhoneDuo 顶栏状态徽标、实时网速/内存、音量与亮度滑块）、毛玻璃「全部应用」抽屉、自定义首页分组、悬停合并文件夹、自动磁贴合成、焦点视差、启动转场、性能档位、开机/唤醒直达、照片轮播屏保与必应每日一图。\n- 默认桌面与 Home 守护修复：升级全屏品牌化桌面启用向导与 Shell TaskBridge 实时 Home 守护，自动清理 Android 9 残留 DEAD 无障碍绑定并自动重连，解决按 Home 返回原厂桌面与界面显示「未连接」问题。\n- 桌面天气开箱即用与多源回退：默认启用桌面天气并修复冷启动与重启后不显示、清除缓存崩溃；内置约 100 座中国城市离线秒搜、无密钥 HTTPS 城市自动识别与三级天气源自动回退（Open-Meteo → MET Norway → wttr.in）。\n- 低配电视流畅度优化：低内存或非效果优先档位默认使用 SurfaceView HWC 硬件叠加播放动态壁纸（静置 GPU 0 帧）；新增首页静置卡片与焦点玻璃层缓存，小米 MiTV-ASTP0 实测滚动 TessellationCache 降至 0.91%、掉帧率由 39.28% 降至 17.05%、P50 由 15ms 降至 10ms。\n\n标准版与受限系统兼容版均适用于 Android 6.0 及以上，请选择与当前安装一致的版本。本软件免费开源，如果你付费购买了本软件，请尽快向购买平台申请退款。",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/Pilipala9919/MarcoTV/releases/tag/v0.26.0",
+          "assets": [
+            {
+              "url": "https://github.com/Pilipala9919/MarcoTV/releases/download/v0.26.0/MarcoTV-0.26.0-Restricted.apk",
+              "fileName": "MarcoTV-0.26.0-Restricted.apk",
+              "sizeBytes": 1945451,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "a196c50c8dd602df1444388aaf4644baaf21815986f501c7ae268c0c3cc5d265",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/Pilipala9919/MarcoTV/releases/download/v0.26.0/MarcoTV-0.26.0.apk",
+              "fileName": "MarcoTV-0.26.0.apk",
+              "sizeBytes": 1945451,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": "8fff881c4b8f5be2757b026dc78fb5b9e6a2be5d9ad1bbad52a1eca9c3796566",
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/Pilipala9919.png?size=256",
+        "tile": "https://github.com/Pilipala9919.png?size=256",
+        "banner": "https://github.com/Pilipala9919.png?size=256",
+        "hero": "https://github.com/Pilipala9919.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-28T12:30:00Z"
+    },
+    {
+      "id": "ftvlaunchx",
+      "packageName": "de.codefaktor.ftvlaunchx",
+      "name": "FTVLaunchX",
+      "nameEn": "FTVLaunchX",
+      "summary": "Simple helper application to allow custom launchers on Amazon Fire TV devices.",
+      "description": "FTVLaunchX — README\n===================\n\nFTVLaunchX is a simple helper application to allow custom launchers on\nAmazon Fire TV devices.\n\nIt is inspired by the famous\nLauncherHijack of @BaronKiko\nand tries to overcome several issues relating to it.",
+      "developer": "codefaktor",
+      "website": "https://github.com/codefaktor/FTVLaunchX",
+      "repository": "https://github.com/codefaktor/FTVLaunchX",
+      "license": "Apache-2.0",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.BIND_ACCESSIBILITY_SERVICE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.WRITE_SECURE_SETTINGS",
+        "android.permission.WRITE_SETTINGS"
+      ],
+      "pinyin": "ftvlaunchx",
+      "pinyinInitials": "f",
+      "popularity": {
+        "stars": 213,
+        "forks": 13,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "codefaktor/FTVLaunchX",
+          "url": "https://github.com/codefaktor/FTVLaunchX",
+          "repoFullName": "codefaktor/FTVLaunchX",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.0.1",
+          "versionCode": null,
+          "publishedAt": "2020-01-21T22:44:14Z",
+          "changelog": null,
+          "prerelease": false,
+          "releaseUrl": "https://github.com/codefaktor/FTVLaunchX/releases/tag/v1.0.1",
+          "assets": [
+            {
+              "url": "https://github.com/codefaktor/FTVLaunchX/releases/download/v1.0.1/FTVLaunchX-1.0.1.apk",
+              "fileName": "FTVLaunchX-1.0.1.apk",
+              "sizeBytes": 1627147,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "1.0.0",
+          "versionCode": null,
+          "publishedAt": "2020-01-19T20:04:08Z",
+          "changelog": null,
+          "prerelease": false,
+          "releaseUrl": "https://github.com/codefaktor/FTVLaunchX/releases/tag/v1.0.0",
+          "assets": [
+            {
+              "url": "https://github.com/codefaktor/FTVLaunchX/releases/download/v1.0.0/FTVLaunchX-1.0.0.apk",
+              "fileName": "FTVLaunchX-1.0.0.apk",
+              "sizeBytes": 1627141,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "tile": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "banner": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "hero": "https://raw.githubusercontent.com/codefaktor/FTVLaunchX/develop/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-19T04:02:13Z"
+    },
+    {
+      "id": "cumulustv",
+      "packageName": "com.felkertech.n.cumulustv",
+      "name": "CumulusTV",
+      "nameEn": "CumulusTV",
+      "summary": "Android TV Live Channel Plugin with user-entered stream files",
+      "description": "Android TV Live Channel Plugin with user-entered stream files, powered by the TIF Companion Library.\n\nCumulusTV is a service that allows users to add `HLS` (HTTP Live Streaming) files or any website and play them through the Live Channels app on Android TV. Channels can be added through Android TV, or sync your data with Google Drive and edit the data on any computer.\n\nDocumentation and short guides can be found on the project's website.",
+      "developer": "Fleker",
+      "website": "https://github.com/Fleker/CumulusTV",
+      "repository": "https://github.com/Fleker/CumulusTV",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED",
+        "android.permission.BIND_DREAM_SERVICE",
+        "com.android.providers.tv.permission.WRITE_EPG_DATA",
+        "com.android.providers.tv.permission.READ_EPG_DATA"
+      ],
+      "pinyin": "cumulustv",
+      "pinyinInitials": "c",
+      "popularity": {
+        "stars": 199,
+        "forks": 68,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LIVE_TV",
+            "content": "声明支持 android.software.live_tv。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.85,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "Fleker/CumulusTV",
+          "url": "https://github.com/Fleker/CumulusTV",
+          "repoFullName": "Fleker/CumulusTV",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.7.9",
+          "versionCode": null,
+          "publishedAt": "2017-06-15T20:34:40Z",
+          "changelog": "* Deals with a handful of crashes.\r\n\r\nNot sure as to the actual cause of these bugs, but I have tried to mitigate the crash",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/Fleker/CumulusTV/releases/tag/1.7.9",
+          "assets": [
+            {
+              "url": "https://github.com/Fleker/CumulusTV/releases/download/1.7.9/app-release.apk",
+              "fileName": "app-release.apk",
+              "sizeBytes": 6334209,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "1.7.8",
+          "versionCode": null,
+          "publishedAt": "2017-03-01T02:51:49Z",
+          "changelog": "- Crash fixes",
+          "prerelease": true,
+          "releaseUrl": "https://github.com/Fleker/CumulusTV/releases/tag/1.7.8",
+          "assets": [
+            {
+              "url": "https://github.com/Fleker/CumulusTV/releases/download/1.7.8/app-release.apk",
+              "fileName": "app-release.apk",
+              "sizeBytes": 6331370,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "tile": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "banner": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "hero": "https://raw.githubusercontent.com/Fleker/CumulusTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-15T09:01:20Z"
+    },
+    {
+      "id": "nontontv",
+      "packageName": "net.harimurti.tv",
+      "name": "NontonTV",
+      "nameEn": "NontonTV",
+      "summary": "Aplikasi android untuk menonton tv streaming. Cocok untuk android box/stb.",
+      "description": "Nonton siaran televisi dimana aja dan kapan aja, asalkan kuota banyak & internet kenceng. Cocok untuk dipasang ke android stb/box. Aplikasi bisa diunduh disini.\n\n- tidak perlu langganan\n- bebas iklan, bebas dari tracking, apk relatif kecil\n- tampilan simpel, tdk butuh banyak interaksi\n- otomatis mencoba putar kembali jika tayangan putus/error\n- pin/unpin saluran favorit (pencet saluran agak lama)\n- bisa pilih kualitas video, audio, maupun subtitle (bila tayangan mendukung)\n- support screen mode : fit, fill, zoom,…",
+      "developer": "hariimurti",
+      "website": "https://github.com/hariimurti/NontonTV",
+      "repository": "https://github.com/hariimurti/NontonTV",
+      "license": null,
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ],
+      "pinyin": "nontontv",
+      "pinyinInitials": "n",
+      "popularity": {
+        "stars": 133,
+        "forks": 99,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "hariimurti/NontonTV",
+          "url": "https://github.com/hariimurti/NontonTV",
+          "repoFullName": "hariimurti/NontonTV",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2.4",
+          "versionCode": null,
+          "publishedAt": "2021-09-17T15:02:22Z",
+          "changelog": "- iptv-org [id,jp,my,sg,kr] as default playlist (you can change the country by longclick in it)\r\n- app in landscape mode\r\n- ffmpeg libs\r\n- optimize prebuffer\r\n- change player layout\r\n- and more..",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/hariimurti/NontonTV/releases/tag/v2.4",
+          "assets": [
+            {
+              "url": "https://github.com/hariimurti/NontonTV/releases/download/v2.4/net.harimurti.tv_v2.4_b540.apk",
+              "fileName": "net.harimurti.tv_v2.4_b540.apk",
+              "sizeBytes": 11129009,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "2.3",
+          "versionCode": null,
+          "publishedAt": "2021-09-02T13:54:52Z",
+          "changelog": "- fix force landscape bug\r\n- fullscreen on device with notch\r\n- disable timeout while selecting screenmode\r\n- auto paste to inputsorce when clipboard contains url\r\n- [and more...](../../commits/master)",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/hariimurti/NontonTV/releases/tag/v2.3",
+          "assets": [
+            {
+              "url": "https://github.com/hariimurti/NontonTV/releases/download/v2.3/net.harimurti.tv_v2.3_b534.apk",
+              "fileName": "net.harimurti.tv_v2.3_b534.apk",
+              "sizeBytes": 7778644,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "tile": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "banner": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "hero": "https://raw.githubusercontent.com/hariimurti/NontonTV/master/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-12T22:34:51Z"
+    },
+    {
+      "id": "firefiles",
+      "packageName": "com.gigabytedevelopersinc.app.explorer",
+      "name": "FireFiles",
+      "nameEn": "FireFiles",
+      "summary": "Powerful Android File Manager for everything that runs on Android OS (Android TV, Android Watch, Mobile, etc)",
+      "description": "==================================\n[](https://play.google.com/store/apps/details?id=com.gigabytedevelopersinc.app.explorer&referrer=github)\n[](https://www.amazon.com/gp/mas/dl/android?p=com.gigabytedevelopersinc.app.explorer)\n\n**FireFiles is an all-in-one file management tool based on AnExplorer**.\n\nIt is Simple, Small, Fast and Efficient File Explorer and One of the Best File Manager apps on Google Play Store. One of the  very few file managers to support RTL and show size of folders across the storages. File Man…",
+      "developer": "gigabytedevelopers",
+      "website": "https://github.com/gigabytedevelopers/FireFiles",
+      "repository": "https://github.com/gigabytedevelopers/FireFiles",
+      "license": "Apache-2.0",
+      "categories": [
+        {
+          "id": "file-manager",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.MANAGE_DOCUMENTS",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.KILL_BACKGROUND_PROCESSES",
+        "android.permission.ACCESS_SUPERUSER",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_WIFI_STATE",
+        "android.permission.ACCESS_NETWORK_STATE",
+        "android.permission.WAKE_LOCK"
+      ],
+      "pinyin": "firefiles",
+      "pinyinInitials": "f",
+      "popularity": {
+        "stars": 78,
+        "forks": 18,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/gigabytedevelopers/FireFiles/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/gigabytedevelopers/FireFiles/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/gigabytedevelopers/FireFiles/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/gigabytedevelopers/FireFiles/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/gigabytedevelopers/FireFiles/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "gigabytedevelopers/FireFiles",
+          "url": "https://github.com/gigabytedevelopers/FireFiles",
+          "repoFullName": "gigabytedevelopers/FireFiles",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "2.3.7",
+          "versionCode": null,
+          "publishedAt": "2018-02-14T21:55:41Z",
+          "changelog": "* Fixed build issues\r\n* Fixed compatibility issues\r\n* Fixed issue in #3",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/gigabytedevelopers/FireFiles/releases/tag/v2.3.7",
+          "assets": [
+            {
+              "url": "https://github.com/gigabytedevelopers/FireFiles/releases/download/v2.3.7/FireFiles-Fdroid-release-2.3.7.apk",
+              "fileName": "FireFiles-Fdroid-release-2.3.7.apk",
+              "sizeBytes": 1949330,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/gigabytedevelopers/FireFiles/releases/download/v2.3.7/FireFiles-release-2.3.7.apk",
+              "fileName": "FireFiles-release-2.3.7.apk",
+              "sizeBytes": 2860654,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "2.3.6",
+          "versionCode": null,
+          "publishedAt": "2018-01-22T23:30:01Z",
+          "changelog": "* Fix issue with F-Droid build! \r\n* Bug fixes\r\n* Performance Improvements",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/gigabytedevelopers/FireFiles/releases/tag/v2.3.6",
+          "assets": [
+            {
+              "url": "https://github.com/gigabytedevelopers/FireFiles/releases/download/v2.3.6/FireFiles-FreeDebug-2.3.6.apk",
+              "fileName": "FireFiles-FreeDebug-2.3.6.apk",
+              "sizeBytes": 2773542,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/gigabytedevelopers/FireFiles/releases/download/v2.3.6/FireFiles-FreeRelease-2.3.6.apk",
+              "fileName": "FireFiles-FreeRelease-2.3.6.apk",
+              "sizeBytes": 1949286,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/gigabytedevelopers.png?size=256",
+        "tile": "https://github.com/gigabytedevelopers.png?size=256",
+        "banner": "https://github.com/gigabytedevelopers.png?size=256",
+        "hero": "https://github.com/gigabytedevelopers.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-12-15T03:59:07Z"
+    },
+    {
+      "id": "xctvplayer",
+      "packageName": "com.pixeladdict.xctvplayer",
+      "name": "xctvplayer",
+      "nameEn": "xctvplayer",
+      "summary": "xCloud player for Google Chromecast with Google TV",
+      "description": "An awesome Microsoft xCloud player for Google Chromecast with Google TV\n\nI picked up a Google Chromecast with Google TV player and I was surprised that there was no official way to play xCloud games as the official app that could be sideloaded stopped working. As a software engineer, I decided to have a go at making a Google TV (Formally Android TV) app that would allow xCloud to play in full screen with controller support.\n\n- [X] Requires NO permissions 😁👍👌\n- [X] Supports XBOX gamepad connected via Bluetooth or O…",
+      "developer": "kjbaker-uk",
+      "website": "https://github.com/kjbaker-uk/xctvplayer",
+      "repository": "https://github.com/kjbaker-uk/xctvplayer",
+      "license": "GPL-2.0",
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "pinyin": "xctvplayer",
+      "pinyinInitials": "x",
+      "popularity": {
+        "stars": 67,
+        "forks": 4,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T2",
+        "score": 75,
+        "confidence": 0.78,
+        "summary": "支持 Android TV 入口，部分特性待实机确认",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "kjbaker-uk/xctvplayer",
+          "url": "https://github.com/kjbaker-uk/xctvplayer",
+          "repoFullName": "kjbaker-uk/xctvplayer",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.1.0_non_tv",
+          "versionCode": null,
+          "publishedAt": "2021-12-27T15:36:47Z",
+          "changelog": "MD5 Hash = E1776F4A32B705FA21C0E4948920C67D\r\n\r\n[+] Added channel icon to allow launching from Google TV interface.\r\n[+] Improved loading times.\r\n[+] Created a \"general device\" version for all other Android devices such as phones / tablets\".",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/kjbaker-uk/xctvplayer/releases/tag/1.1.0_non_tv",
+          "assets": [
+            {
+              "url": "https://github.com/kjbaker-uk/xctvplayer/releases/download/1.1.0_non_tv/xctvplayer_nontv.apk",
+              "fileName": "xctvplayer_nontv.apk",
+              "sizeBytes": 3777839,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": false,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "1.1.0",
+          "versionCode": null,
+          "publishedAt": "2021-12-27T15:28:06Z",
+          "changelog": "MD5 Hash = E75CD291DD9F90FA93DF758FDE12B225\r\n\r\n[+] Added channel icon to allow launching from Google TV interface.\r\n[+] Improved loading times.\r\n[+] Created a \"general device\" version for all other Android devices such as phones / tablets\".",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/kjbaker-uk/xctvplayer/releases/tag/1.1.0",
+          "assets": [
+            {
+              "url": "https://github.com/kjbaker-uk/xctvplayer/releases/download/1.1.0/xctvplayer.apk",
+              "fileName": "xctvplayer.apk",
+              "sizeBytes": 3750234,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": false,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "tile": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "banner": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "hero": "https://raw.githubusercontent.com/kjbaker-uk/xctvplayer/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-11-18T13:03:06Z"
+    },
+    {
+      "id": "launchy",
+      "packageName": "com.hugegreenbug.launchy",
+      "name": "launchy",
+      "nameEn": "launchy",
+      "summary": "An Android Tv Launcher",
+      "description": "An Android Tv Launcher\n\nPlaystore link: https://play.google.com/store/apps/details?id=com.hugegreenbug.launchy\n\nMy unsplash API key has been removed from UnsplashActivity.kt. It has the format of:",
+      "developer": "hugegreenbug",
+      "website": "https://github.com/hugegreenbug/launchy",
+      "repository": "https://github.com/hugegreenbug/launchy",
+      "license": "GPL-3.0",
+      "categories": [
+        {
+          "id": "launcher",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.SET_WALLPAPER",
+        "android.permission.SET_WALLPAPER_HINTS",
+        "android.permission.QUERY_ALL_PACKAGES",
+        "android.permission.INTERNET",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ],
+      "pinyin": "launchy",
+      "pinyinInitials": "l",
+      "popularity": {
+        "stars": 37,
+        "forks": 11,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/hugegreenbug/launchy/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/hugegreenbug/launchy/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/hugegreenbug/launchy/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/hugegreenbug/launchy/main/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/hugegreenbug/launchy/main/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "hugegreenbug/launchy",
+          "url": "https://github.com/hugegreenbug/launchy",
+          "repoFullName": "hugegreenbug/launchy",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.0.5",
+          "versionCode": null,
+          "publishedAt": "2021-12-17T02:56:37Z",
+          "changelog": "Initial release",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/hugegreenbug/launchy/releases/tag/1.0.5",
+          "assets": [
+            {
+              "url": "https://github.com/hugegreenbug/launchy/releases/download/1.0.5/launchy-1.0.5.apk",
+              "fileName": "launchy-1.0.5.apk",
+              "sizeBytes": 12844207,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/hugegreenbug.png?size=256",
+        "tile": "https://github.com/hugegreenbug.png?size=256",
+        "banner": "https://github.com/hugegreenbug.png?size=256",
+        "hero": "https://github.com/hugegreenbug.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-10-12T21:34:10Z"
+    },
+    {
+      "id": "moviedog",
+      "packageName": "com.ratanparai.moviedog",
+      "name": "moviedog",
+      "nameEn": "moviedog",
+      "summary": "Free Movie Streaming Service For Android TV",
+      "description": "Free Movie Streaming Service For Android TV\n\n- Google Assistant integration (voice :microphone:)\n- Control Movie Playback\n- Home with **Currently Playing** sorted by last play time\n\n`Movie Dog` is only tested on **Official Android TV**s.",
+      "developer": "ratanparai",
+      "website": "https://github.com/ratanparai/moviedog",
+      "repository": "https://github.com/ratanparai/moviedog",
+      "license": null,
+      "categories": [
+        {
+          "id": "streaming",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "pinyin": "moviedog",
+      "pinyinInitials": "m",
+      "popularity": {
+        "stars": 22,
+        "forks": 1,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/ratanparai/moviedog/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/ratanparai/moviedog/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/ratanparai/moviedog/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/ratanparai/moviedog/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/ratanparai/moviedog/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "ratanparai/moviedog",
+          "url": "https://github.com/ratanparai/moviedog",
+          "repoFullName": "ratanparai/moviedog",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.2.0",
+          "versionCode": null,
+          "publishedAt": "2019-04-29T19:27:51Z",
+          "changelog": "## Changes:\n\n* a374269a5079638cf33d10061f198d688cdfd7a9 Merge branch 'feature/movie-details'\n* e9093842898e1d4aeeb948311e581460e0ed2cf4 choose sources if there is multiple one\n* b92056a9a5e356f2bb9b3ecc9854e3568d161e77 add movie select source button\n* fd805d05e43d5a968617099a63b0242afb1bbac1 add basic details movie screen\n* 881e780b595ce738f9401a309b6a5b06ea683b93 move ui activity to ui folder\n* bd44610a7b0add2d9d1713d8aa60307874abbc00 Merge pull request #18 from ratanparai/feature/wow-scrapper\n* 0996253ef324eaa4ba101bb9c051a5d4af2d898e remove failing test because it shouldn't pass anyway\n* 02ab7c9cb968ed4457afec9148c5d128c402d735 add all urls to database for select source option from ui\n* 01d4da338f0c9d05b45e04e75a34b4e31a54f015 add wow movie scrapper support\n* 6f9d9c4ef91590b27b9f4e4dd0fc05ab1d012ec6 add wow scrapping\n<details><summary><b>See more</b></summary>\n\n* 0fc3ed12a69981bdb3925f3efbb5a26c5ed50323 parse search result to get movie urls\n* 0e451f23e59188252efe7e4176102ec3cfcf36e6 add sample html for wow\n* 805a94db24d17b4062b559acd27830783458907e add features, install instruction and guide\n\nThis list of changes was [auto generated](https://dev.azure.com/OpenCodeFoundation/movi",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/ratanparai/moviedog/releases/tag/v0.2.0",
+          "assets": [
+            {
+              "url": "https://github.com/ratanparai/moviedog/releases/download/v0.2.0/app-debug.apk",
+              "fileName": "app-debug.apk",
+              "sizeBytes": 4848029,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/ratanparai/moviedog/releases/download/v0.2.0/app-release-unsigned.apk",
+              "fileName": "app-release-unsigned.apk",
+              "sizeBytes": 3993442,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "0.1.0",
+          "versionCode": null,
+          "publishedAt": "2019-04-27T20:31:09Z",
+          "changelog": "## Changes:\n\n* 30710b9a369c39cdb90467323c779d45e70bdb47 create github relase\n* 650c79ebed034c163900fbcf5f20c481aae8a311 publish artifacts\n* e6ed05a0e1fd211614f66e5502605aab76bd7c67 Merge pull request #13 from ratanparai/feature/readme-screenshots\n* 66661039414c9a33693ac1e5682973225b370e75 add screenshots to readme file\n* 0bcb448f64ae8b38a30ab71aae84c9d195ddebec Merge pull request #12 from ratanparai/feature/readme-screenshots\n* 3d4c2996b949af86540b84fafa40a6e5ce964f5a add screenshots\n* 1a0138a4279941120aa2888aac075a07c41c731c Merge pull request #8 from ratanparai/feature/add-ui\n* aa27f4ff94cc0e2382dd6f8fdf15d2000b67c24d playable currently playing  movie list dashboard\n* e933e873ee21f032612423f0864642787c2dbb1d home screen can now present all movies\n* 5ec9e130a6d4d5651f9aad9656a61187a33adc73 keep the video playing after the screen timeout\n<details><summary><b>See more</b></summary>\n\n* 4b8c888a689547dc2fcb3ff728cdf4435c97709c only update progress if there is only real progress\n* 502295c9119879157b159dcb5911f4c9f979ed2c fixing assistant seek and play movie\n* 37afdb182f891cfb5f3fd6e9eb78b2374c8b4d0c cleanup ui\n* 769723307ea3a6b5a4661ea34cf6608bb2d36e76 Merge pull request #7 from ratanp",
+          "prerelease": false,
+          "releaseUrl": "https://github.com/ratanparai/moviedog/releases/tag/v0.1.0",
+          "assets": [
+            {
+              "url": "https://github.com/ratanparai/moviedog/releases/download/v0.1.0/app-debug.apk",
+              "fileName": "app-debug.apk",
+              "sizeBytes": 4833627,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            },
+            {
+              "url": "https://github.com/ratanparai/moviedog/releases/download/v0.1.0/app-release-unsigned.apk",
+              "fileName": "app-release-unsigned.apk",
+              "sizeBytes": 3981417,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/ratanparai.png?size=256",
+        "tile": "https://github.com/ratanparai.png?size=256",
+        "banner": "https://github.com/ratanparai.png?size=256",
+        "hero": "https://github.com/ratanparai.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-10-12T21:17:27Z"
+    },
+    {
+      "id": "android-fake-netflix",
+      "packageName": "com.netflix.ninja",
+      "name": "android fake netflix",
+      "nameEn": "android fake netflix",
+      "summary": "Fake Android TV Netflix app to launch Plex from the \"Netflix\" button",
+      "description": "Fake Android TV Netflix app to launch Plex using the \"Netflix\" button.",
+      "developer": "xdanik",
+      "website": "https://github.com/xdanik/android-fake-netflix",
+      "repository": "https://github.com/xdanik/android-fake-netflix",
+      "license": "MIT",
+      "categories": [
+        {
+          "id": "media-center",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.INTERNET"
+      ],
+      "pinyin": "androidfakenetflix",
+      "pinyinInitials": "afn",
+      "popularity": {
+        "stars": 14,
+        "forks": 5,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/xdanik/android-fake-netflix/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/xdanik/android-fake-netflix/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/xdanik/android-fake-netflix/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/xdanik/android-fake-netflix/master/app/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/xdanik/android-fake-netflix/master/app/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "xdanik/android-fake-netflix",
+          "url": "https://github.com/xdanik/android-fake-netflix",
+          "repoFullName": "xdanik/android-fake-netflix",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "0.1",
+          "versionCode": null,
+          "publishedAt": "2019-11-04T22:47:37Z",
+          "changelog": "Working prototype",
+          "prerelease": true,
+          "releaseUrl": "https://github.com/xdanik/android-fake-netflix/releases/tag/0.1",
+          "assets": [
+            {
+              "url": "https://github.com/xdanik/android-fake-netflix/releases/download/0.1/com.netflix.ninja.apk",
+              "fileName": "com.netflix.ninja.apk",
+              "sizeBytes": 2391283,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/xdanik.png?size=256",
+        "tile": "https://github.com/xdanik.png?size=256",
+        "banner": "https://github.com/xdanik.png?size=256",
+        "hero": "https://github.com/xdanik.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-10-19T20:51:26Z"
+    },
+    {
+      "id": "coub-tv",
+      "packageName": "neelts.coubs",
+      "name": "coub tv",
+      "nameEn": "coub tv",
+      "summary": "Android TV / Mobile / Tablet Leanback Coub Player",
+      "description": "Android TV / Mobile / Tablet Leanback Coub Player\n\nJust coubs, tap or press left/right on dpad to change coubs\n\nCurrently gets only daily hots feed",
+      "developer": "neelts",
+      "website": "https://github.com/neelts/coub-tv",
+      "repository": "https://github.com/neelts/coub-tv",
+      "license": null,
+      "categories": [
+        {
+          "id": "video-player",
+          "confidence": 0.85,
+          "isPrimary": true,
+          "source": "rule"
+        }
+      ],
+      "tags": [],
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "pinyin": "coubtv",
+      "pinyinInitials": "ct",
+      "popularity": {
+        "stars": 7,
+        "forks": 3,
+        "watchers": 0,
+        "openIssues": 0
+      },
+      "compatibility": {
+        "level": "T1",
+        "score": 96,
+        "confidence": 0.9,
+        "summary": "原生适配 Android TV（源码 Manifest 已核验 LEANBACK 入口）",
+        "evidence": [
+          {
+            "code": "LEANBACK_LAUNCHER",
+            "content": "Manifest 声明了 LEANBACK_LAUNCHER 入口，支持在 Android TV 桌面显示。",
+            "source": "https://raw.githubusercontent.com/neelts/coub-tv/master/mobile/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.95,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "FEATURE_LEANBACK",
+            "content": "声明了 android.software.leanback 特性。",
+            "source": "https://raw.githubusercontent.com/neelts/coub-tv/master/mobile/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "TOUCHSCREEN_NOT_REQUIRED",
+            "content": "声明 android.hardware.touchscreen required=false，不依赖触屏操作。",
+            "source": "https://raw.githubusercontent.com/neelts/coub-tv/master/mobile/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.92,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          },
+          {
+            "code": "HAS_TV_BANNER",
+            "content": "配置了 android:banner 电视横幅图标。",
+            "source": "https://raw.githubusercontent.com/neelts/coub-tv/master/mobile/src/main/AndroidManifest.xml",
+            "method": "manifest",
+            "confidence": 0.88,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "negativeEvidence": [],
+        "unknownEvidence": [
+          {
+            "code": "RUNTIME_UNVERIFIED",
+            "content": "尚未完成真机遥控器焦点与播放链路回归测试。",
+            "source": "https://raw.githubusercontent.com/neelts/coub-tv/master/mobile/src/main/AndroidManifest.xml",
+            "method": "runtime_test",
+            "confidence": 1.0,
+            "detectedAt": "2026-12-28T14:52:47Z"
+          }
+        ],
+        "blockingReasons": [],
+        "verifiedOnDevice": false
+      },
+      "sources": [
+        {
+          "type": "github",
+          "sourceId": "neelts/coub-tv",
+          "url": "https://github.com/neelts/coub-tv",
+          "repoFullName": "neelts/coub-tv",
+          "trustLevel": "verified_repo",
+          "lastFetchedAt": "2026-12-28T14:52:47Z"
+        }
+      ],
+      "releases": [
+        {
+          "versionName": "1.1",
+          "versionCode": null,
+          "publishedAt": "2018-11-18T18:50:37Z",
+          "changelog": "Fixed paging\r\nAdd views increment call",
+          "prerelease": true,
+          "releaseUrl": "https://github.com/neelts/coub-tv/releases/tag/1.1",
+          "assets": [
+            {
+              "url": "https://github.com/neelts/coub-tv/releases/download/1.1/coub-tv-debug.apk",
+              "fileName": "coub-tv-debug.apk",
+              "sizeBytes": 3311295,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        },
+        {
+          "versionName": "1.0",
+          "versionCode": null,
+          "publishedAt": "2018-11-18T13:30:40Z",
+          "changelog": "First test release",
+          "prerelease": true,
+          "releaseUrl": "https://github.com/neelts/coub-tv/releases/tag/1.0",
+          "assets": [
+            {
+              "url": "https://github.com/neelts/coub-tv/releases/download/1.0/coub-tv-debug.apk",
+              "fileName": "coub-tv-debug.apk",
+              "sizeBytes": 3356553,
+              "abis": [],
+              "minSdk": null,
+              "targetSdk": null,
+              "sha256": null,
+              "localSha256": null,
+              "signingCertSha256": null,
+              "isSplitApk": false,
+              "hasTvBanner": true,
+              "sourceType": "github_release"
+            }
+          ]
+        }
+      ],
+      "media": {
+        "icon": "https://github.com/neelts.png?size=256",
+        "tile": "https://github.com/neelts.png?size=256",
+        "banner": "https://github.com/neelts.png?size=256",
+        "hero": "https://github.com/neelts.png?size=256",
+        "screenshots": []
+      },
+      "featured": false,
+      "reviewStatus": "approved",
+      "updatedAt": "2026-08-10T06:09:10Z"
     }
   ]
 }

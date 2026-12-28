@@ -24,6 +24,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -241,10 +242,16 @@ def discover_github_candidates(
 
     for query in queries:
         for page in range(1, max_pages + 1):
-            resp = client.get(
-                "https://api.github.com/search/repositories",
-                params={"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page},
-            )
+            url = "https://api.github.com/search/repositories"
+            params = {"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page}
+            resp = client.get(url, params=params)
+            if resp.status_code == 403 and resp.headers.get("x-ratelimit-remaining") == "0":
+                reset = resp.headers.get("x-ratelimit-reset")
+                wait_s = max(1, int(reset) - int(time.time()) + 2) if reset else 60
+                if wait_s <= 95:
+                    print(f"[github] search rate limit reached on query={query!r}, waiting {wait_s}s ...", flush=True)
+                    time.sleep(wait_s)
+                    resp = client.get(url, params=params)
             if resp.status_code == 403:
                 print(f"[github] rate limited on query={query!r}, stopping search loop.")
                 return list(found.values())
@@ -277,13 +284,20 @@ def discover_fdroid_candidates(
     fallback_url: str | None = None,
 ) -> list[dict[str, Any]]:
     """Fetch official F-Droid repo metadata and filter potential Android TV apps."""
-    urls = [u for u in (index_url, fallback_url) if u]
+    cache_path = BUILDER_DIR / "output" / "fdroid_index_v2.json"
     data: dict[str, Any] | None = None
-    for url in urls:
-        resp = client.get(url)
-        if resp.status_code == 200:
-            data = resp.json()
-            break
+    if cache_path.exists() and cache_path.stat().st_size > 1_000_000:
+        print(f"[fdroid] using cached index: {cache_path}", flush=True)
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+    else:
+        urls = [u for u in (index_url, fallback_url) if u]
+        for url in urls:
+            resp = client.get(url)
+            if resp.status_code == 200:
+                data = resp.json()
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                cache_path.write_bytes(resp.content)
+                break
     if not data:
         return []
 

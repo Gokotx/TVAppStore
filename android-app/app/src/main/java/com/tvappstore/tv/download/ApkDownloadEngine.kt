@@ -7,17 +7,22 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Independent APK download engine with HTTP Range resume, temp-file atomicity,
@@ -37,6 +42,23 @@ class ApkDownloadEngine(
     val tasks: StateFlow<Map<String, DownloadTask>> = _tasks.asStateFlow()
 
     private val activeJobs = ConcurrentHashMap<String, Job>()
+    private val activeCalls = ConcurrentHashMap<String, Call>()
+
+    /**
+     * Every enqueue/pause/cancel claims a fresh run id for the task. A job that
+     * is still winding down after being cancelled therefore fails [isCurrentRun]
+     * and can never touch the state or temp file of the run that replaced it.
+     */
+    private val runIdCounter = AtomicLong(0L)
+    private val currentRunIds = ConcurrentHashMap<String, Long>()
+
+    private fun beginRun(taskId: String): Long {
+        val runId = runIdCounter.incrementAndGet()
+        currentRunIds[taskId] = runId
+        return runId
+    }
+
+    private fun isCurrentRun(taskId: String, runId: Long): Boolean = currentRunIds[taskId] == runId
 
     fun enqueue(
         taskId: String,
@@ -62,11 +84,21 @@ class ApkDownloadEngine(
             )
         }
 
-        activeJobs[taskId]?.cancel()
+        val runId = beginRun(taskId)
+        val previousJob = activeJobs[taskId]
+        // Unblock a superseded job that may be parked in a socket read.
+        activeCalls.remove(taskId)?.cancel()
+        previousJob?.cancel()
+
         val job = scope.launch {
             try {
+                // Wait for the superseded job to finish releasing the .part file
+                // before this run opens it, so two writers never overlap.
+                previousJob?.cancelAndJoin()
+                if (!isCurrentRun(taskId, runId)) return@launch
                 downloadWithResume(
                     taskId = taskId,
+                    runId = runId,
                     url = url,
                     partFile = partFile,
                     finalFile = finalFile,
@@ -74,24 +106,29 @@ class ApkDownloadEngine(
                     trustedSha256 = trustedSha256,
                 )
             } catch (_: CancellationException) {
-                // Keep PAUSED/CANCELLED status set by caller
+                // Keep PAUSED/CANCELLED/restarted status set by the caller.
             } catch (e: Exception) {
-                updateTask(taskId) { prev ->
+                updateTaskIfCurrent(taskId, runId) { prev ->
                     prev?.copy(status = DownloadStatus.FAILED, errorMessage = e.message ?: "下载失败")
                 }
             } finally {
-                activeJobs.remove(taskId)
+                activeCalls.remove(taskId)
+                activeJobs.remove(taskId, coroutineContext[Job])
             }
         }
         activeJobs[taskId] = job
     }
 
     fun pause(taskId: String) {
+        beginRun(taskId)
+        activeCalls.remove(taskId)?.cancel()
         activeJobs[taskId]?.cancel()
         updateTask(taskId) { prev -> prev?.copy(status = DownloadStatus.PAUSED) }
     }
 
     fun cancel(taskId: String) {
+        beginRun(taskId)
+        activeCalls.remove(taskId)?.cancel()
         activeJobs[taskId]?.cancel()
         val fileName = _tasks.value[taskId]?.fileName
         if (fileName != null) {
@@ -100,14 +137,18 @@ class ApkDownloadEngine(
         updateTask(taskId) { prev -> prev?.copy(status = DownloadStatus.CANCELLED, downloadedBytes = 0L) }
     }
 
-    private fun downloadWithResume(
+    private suspend fun downloadWithResume(
         taskId: String,
+        runId: Long,
         url: String,
         partFile: File,
         finalFile: File,
         expectedSizeBytes: Long?,
         trustedSha256: String?,
     ) {
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
+
         var existingBytes = if (partFile.exists()) partFile.length() else 0L
         if (expectedSizeBytes != null && existingBytes > expectedSizeBytes) {
             partFile.delete()
@@ -119,49 +160,63 @@ class ApkDownloadEngine(
             reqBuilder.header("Range", "bytes=$existingBytes-")
         }
 
-        client.newCall(reqBuilder.build()).execute().use { resp ->
-            val rangeFallback = existingBytes > 0L && resp.code == 200
-            if (resp.code == 416 && expectedSizeBytes != null && existingBytes == expectedSizeBytes) {
-                // Already fully downloaded
-            } else {
-                if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                val body = resp.body ?: error("Empty response body")
-                val append = resp.code == 206 && existingBytes > 0L
-                val startOffset = if (append) existingBytes else 0L
-                val contentLength = body.contentLength().takeIf { it > 0L }
-                val totalBytes = expectedSizeBytes ?: contentLength?.let { it + startOffset }
+        val call = client.newCall(reqBuilder.build())
+        activeCalls[taskId] = call
+        try {
+            call.execute().use { resp ->
+                val rangeFallback = existingBytes > 0L && resp.code == 200
+                if (resp.code == 416 && expectedSizeBytes != null && existingBytes == expectedSizeBytes) {
+                    // Already fully downloaded
+                } else {
+                    if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                    val body = resp.body ?: error("Empty response body")
+                    val append = resp.code == 206 && existingBytes > 0L
+                    val startOffset = if (append) existingBytes else 0L
+                    val contentLength = body.contentLength().takeIf { it > 0L }
+                    val totalBytes = expectedSizeBytes ?: contentLength?.let { it + startOffset }
 
-                updateTask(taskId) { prev ->
-                    prev?.copy(
-                        status = DownloadStatus.DOWNLOADING,
-                        totalBytes = totalBytes,
-                        downloadedBytes = startOffset,
-                        rangeFallbackUsed = rangeFallback,
-                        errorMessage = null,
-                    )
-                }
+                    updateTaskIfCurrent(taskId, runId) { prev ->
+                        prev?.copy(
+                            status = DownloadStatus.DOWNLOADING,
+                            totalBytes = totalBytes,
+                            downloadedBytes = startOffset,
+                            rangeFallbackUsed = rangeFallback,
+                            errorMessage = null,
+                        )
+                    }
 
-                body.byteStream().use { input ->
-                    FileOutputStream(partFile, append).use { output ->
-                        val buffer = ByteArray(16 * 1024)
-                        var downloaded = startOffset
-                        var read: Int
-                        while (input.read(buffer).also { read = it } != -1) {
-                            output.write(buffer, 0, read)
-                            downloaded += read
-                            updateTask(taskId) { prev -> prev?.copy(downloadedBytes = downloaded) }
+                    body.byteStream().use { input ->
+                        FileOutputStream(partFile, append).use { output ->
+                            val buffer = ByteArray(16 * 1024)
+                            var downloaded = startOffset
+                            var read: Int
+                            while (input.read(buffer).also { read = it } != -1) {
+                                currentCoroutineContext().ensureActive()
+                                if (!isCurrentRun(taskId, runId)) return
+                                output.write(buffer, 0, read)
+                                downloaded += read
+                                updateTaskIfCurrent(taskId, runId) { prev ->
+                                    prev?.copy(downloadedBytes = downloaded)
+                                }
+                            }
+                            output.flush()
                         }
-                        output.flush()
                     }
                 }
             }
+        } finally {
+            if (activeCalls[taskId] === call) activeCalls.remove(taskId)
         }
 
-        updateTask(taskId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
+        updateTaskIfCurrent(taskId, runId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
         val verify = ApkVerifier.verify(partFile, expectedSizeBytes, trustedSha256)
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
         if (verify is ApkVerificationResult.SizeMismatch || verify is ApkVerificationResult.HashMismatch) {
             partFile.delete()
-            updateTask(taskId) { prev ->
+            updateTaskIfCurrent(taskId, runId) { prev ->
                 prev?.copy(
                     status = DownloadStatus.FAILED,
                     verificationStatus = verify.label,
@@ -176,7 +231,7 @@ class ApkDownloadEngine(
             error("Failed to atomically move downloaded APK to final path")
         }
 
-        updateTask(taskId) { prev ->
+        updateTaskIfCurrent(taskId, runId) { prev ->
             prev?.copy(
                 status = DownloadStatus.COMPLETED,
                 downloadedBytes = finalFile.length(),
@@ -189,6 +244,15 @@ class ApkDownloadEngine(
 
     private fun updateTask(taskId: String, transform: (DownloadTask?) -> DownloadTask?) {
         _tasks.update { map ->
+            val next = transform(map[taskId]) ?: return@update map - taskId
+            map + (taskId to next)
+        }
+    }
+
+    /** Like [updateTask], but drops the write if a newer run (or cancel) superseded [runId]. */
+    private fun updateTaskIfCurrent(taskId: String, runId: Long, transform: (DownloadTask?) -> DownloadTask?) {
+        _tasks.update { map ->
+            if (!isCurrentRun(taskId, runId)) return@update map
             val next = transform(map[taskId]) ?: return@update map - taskId
             map + (taskId to next)
         }

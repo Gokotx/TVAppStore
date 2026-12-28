@@ -44,6 +44,7 @@ import com.tvappstore.tv.ui.screens.CategoryScreen
 import com.tvappstore.tv.ui.screens.HomeScreen
 import com.tvappstore.tv.ui.screens.SearchScreen
 import com.tvappstore.tv.ui.screens.SettingsScreen
+import com.tvappstore.tv.ui.screens.UpdateScreen
 import com.tvappstore.tv.ui.theme.TvAppStoreTheme
 import com.tvappstore.tv.ui.theme.TvColors
 import kotlinx.coroutines.launch
@@ -235,6 +236,20 @@ class MainActivity : ComponentActivity() {
                                     currentLanguage = lang
                                     saveLanguage(this@MainActivity, lang)
                                 },
+                                onOpenUpdate = {
+                                    navController.navigate("update") { launchSingleTop = true }
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                        composable(
+                            route = "update",
+                            enterTransition = { fadeIn(tween(180, easing = FastOutSlowInEasing)) },
+                            exitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                            popEnterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
+                            popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                        ) {
+                            UpdateScreen(
                                 onBack = { navController.popBackStack() },
                             )
                         }
