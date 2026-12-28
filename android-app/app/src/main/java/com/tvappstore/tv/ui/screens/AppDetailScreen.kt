@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -1068,12 +1067,14 @@ private fun TvPermissionListModal(
                         else -> false
                     }
                 }
-            },
+            }
+            // Equal margin on all four sides so the popup never hugs a screen edge.
+            .padding(40.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 1040.dp)
+                .fillMaxSize()
                 .haloGlassPlate(
                     shape = RoundedCornerShape(24.dp),
                     ambientTint = accentTint,
@@ -1083,7 +1084,7 @@ private fun TvPermissionListModal(
                     borderWidth = 1.dp,
                     elevation = 24.dp,
                 )
-                .padding(horizontal = 34.dp, vertical = 26.dp),
+                .padding(30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Row(
@@ -1112,7 +1113,9 @@ private fun TvPermissionListModal(
                 )
             }
             Column(
-                modifier = Modifier.verticalScroll(scrollState),
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(scrollState),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 entries.chunked(2).forEach { rowEntries ->
