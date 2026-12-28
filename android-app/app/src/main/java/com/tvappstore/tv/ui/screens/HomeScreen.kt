@@ -154,22 +154,6 @@ fun HomeScreen(
             .focusRequester(requesterFor(key))
             .onFocusChanged { if (it.hasFocus) lastFocusedKeyByShelf[shelfId] = key }
 
-    LaunchedEffect(restoreFocusKey) {
-        val targetKey = restoreFocusKey ?: return@LaunchedEffect
-        withFrameNanos { }
-        val req = cardFocusRequesters[targetKey]
-        if (req != null) {
-            val ok = runCatching { req.requestFocus() }.isSuccess
-            if (!ok) {
-                delay(80)
-                runCatching { req.requestFocus() }
-            }
-        } else {
-            delay(80)
-            runCatching { cardFocusRequesters[targetKey]?.requestFocus() }
-        }
-        onFocusRestored()
-    }
     var heroSlideDirection by remember { mutableIntStateOf(1) }
     val activeHero = featured.getOrNull(heroIndex % featured.size.coerceAtLeast(1))
     val heroPalette = remember(activeHero?.id) { activeHero?.let { TvArtwork.paletteFor(it) } }
@@ -228,6 +212,46 @@ fun HomeScreen(
         val mediaRowState = rememberLazyListState()
         val toolRowState = rememberLazyListState()
         val allIconsRowState = rememberLazyListState()
+
+        // Returning from a detail page must land on the exact card that was opened.
+        // Lazily laid out shelves restart at their first item on re-entry, so an
+        // off-screen card has no focus node yet: scroll the owning shelf to the
+        // card first, then focus it once it has been composed.
+        LaunchedEffect(restoreFocusKey) {
+            val targetKey = restoreFocusKey ?: return@LaunchedEffect
+            val shelfTarget = when {
+                targetKey.startsWith("chart_") -> {
+                    val index = chartApps.indexOfFirst { "chart_" + it.id == targetKey }
+                    if (index >= 0) Triple("chart", chartRowState, index / 2) else null
+                }
+                targetKey.startsWith("media_") -> {
+                    val index = mediaApps.indexOfFirst { "media_" + it.id == targetKey }
+                    if (index >= 0) Triple("media", mediaRowState, index) else null
+                }
+                targetKey.startsWith("tool_") -> {
+                    val index = toolApps.indexOfFirst { "tool_" + it.id == targetKey }
+                    if (index >= 0) Triple("tool", toolRowState, index) else null
+                }
+                targetKey.startsWith("icon_") -> {
+                    val index = apps.indexOfFirst { "icon_" + it.id == targetKey }
+                    if (index >= 0) Triple("icon", allIconsRowState, index) else null
+                }
+                else -> null
+            }
+            if (shelfTarget != null) {
+                lastFocusedKeyByShelf[shelfTarget.first] = targetKey
+                runCatching { shelfTarget.second.scrollToItem(shelfTarget.third) }
+            }
+            val req = requesterFor(targetKey)
+            val attempts = if (shelfTarget != null) 12 else 2
+            for (attempt in 0 until attempts) {
+                withFrameNanos { }
+                if (runCatching { req.requestFocus() }.isSuccess) break
+                delay(40)
+            }
+            onFocusRestored()
+        }
+
         val internalHomeTabFocus = remember { FocusRequester() }
         val homeTabFocus = topTabFocusRequester ?: internalHomeTabFocus
         val heroFocusRequester = heroFocusRequesterOverride ?: requesterFor("hero")
