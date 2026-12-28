@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import os
 import re
 import sys
 import time
@@ -33,8 +34,10 @@ ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "
 
 sys.path.insert(0, str(BUILDER_DIR))
 from discover_all_sources import (  # noqa: E402
+    MAX_STALE_YEARS,
     PERMISSION_RE,
     extract_readme_intro,
+    is_stale,
     parse_image_size,
 )
 from fetch_real_catalog import analyze_manifest_text, detect_abis, parse_digest  # noqa: E402
@@ -74,6 +77,7 @@ NON_APP_RE = re.compile(
 )
 MD_IMG_RE = re.compile(r"!\[[^\]]*\]\((https?://[^)\s]+)\)")
 RAW_HEADERS = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
+TV_APK_RE = re.compile(r"(^|[\s._-])(tv|androidtv|android-tv|leanback|television)([\s._-]|$)", re.IGNORECASE)
 
 
 def slug_id(text: str) -> str:
@@ -84,19 +88,88 @@ def raw_url(repo: str, branch: str, path: str) -> str:
     return f"https://raw.githubusercontent.com/{repo}/{branch}/{path}"
 
 
-def probe_manifest(client: httpx.Client, repo: str, branch: str) -> tuple[str, str] | None:
+def has_tv_flags(manifest_xml: str) -> bool:
+    return (
+        "LEANBACK_LAUNCHER" in manifest_xml
+        or "android.software.leanback" in manifest_xml
+        or "android:banner=" in manifest_xml
+    )
+
+
+# Multi-module repos keep the TV app in places like "tv/app/src/main" or "addons/x/app/src/main",
+# so the fixed MANIFEST_PATHS list alone misses them. Ask the git-trees API for every manifest.
+TV_MODULE_RE = re.compile(r"(^|/)(tv|television|leanback|androidtv|android-tv)(/|$)", re.IGNORECASE)
+GENERATED_PATH_RE = re.compile(r"(^|/)(build|src/(androidTest|test))/")
+
+
+def discover_manifest_paths(api_client: httpx.Client | None, repo: str, branch: str) -> list[str]:
+    if api_client is None:
+        return []
+    try:
+        r = api_client.get(
+            f"https://api.github.com/repos/{repo}/git/trees/{branch}",
+            params={"recursive": 1},
+            timeout=15.0,
+        )
+        if r.status_code != 200:
+            return []
+        tree = r.json().get("tree") or []
+    except (httpx.HTTPError, ValueError):
+        return []
+    paths = [
+        str(t.get("path") or "")
+        for t in tree
+        if t.get("type") == "blob" and str(t.get("path") or "").endswith("AndroidManifest.xml")
+    ]
+    paths = [path for path in paths if path and not GENERATED_PATH_RE.search(path)]
+
+    def rank(path: str) -> tuple[int, int, int, str]:
+        is_tv_module = 0 if TV_MODULE_RE.search(path) else 1
+        is_main = 0 if ("/src/main/" in f"/{path}" or path == "AndroidManifest.xml") else 1
+        return (is_tv_module, is_main, path.count("/"), path)
+
+    return sorted(set(paths), key=rank)[:10]
+
+
+def probe_manifest(
+    client: httpx.Client,
+    repo: str,
+    branch: str,
+    api_client: httpx.Client | None = None,
+) -> tuple[str, str] | None:
+    """Return the best AndroidManifest.xml for a repo, preferring one with TV flags."""
     seen: set[str] = set()
-    for path in MANIFEST_PATHS:
+    fallback: tuple[str, str] | None = None
+
+    def try_path(path: str) -> tuple[str, str] | None:
         if path in seen:
-            continue
+            return None
         seen.add(path)
         try:
             r = client.get(raw_url(repo, branch, path), timeout=6.0)
             if r.status_code == 200 and "<manifest" in r.text:
                 return r.text, raw_url(repo, branch, path)
         except httpx.HTTPError:
+            return None
+        return None
+
+    for path in MANIFEST_PATHS:
+        res = try_path(path)
+        if not res:
             continue
-    return None
+        if has_tv_flags(res[0]):
+            return res
+        fallback = fallback or res
+
+    # Fixed paths missed or had no TV module: enumerate every manifest in the repo tree.
+    for path in discover_manifest_paths(api_client, repo, branch):
+        res = try_path(path)
+        if not res:
+            continue
+        if has_tv_flags(res[0]):
+            return res
+        fallback = fallback or res
+    return fallback
 
 
 def find_readme(client: httpx.Client, repo: str, branch: str) -> str | None:
@@ -136,7 +209,8 @@ def map_category(name: str, summary: str, topics: list[str]) -> str:
         return "browser"
     if any(k in text for k in ("file manager", "explorer", "ftp", "smb", "samba", "torrent", "nas")):
         return "file-manager"
-    if any(k in text for k in ("game", "emulator", "retro", "moonlight", "gamestream", "controller", "joystick")):
+    game_text = text.replace("terminal emulator", "")
+    if any(k in game_text for k in ("game", "emulator", "retro", "moonlight", "gamestream", "controller", "joystick")):
         return "games"
     if any(k in text for k in ("youtube", "invidious", "peertube", "twitch", "podcast", "stream", "music", "radio", "audio")):
         return "streaming"
@@ -162,17 +236,53 @@ def extract_package(manifest_xml: str) -> str | None:
     return normalize_package(m.group(1)) if m else None
 
 
-def probe_candidate(client: httpx.Client, cand: dict[str, Any]) -> dict[str, Any] | None:
+APP_ID_RE = re.compile(r"""\bapplicationId\s*=?\s*["']([a-zA-Z][a-zA-Z0-9_.]*)["']""")
+NAMESPACE_RE = re.compile(r"""\bnamespace\s*=?\s*["']([a-zA-Z][a-zA-Z0-9_.]*)["']""")
+
+
+def extract_package_from_gradle(
+    client: httpx.Client, repo: str, branch: str, manifest_path: str
+) -> str | None:
+    """Modern manifests omit package="..."; read applicationId / namespace from Gradle instead."""
+    module_dir = manifest_path.split("/src/")[0] if "/src/" in manifest_path else ""
+    candidates: list[str] = []
+    if module_dir:
+        candidates += [f"{module_dir}/build.gradle.kts", f"{module_dir}/build.gradle"]
+    candidates += ["build.gradle.kts", "build.gradle", "settings.gradle.kts", "settings.gradle"]
+    for path in candidates:
+        try:
+            r = client.get(raw_url(repo, branch, path), timeout=6.0)
+        except httpx.HTTPError:
+            continue
+        if r.status_code != 200:
+            continue
+        for rx in (APP_ID_RE, NAMESPACE_RE):
+            m = rx.search(r.text)
+            if m:
+                pkg = normalize_package(m.group(1))
+                if pkg:
+                    return pkg
+    return None
+
+
+def probe_candidate(
+    client: httpx.Client,
+    cand: dict[str, Any],
+    api_client: httpx.Client | None = None,
+) -> dict[str, Any] | None:
     repo = cand["repoFullName"]
     branch = cand.get("defaultBranch") or "main"
     summary = (cand.get("summary") or "").strip()
 
+    # Abandoned projects (no update in MAX_STALE_YEARS) are never crawled.
+    if is_stale(cand.get("updatedAt")):
+        return None
     if NON_APP_RE.search(summary) or NON_APP_RE.search(cand.get("name") or ""):
         return None
     if cand.get("forks", 0) == 0 and cand.get("stars", 0) < 5:
         return None
 
-    manifest_res = probe_manifest(client, repo, branch)
+    manifest_res = probe_manifest(client, repo, branch, api_client)
     if not manifest_res:
         return None
     manifest_text, manifest_url = manifest_res
@@ -185,6 +295,10 @@ def probe_candidate(client: httpx.Client, cand: dict[str, Any]) -> dict[str, Any
         return None
 
     package_name = extract_package(manifest_text)
+    if not package_name:
+        prefix = raw_url(repo, branch, "")
+        manifest_path = manifest_url[len(prefix):] if manifest_url.startswith(prefix) else ""
+        package_name = extract_package_from_gradle(client, repo, branch, manifest_path)
     if not package_name:
         return None
 
@@ -235,6 +349,9 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
             })
         if not apk_assets:
             continue
+        tv_assets = [a for a in apk_assets if TV_APK_RE.search(a["fileName"] or "")]
+        if tv_assets:
+            apk_assets = tv_assets
         tag = rel.get("tag_name") or ""
         body = (rel.get("body") or "").strip()
         releases.append({
@@ -316,17 +433,38 @@ def main() -> int:
         if s.get("repoFullName")
     }
 
+    api_headers = {
+        "User-Agent": "TVAppStore-CatalogBuilder/1.0",
+        "Accept": "application/vnd.github+json",
+    }
+    token = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+    if token:
+        api_headers["Authorization"] = f"Bearer {token}"
+
     cand_payload = json.loads(CANDIDATES_PATH.read_text(encoding="utf-8"))
     gh_candidates = [c for c in cand_payload.get("candidates", []) if c.get("source") == "github"]
     gh_candidates.sort(key=lambda c: (c.get("stars") or 0, c.get("forks") or 0), reverse=True)
     gh_candidates = [c for c in gh_candidates if c["repoFullName"].lower() not in existing_repos]
-    print(f"[expand] github candidates to probe: {len(gh_candidates)} (already in catalog: {len(existing_repos)})", flush=True)
+    fresh_candidates: list[dict[str, Any]] = []
+    skipped_stale = 0
+    for c in gh_candidates:
+        if is_stale(c.get("updatedAt")):
+            skipped_stale += 1
+        else:
+            fresh_candidates.append(c)
+    gh_candidates = fresh_candidates
+    print(
+        f"[expand] github candidates to probe: {len(gh_candidates)} "
+        f"(already in catalog: {len(existing_repos)}, skipped not updated in {MAX_STALE_YEARS}y: {skipped_stale})",
+        flush=True,
+    )
 
     raw_client = httpx.Client(headers=RAW_HEADERS, timeout=10.0, follow_redirects=True)
+    api_client = httpx.Client(headers=api_headers, timeout=20.0, follow_redirects=True)
     probed: list[dict[str, Any]] = []
     t0 = time.time()
     with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        futures = [pool.submit(probe_candidate, raw_client, c) for c in gh_candidates]
+        futures = [pool.submit(probe_candidate, raw_client, c, api_client) for c in gh_candidates]
         for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
             try:
                 res = fut.result()
@@ -344,15 +482,6 @@ def main() -> int:
     for a in apps:
         if a.get("media", {}).get("icon"):
             fdroid_icons[a["packageName"].lower()] = {"icon": a["media"]["icon"]}
-
-    api_client = httpx.Client(
-        headers={
-            "User-Agent": "TVAppStore-CatalogBuilder/1.0",
-            "Accept": "application/vnd.github+json",
-        },
-        timeout=20.0,
-        follow_redirects=True,
-    )
 
     added: list[dict[str, Any]] = []
     skipped_no_apk = 0

@@ -44,6 +44,25 @@ MARKDOWN_IMG_OR_BADGE_RE = re.compile(r"!\[.*?\]\(.*?\)|\[!\[.*?\]\(.*?\)\]\(.*?
 HTML_TAG_RE = re.compile(r"<[^>]+>")
 
 
+# Anything untouched for this long is considered abandoned and never crawled.
+MAX_STALE_YEARS = 3
+MAX_STALE_DAYS = MAX_STALE_YEARS * 365
+
+
+def is_stale(timestamp: str | None, reference: datetime | None = None) -> bool:
+    """True when an ISO-8601 timestamp is older than the freshness cutoff."""
+    if not timestamp:
+        return False
+    try:
+        parsed = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    ref = reference or datetime.now(timezone.utc)
+    return (ref - parsed).days > MAX_STALE_DAYS
+
+
 def load_yaml(path: Path) -> dict[str, Any]:
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
@@ -239,6 +258,7 @@ def discover_github_candidates(
     found: dict[str, dict[str, Any]] = {}
     queries = [f"topic:{t}" for t in topics]
     queries += [f"{kw} android" for kw in keywords]
+    skipped_stale = 0
 
     for query in queries:
         for page in range(1, max_pages + 1):
@@ -261,6 +281,10 @@ def discover_github_candidates(
                 break
             for item in items:
                 full_name = item["full_name"]
+                # Abandoned projects are not worth crawling at all: no release, no users.
+                if is_stale(item.get("updated_at")):
+                    skipped_stale += 1
+                    continue
                 found[full_name.lower()] = {
                     "source": "github",
                     "repoFullName": full_name,
@@ -275,6 +299,8 @@ def discover_github_candidates(
                 }
             if len(items) < per_page:
                 break
+    if skipped_stale:
+        print(f"[github] skipped {skipped_stale} repos not updated in {MAX_STALE_YEARS} years", flush=True)
     return list(found.values())
 
 

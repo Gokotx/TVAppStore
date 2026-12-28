@@ -31,7 +31,12 @@ FDROID_CACHE = OUT_DIR / "fdroid_index_v2.json"
 ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
 
 sys.path.insert(0, str(BUILDER_DIR))
-from discover_all_sources import PERMISSION_RE, extract_readme_intro  # noqa: E402
+from discover_all_sources import (  # noqa: E402
+    MAX_STALE_YEARS,
+    PERMISSION_RE,
+    extract_readme_intro,
+    is_stale,
+)
 from generator.validator import CatalogValidator  # noqa: E402
 
 FDROID_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
@@ -296,6 +301,9 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
     cat_id = map_category(pkg_name, name, summary, fdroid_cats)
     published_at = ms_to_iso(latest.get("added"))
     updated_at = ms_to_iso(meta.get("lastUpdated") or latest.get("added"))
+    # Never crawl F-Droid packages that have not been updated for years.
+    if is_stale(updated_at):
+        return None
 
     evidence: list[dict[str, Any]] = []
     if has_leanback:
@@ -427,6 +435,11 @@ def main() -> int:
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
     apps: list[dict[str, Any]] = catalog.get("apps") or []
+    fresh_apps = [a for a in apps if not is_stale(a.get("updatedAt"))]
+    pruned = len(apps) - len(fresh_apps)
+    if pruned:
+        print(f"[freshness] dropped {pruned} apps not updated in {MAX_STALE_YEARS} years")
+    apps = fresh_apps
     by_pkg: dict[str, dict[str, Any]] = {a["packageName"].lower(): a for a in apps}
 
     headers = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
