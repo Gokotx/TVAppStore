@@ -37,6 +37,7 @@ DEFAULT_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "
 
 sys.path.insert(0, str(BUILDER_DIR))
 from apk_remote import read_remote_apk_metadata  # noqa: E402
+from download_stats import apply_download_total, normalize_download_count  # noqa: E402
 from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
@@ -156,10 +157,12 @@ def build_release_assets(
             continue
         seen_urls.add(url)
         old = old_by_url.get(url) or old_by_name.get(fname) or {}
+        live_downloads = normalize_download_count(item.get("download_count"))
         assets.append({
             "url": url,
             "fileName": fname,
             "sizeBytes": item.get("size"),
+            "downloadCount": live_downloads if live_downloads is not None else old.get("downloadCount"),
             "abis": list(old.get("abis") or detect_abis(fname)),
             "minSdk": old.get("minSdk"),
             "targetSdk": old.get("targetSdk"),
@@ -222,6 +225,8 @@ def refresh_releases_for_app(
             existing["publishedAt"] = live.get("published_at")
         refreshed_releases += 1
         refreshed_assets += len(new_assets)
+    if refreshed_releases:
+        apply_download_total(app)
     return refreshed_releases, refreshed_assets
 
 

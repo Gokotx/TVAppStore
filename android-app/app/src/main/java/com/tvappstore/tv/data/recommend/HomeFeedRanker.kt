@@ -58,6 +58,7 @@ object HomeFeedRanker {
     private class Signals(
         val app: AppEntry,
         val popularity: Double,
+        val downloads: Double,
         val forks: Double,
         val recency: Double,
         val richness: Double,
@@ -72,8 +73,10 @@ object HomeFeedRanker {
         }
         val pool = apps.distinctBy { it.id }
         val maxStars = pool.maxOf { max(0, it.popularity.stars ?: 0) }.coerceAtLeast(1)
+        val maxDownloads = pool.maxOf { max(0, it.popularity.downloads ?: 0) }.coerceAtLeast(1)
         val maxForks = pool.maxOf { max(0, it.popularity.forks ?: 0) }.coerceAtLeast(1)
         val maxStarLog = ln(1.0 + maxStars)
+        val maxDownloadLog = ln(1.0 + maxDownloads)
         val maxForkLog = ln(1.0 + maxForks)
         val day = Math.floorDiv(nowMillis, DAY_MS)
 
@@ -81,6 +84,7 @@ object HomeFeedRanker {
             app.id to Signals(
                 app = app,
                 popularity = normalizeLog(app.popularity.stars, maxStarLog),
+                downloads = normalizeLog(app.popularity.downloads, maxDownloadLog),
                 forks = normalizeLog(app.popularity.forks, maxForkLog),
                 recency = recencyScore(app.updatedAt, nowMillis),
                 richness = richnessScore(app),
@@ -105,12 +109,14 @@ object HomeFeedRanker {
         val editorial = pickEditorial(signals(pool.filterNot { it.id in heroIds }), EDITORIAL_LIMIT)
         val editorialIds = editorial.map { it.id }.toSet()
 
-        // Top Charts: pure popularity (stars + forks), excluding hero and editorial apps.
+        // Top Charts: popularity (stars + download counts + forks), excluding hero
+        // and editorial apps.
         val chartPool = pool.filterNot { it.id in heroIds || it.id in editorialIds }
         val charts = signals(chartPool)
             .sortedWith(
                 compareByDescending<Signals> { chartScore(it) }
                     .thenByDescending { it.app.popularity.stars ?: 0 }
+                    .thenByDescending { it.app.popularity.downloads ?: 0 }
                     .thenByDescending { it.app.popularity.forks ?: 0 }
                     .thenByDescending { it.app.updatedAt ?: "" }
                     .thenBy { it.app.id },
@@ -158,27 +164,33 @@ object HomeFeedRanker {
 
     // ---- scoring profiles ----
 
+    // Popularity is split between GitHub stars and release download counts so a
+    // well-downloaded app is not buried just because its repo gets fewer stars.
     private fun editorialScore(s: Signals): Double =
-        0.35 * s.recency + 0.30 * s.richness + 0.25 * s.popularity + 0.10 * s.forks + 0.06 * s.jitter
+        0.30 * s.recency + 0.25 * s.richness + 0.16 * s.popularity + 0.14 * s.downloads +
+            0.08 * s.forks + 0.07 * s.jitter
 
     private fun chartScore(s: Signals): Double =
-        0.85 * s.popularity + 0.15 * s.forks
+        0.50 * s.popularity + 0.35 * s.downloads + 0.15 * s.forks
 
     private fun mediaScore(s: Signals): Double =
-        0.30 * s.popularity + 0.30 * s.recency + 0.25 * s.richness + 0.15 * s.tvAffinity + 0.08 * s.jitter
+        0.21 * s.popularity + 0.20 * s.downloads + 0.28 * s.recency + 0.19 * s.richness +
+            0.07 * s.tvAffinity + 0.05 * s.jitter
 
     private fun toolScore(s: Signals): Double =
-        0.36 * s.popularity + 0.28 * s.recency + 0.24 * s.richness + 0.12 * s.forks + 0.08 * s.jitter
+        0.24 * s.popularity + 0.20 * s.downloads + 0.26 * s.recency + 0.20 * s.richness +
+            0.06 * s.forks + 0.04 * s.jitter
 
     private fun allScore(s: Signals): Double =
-        0.30 * s.popularity + 0.25 * s.recency + 0.22 * s.richness +
-            0.13 * s.forks + 0.10 * s.tvAffinity + 0.10 * s.jitter
+        0.22 * s.popularity + 0.18 * s.downloads + 0.22 * s.recency + 0.18 * s.richness +
+            0.10 * s.forks + 0.05 * s.tvAffinity + 0.05 * s.jitter
 
     // ---- selection helpers ----
 
     private fun rankCompare(score: (Signals) -> Double): Comparator<Signals> =
         compareByDescending<Signals> { score(it) }
             .thenByDescending { it.app.popularity.stars ?: 0 }
+            .thenByDescending { it.app.popularity.downloads ?: 0 }
             .thenByDescending { it.app.updatedAt ?: "" }
             .thenBy { it.app.id }
 

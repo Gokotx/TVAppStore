@@ -26,6 +26,7 @@ class HomeFeedRankerTest {
         id: String,
         category: String,
         stars: Int,
+        downloads: Int? = null,
         forks: Int = stars / 10,
         updatedAt: String? = "2026-12-20T00:00:00Z",
         tags: List<String> = emptyList(),
@@ -44,7 +45,7 @@ class HomeFeedRankerTest {
         license = if (rich) "MIT" else null,
         categories = listOf(CategoryAssignment(category, 0.9, isPrimary = true, source = "rule")),
         tags = tags,
-        popularity = PopularityInfo(stars = stars, forks = forks),
+        popularity = PopularityInfo(stars = stars, forks = forks, downloads = downloads),
         releases = if (rich) listOf(ReleaseInfo(versionName = "1.0")) else emptyList(),
         media = MediaAssets(
             icon = if (rich) "https://example.com/$id.png" else null,
@@ -179,6 +180,19 @@ class HomeFeedRankerTest {
         assertTrue("fresh-complete" in mediaIds)
         assertTrue("stale-star-heavy" in mediaIds)
         assertTrue(mediaIds.indexOf("fresh-complete") < mediaIds.indexOf("stale-star-heavy"))
+    }
+
+    @Test
+    fun chartsRankHigherDownloadCountAboveLowerWhenStarsAreEqual() {
+        val catalog = ArrayList<AppEntry>()
+        catalog += app("hero", "media-center", stars = 100_000, featured = true)
+        for (category in mediaCategories) {
+            catalog += app("filler-$category", category, stars = 90_000, forks = 1000)
+        }
+        catalog += app("dl-high", "launcher", stars = 100, downloads = 500_000, forks = 0, updatedAt = "2025-01-01T00:00:00Z")
+        catalog += app("dl-low", "launcher", stars = 100, downloads = 10, forks = 0, updatedAt = "2025-01-01T00:00:00Z")
+        val feed = HomeFeedRanker.build(catalog, now)
+        assertEquals(listOf("dl-high", "dl-low"), ids(feed.charts))
     }
 
     @Test

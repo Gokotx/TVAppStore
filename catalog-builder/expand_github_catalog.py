@@ -48,6 +48,7 @@ from bilingual import (  # noqa: E402
     fetch_github_readme_texts,
     github_readme_intros,
 )
+from download_stats import app_download_total, normalize_download_count  # noqa: E402
 from fetch_real_catalog import analyze_manifest_text, detect_abis, parse_digest  # noqa: E402
 from apk_manifest import read_apk_manifest, tv_evidence  # noqa: E402
 from media import ImageProbe, check_image, fetch_tree_paths, find_media, is_avatar_url  # noqa: E402
@@ -531,6 +532,7 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
                 "url": a.get("browser_download_url"),
                 "fileName": fname,
                 "sizeBytes": a.get("size"),
+                "downloadCount": normalize_download_count(a.get("download_count")),
                 "abis": detect_abis(fname),
                 "minSdk": None,
                 "targetSdk": None,
@@ -741,6 +743,7 @@ def main() -> int:
                 "forks": int(cand.get("forks") or 0),
                 "watchers": 0,
                 "openIssues": 0,
+                "downloads": app_download_total(releases),
             },
             "compatibility": compat,
             "sources": [

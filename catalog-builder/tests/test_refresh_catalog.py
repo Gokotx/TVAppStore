@@ -190,8 +190,8 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
             "html_url": "https://github.com/example/demo/releases/tag/v1",
             "published_at": "2026-12-01T00:00:00Z",
             "assets": [
-                {"name": "app-arm64-v8a.apk", "browser_download_url": "https://dl/app-arm64-v8a.apk", "size": 10, "digest": "sha256:" + "a" * 64},
-                {"name": "app-armeabi-v7a.apk", "browser_download_url": "https://dl/app-armeabi-v7a.apk", "size": 11},
+                {"name": "app-arm64-v8a.apk", "browser_download_url": "https://dl/app-arm64-v8a.apk", "size": 10, "digest": "sha256:" + "a" * 64, "download_count": 120},
+                {"name": "app-armeabi-v7a.apk", "browser_download_url": "https://dl/app-armeabi-v7a.apk", "size": 11, "download_count": 0},
                 {"name": "app-universal.apk", "browser_download_url": "https://dl/app-universal.apk", "size": 12},
                 {"name": "app.apks", "browser_download_url": "https://dl/app.apks", "size": 13},
                 {"name": "checksums.txt", "browser_download_url": "https://dl/checksums.txt", "size": 14},
@@ -216,6 +216,9 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         self.assertEqual(assets[1]["abis"], ["armeabi-v7a"])
         self.assertIsNone(assets[1]["minSdk"])
         self.assertEqual(assets[2]["abis"], ["universal"])
+        self.assertEqual(assets[0]["downloadCount"], 120)
+        self.assertEqual(assets[1]["downloadCount"], 0)
+        self.assertIsNone(assets[2]["downloadCount"])
 
     def test_match_live_release_by_url_or_tag(self) -> None:
         live = [
@@ -287,8 +290,8 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
                             "html_url": "https://github.com/example/demo/releases/tag/v2",
                             "published_at": "2026-12-19T23:24:42Z",
                             "assets": [
-                                {"name": "demo-arm64-v8a.apk", "browser_download_url": "https://dl/demo-arm64-v8a.apk", "size": 5},
-                                {"name": "demo-armeabi-v7a.apk", "browser_download_url": "https://dl/demo-armeabi-v7a.apk", "size": 4},
+                                {"name": "demo-arm64-v8a.apk", "browser_download_url": "https://dl/demo-arm64-v8a.apk", "size": 5, "download_count": 120},
+                                {"name": "demo-armeabi-v7a.apk", "browser_download_url": "https://dl/demo-armeabi-v7a.apk", "size": 4, "download_count": 30},
                             ],
                         }
                     ],
@@ -315,6 +318,8 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         self.assertEqual(app["updatedAt"], "2026-12-19T23:24:42Z")
         self.assertEqual(len(app["releases"][0]["assets"]), 2)
         self.assertEqual(result["releases"], 1)
+        self.assertEqual([a["downloadCount"] for a in app["releases"][0]["assets"]], [120, 30])
+        self.assertEqual(app["popularity"]["downloads"], 150)
 
 
 if __name__ == "__main__":

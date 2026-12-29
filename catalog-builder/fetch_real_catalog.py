@@ -21,6 +21,7 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from download_stats import app_download_total, normalize_download_count  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 
 OUT_CATALOG = Path(__file__).resolve().parent / "output" / "catalog.json"
@@ -375,6 +376,7 @@ def main() -> int:
                         "url": a.get("browser_download_url"),
                         "fileName": fname,
                         "sizeBytes": a.get("size"),
+                        "downloadCount": normalize_download_count(a.get("download_count")),
                         "abis": detect_abis(fname),
                         "minSdk": None,
                         "targetSdk": None,
@@ -483,6 +485,7 @@ def main() -> int:
                     "forks": repo.get("forks_count"),
                     "watchers": repo.get("subscribers_count") or repo.get("watchers_count"),
                     "openIssues": repo.get("open_issues_count"),
+                    "downloads": app_download_total(releases),
                 },
                 "compatibility": compat,
                 "sources": [

@@ -16,16 +16,18 @@ import kotlin.math.max
  *  - category relevance: weighted overlap across *all* category assignments of both apps
  *  - tag similarity: IDF-weighted Jaccard over domain tags (generic platform/tech tags ignored)
  *  - popularity: log-scaled GitHub stars relative to the pool
+ *  - downloads: log-scaled GitHub release download counts relative to the pool
  *  - recency: exponential decay on updatedAt (90-day half-life)
  *  - developer: same developer (case-insensitive)
  */
 object RelatedAppsRecommender {
     const val DEFAULT_LIMIT = 8
 
-    private const val WEIGHT_CATEGORY = 0.40
-    private const val WEIGHT_TAGS = 0.22
-    private const val WEIGHT_POPULARITY = 0.18
-    private const val WEIGHT_RECENCY = 0.12
+    private const val WEIGHT_CATEGORY = 0.38
+    private const val WEIGHT_TAGS = 0.20
+    private const val WEIGHT_POPULARITY = 0.13
+    private const val WEIGHT_DOWNLOADS = 0.10
+    private const val WEIGHT_RECENCY = 0.11
     private const val WEIGHT_DEVELOPER = 0.08
 
     private const val RECENCY_HALF_LIFE_DAYS = 90.0
@@ -90,18 +92,22 @@ object RelatedAppsRecommender {
         }
 
         val maxStars = pool.maxOf { max(0, it.popularity.stars ?: 0) }.coerceAtLeast(1)
+        val maxDownloads = pool.maxOf { max(0, it.popularity.downloads ?: 0) }.coerceAtLeast(1)
         val maxStarLog = ln(1.0 + maxStars)
+        val maxDownloadLog = ln(1.0 + maxDownloads)
 
         val scored = pool.mapIndexed { index, candidate ->
             val categoryScore = categoryScore(targetCategories, categoryWeights(candidate))
             val tagScore = tagScore(targetTags, poolTags[index], ::idf)
             val popularityScore = popularityScore(candidate, maxStarLog)
+            val downloadsScore = downloadsScore(candidate, maxDownloadLog)
             val recencyScore = recencyScore(candidate.updatedAt, nowMillis)
             val developerScore =
                 if (targetDeveloper != null && targetDeveloper == developerKey(candidate)) 1.0 else 0.0
             val total = WEIGHT_CATEGORY * categoryScore +
                 WEIGHT_TAGS * tagScore +
                 WEIGHT_POPULARITY * popularityScore +
+                WEIGHT_DOWNLOADS * downloadsScore +
                 WEIGHT_RECENCY * recencyScore +
                 WEIGHT_DEVELOPER * developerScore
             ScoredApp(candidate, total)
@@ -111,6 +117,7 @@ object RelatedAppsRecommender {
             .sortedWith(
                 compareByDescending<ScoredApp> { it.score }
                     .thenByDescending { it.app.popularity.stars ?: 0 }
+                    .thenByDescending { it.app.popularity.downloads ?: 0 }
                     .thenByDescending { it.app.updatedAt ?: "" }
                     .thenBy { it.app.id },
             )
@@ -171,6 +178,12 @@ object RelatedAppsRecommender {
         val stars = app.popularity.stars ?: return 0.0
         if (stars <= 0 || maxStarLog <= 0.0) return 0.0
         return (ln(1.0 + stars) / maxStarLog).coerceIn(0.0, 1.0)
+    }
+
+    private fun downloadsScore(app: AppEntry, maxDownloadLog: Double): Double {
+        val downloads = app.popularity.downloads ?: return 0.0
+        if (downloads <= 0 || maxDownloadLog <= 0.0) return 0.0
+        return (ln(1.0 + downloads) / maxDownloadLog).coerceIn(0.0, 1.0)
     }
 
     private fun recencyScore(updatedAt: String?, nowMillis: Long): Double {

@@ -117,6 +117,14 @@ class TestSchemaAndModels(unittest.TestCase):
         self.assertIsNone(payload["apps"][0]["releases"][0]["assets"][0]["sha256"])
         self.validator.validate(payload)
 
+    def test_download_fields_validate_and_reject_negative(self) -> None:
+        payload = self._sample_catalog().model_dump(mode="json", by_alias=True)
+        payload["apps"][0]["popularity"]["downloads"] = 123
+        payload["apps"][0]["releases"][0]["assets"][0]["downloadCount"] = 45
+        self.validator.validate(payload)
+        payload["apps"][0]["popularity"]["downloads"] = -1
+        self.assertTrue(len(self.validator.iter_errors(payload)) > 0)
+
     def test_invalid_compatibility_level_rejected(self) -> None:
         payload = self._sample_catalog().model_dump(mode="json", by_alias=True)
         payload["apps"][0]["compatibility"]["level"] = "T9"

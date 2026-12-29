@@ -93,6 +93,7 @@ class PopularityInfo(CamelModel):
     forks: int | None = Field(default=None, ge=0)
     watchers: int | None = Field(default=None, ge=0)
     open_issues: int | None = Field(default=None, ge=0)
+    downloads: int | None = Field(default=None, ge=0)
 
 
 class CompatibilityEvidence(CamelModel):
@@ -135,6 +136,7 @@ class ApkAsset(CamelModel):
     url: str = Field(min_length=1)
     file_name: str = Field(min_length=1)
     size_bytes: int | None = Field(default=None, ge=0)
+    download_count: int | None = Field(default=None, ge=0)
     abis: list[Literal["arm64-v8a", "armeabi-v7a", "x86_64", "x86", "universal"]] = Field(
         default_factory=list
     )

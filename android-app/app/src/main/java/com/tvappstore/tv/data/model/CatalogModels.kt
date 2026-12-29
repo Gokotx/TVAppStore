@@ -56,6 +56,8 @@ data class PopularityInfo(
     val forks: Int? = null,
     val watchers: Int? = null,
     val openIssues: Int? = null,
+    /** Sum of known GitHub release asset download counts. Null when no source provides stats. */
+    val downloads: Int? = null,
 )
 
 @Serializable
@@ -112,6 +114,8 @@ data class ApkAsset(
     val url: String,
     val fileName: String,
     val sizeBytes: Long? = null,
+    /** GitHub release asset download_count. Null when unavailable (e.g. F-Droid assets). */
+    val downloadCount: Int? = null,
     val abis: List<String> = emptyList(),
     val minSdk: Int? = null,
     val targetSdk: Int? = null,

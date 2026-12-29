@@ -115,7 +115,12 @@
         "stars": { "type": ["integer", "null"], "minimum": 0 },
         "forks": { "type": ["integer", "null"], "minimum": 0 },
         "watchers": { "type": ["integer", "null"], "minimum": 0 },
-        "openIssues": { "type": ["integer", "null"], "minimum": 0 }
+        "openIssues": { "type": ["integer", "null"], "minimum": 0 },
+        "downloads": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "Total GitHub release asset download_count across the catalog's listed GitHub APK assets. Null when the source provides no download stats."
+        }
       }
     },
     "evidenceItem": {
@@ -210,6 +215,11 @@
         "url": { "type": "string", "format": "uri" },
         "fileName": { "type": "string", "minLength": 1 },
         "sizeBytes": { "type": ["integer", "null"], "minimum": 0 },
+        "downloadCount": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "description": "GitHub release asset download_count from the source repository API. Null when unavailable."
+        },
         "abis": {
           "type": "array",
           "items": {

@@ -19,6 +19,7 @@ class RelatedAppsRecommenderTest {
         categories: List<CategoryAssignment>? = null,
         tags: List<String> = emptyList(),
         stars: Int? = null,
+        downloads: Int? = null,
         developer: String? = null,
         updatedAt: String? = "2025-12-01T00:00:00Z",
     ) = AppEntry(
@@ -28,7 +29,7 @@ class RelatedAppsRecommenderTest {
         developer = developer,
         categories = categories ?: listOf(CategoryAssignment(category, confidence, isPrimary = true, source = "rule")),
         tags = tags,
-        popularity = PopularityInfo(stars = stars),
+        popularity = PopularityInfo(stars = stars, downloads = downloads),
         updatedAt = updatedAt,
     )
 
@@ -81,6 +82,15 @@ class RelatedAppsRecommenderTest {
         val quiet = app("quiet", category = "iptv", stars = 10)
         val noStars = app("nostars", category = "iptv", stars = null)
         assertEquals(listOf("popular", "quiet", "nostars"), ids(target, listOf(noStars, quiet, popular)))
+    }
+
+    @Test
+    fun moreDownloadsRankHigherWhenOtherSignalsEqual() {
+        val target = app("target", category = "iptv")
+        val popular = app("popular", category = "iptv", downloads = 20_000)
+        val quiet = app("quiet", category = "iptv", downloads = 10)
+        val unknown = app("unknown", category = "iptv", downloads = null)
+        assertEquals(listOf("popular", "quiet", "unknown"), ids(target, listOf(unknown, quiet, popular)))
     }
 
     @Test

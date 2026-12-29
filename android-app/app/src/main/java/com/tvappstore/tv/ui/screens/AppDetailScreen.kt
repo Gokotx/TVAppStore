@@ -213,6 +213,15 @@ fun AppDetailScreen(
             else -> "$s"
         }
     }
+    val downloadsLabel = remember(app.popularity.downloads) {
+        val d = app.popularity.downloads
+        when {
+            d == null -> "—"
+            d >= 1_000_000 -> String.format(Locale.US, "%.1fM", d / 1_000_000.0)
+            d >= 1000 -> String.format(Locale.US, "%.1fk", d / 1000.0)
+            else -> "$d"
+        }
+    }
     val sizeLabel = remember(firstAsset?.sizeBytes) {
         val bytes = firstAsset?.sizeBytes
         if (bytes == null || bytes <= 0L) "—"
@@ -635,6 +644,13 @@ fun AppDetailScreen(
                         label = strings.statGithubStars,
                         value = starsLabel,
                         sub = if (app.popularity.stars != null) strings.statStarsSub else strings.statNoData,
+                        modifier = Modifier.weight(1f),
+                    )
+                    VerticalHairline()
+                    StatRibbonItem(
+                        label = strings.statDownloads,
+                        value = downloadsLabel,
+                        sub = if (app.popularity.downloads != null) strings.statDownloadsSub else strings.statNoData,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
