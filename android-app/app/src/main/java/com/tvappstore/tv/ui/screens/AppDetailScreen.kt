@@ -35,6 +35,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -1157,6 +1158,7 @@ fun AppDetailScreen(
                         .padding(horizontal = 64.dp, vertical = 72.dp),
                 ) { idx ->
                     val shot = shots[idx]
+                    var imageLoading by remember(shot.url) { mutableStateOf(true) }
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center,
@@ -1180,8 +1182,26 @@ fun AppDetailScreen(
                             },
                             contentDescription = strings.previewContentDescription(app.localizedName(language), idx + 1),
                             contentScale = ContentScale.Fit,
+                            onLoading = { imageLoading = true },
+                            onSuccess = { imageLoading = false },
+                            onError = { imageLoading = false },
                             modifier = imageModifier,
                         )
+                        if (imageLoading) {
+                            Box(
+                                modifier = Modifier
+                                    .size(88.dp)
+                                    .clip(CircleShape)
+                                    .background(Color.Black.copy(alpha = 0.42f)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    strokeWidth = 3.dp,
+                                    modifier = Modifier.size(36.dp),
+                                )
+                            }
+                        }
                     }
                 }
 
