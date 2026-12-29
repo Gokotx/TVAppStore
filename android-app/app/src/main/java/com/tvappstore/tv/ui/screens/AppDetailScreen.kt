@@ -167,7 +167,34 @@ fun AppDetailScreen(
     )
 
     val latestRelease = app.releases.firstOrNull()
-    val firstAsset = latestRelease?.assets?.firstOrNull()
+
+    // --- Install / launch flow (Apple TV style: GET pill -> progress ring -> Open / Update / Uninstall) ---
+    val tvApplication = remember(appContext) { appContext.applicationContext as? TvAppStoreApp }
+    val installController = tvApplication?.installController
+    val emptyInstalled = remember { flowOf<Map<String, com.tvappstore.tv.install.InstalledAppInfo?>>(emptyMap()) }
+    val installedByPackage by (installController?.installed ?: emptyInstalled)
+        .collectAsState(initial = emptyMap())
+    val installSessions by (installController?.sessions ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val resolvedPackages by (installController?.resolvedPackages ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val downloadTasks by (tvApplication?.downloadEngine?.tasks ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val installTarget = remember(app.releases, installController) { installController?.targetRelease(app) }
+    val installAsset = remember(installTarget) { installTarget?.let { AbiSelector.selectBestApk(it.assets) } }
+    val installTaskId = remember(app.id) { AppInstallController.taskId(app.id) }
+    val downloadTask = downloadTasks[installTaskId]
+    val installSession = installSessions[app.id]
+    // Use the package read from the downloaded APK when known (usually == catalog packageName).
+    val effectivePackage = resolvedPackages[app.id] ?: app.packageName
+    val installedInfo = installedByPackage[effectivePackage]
+    val isInstalled = installedInfo != null
+    val updateAvailable = installedInfo != null && installTarget != null &&
+        AppVersionComparator.isUpdateAvailable(installTarget, installedInfo)
+    var actionMessage by remember(app.id) { mutableStateOf<String?>(null) }
+
+    // Size and checksum describe the variant selected for this TV (not just the first asset).
+    val firstAsset = installAsset ?: latestRelease?.assets?.firstOrNull()
     val sourcesLabel = remember(app.sources, language) {
         if (app.sources.isEmpty()) strings.detailDemoSource
         else app.sources.joinToString(" / ") { source ->
@@ -202,31 +229,6 @@ fun AppDetailScreen(
     var viewerDirection by remember { mutableIntStateOf(1) }
     var qrPayload by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var allPermissionsVisible by remember { mutableStateOf(false) }
-
-    // --- Install / launch flow (Apple TV style: GET pill -> progress ring -> Open / Update / Uninstall) ---
-    val tvApplication = remember(appContext) { appContext.applicationContext as? TvAppStoreApp }
-    val installController = tvApplication?.installController
-    val emptyInstalled = remember { flowOf<Map<String, com.tvappstore.tv.install.InstalledAppInfo?>>(emptyMap()) }
-    val installedByPackage by (installController?.installed ?: emptyInstalled)
-        .collectAsState(initial = emptyMap())
-    val installSessions by (installController?.sessions ?: flowOf(emptyMap()))
-        .collectAsState(initial = emptyMap())
-    val resolvedPackages by (installController?.resolvedPackages ?: flowOf(emptyMap()))
-        .collectAsState(initial = emptyMap())
-    val downloadTasks by (tvApplication?.downloadEngine?.tasks ?: flowOf(emptyMap()))
-        .collectAsState(initial = emptyMap())
-    val installTarget = remember(app.releases, installController) { installController?.targetRelease(app) }
-    val installAsset = remember(installTarget) { installTarget?.let { AbiSelector.selectBestApk(it.assets) } }
-    val installTaskId = remember(app.id) { AppInstallController.taskId(app.id) }
-    val downloadTask = downloadTasks[installTaskId]
-    val installSession = installSessions[app.id]
-    // Use the package read from the downloaded APK when known (usually == catalog packageName).
-    val effectivePackage = resolvedPackages[app.id] ?: app.packageName
-    val installedInfo = installedByPackage[effectivePackage]
-    val isInstalled = installedInfo != null
-    val updateAvailable = installedInfo != null && installTarget != null &&
-        AppVersionComparator.isUpdateAvailable(installTarget, installedInfo)
-    var actionMessage by remember(app.id) { mutableStateOf<String?>(null) }
 
     // Coming back from the system installer / unknown-sources settings refreshes the installed
     // state and continues an install that was waiting for permission.

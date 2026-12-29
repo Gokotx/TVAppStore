@@ -1,0 +1,435 @@
+"""Refresh catalog timestamps and APK variant metadata from source repositories.
+
+- updatedAt becomes the application's own repository last update time:
+  GitHub repo pushed_at, or GitLab default-branch latest commit date. It is
+  never the catalog fetch time and never the GitHub search metadata updated_at.
+- Release APK lists are refreshed from the repository's live releases so
+  architecture / Android-version variants are no longer truncated.
+- Each GitHub APK's real minSdkVersion, targetSdkVersion and native ABIs are read
+  from its manifest and lib/ entries with HTTP Range requests (no full download,
+  no guessed values). Assets that cannot be inspected keep their existing values.
+
+Run with GITHUB_TOKEN in the environment for the GitHub API. HTTPS_PROXY is
+honoured automatically by httpx.
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import json
+import os
+import re
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+from urllib.parse import quote
+
+import httpx
+
+BUILDER_DIR = Path(__file__).resolve().parent
+ROOT = BUILDER_DIR.parent
+DEFAULT_CATALOG = BUILDER_DIR / "output" / "catalog.json"
+DEFAULT_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
+
+sys.path.insert(0, str(BUILDER_DIR))
+from apk_remote import read_remote_apk_metadata  # noqa: E402
+from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
+from generator.catalog_generator import compute_content_hash  # noqa: E402
+from generator.validator import CatalogValidator  # noqa: E402
+
+GITHUB_REPO_RE = re.compile(r"github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", re.IGNORECASE)
+GITLAB_REPO_RE = re.compile(r"gitlab\.com/([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)", re.IGNORECASE)
+MAX_RELEASE_APK_ASSETS = 32
+
+
+def github_repo_from_app(app: dict[str, Any]) -> str | None:
+    for src in app.get("sources") or []:
+        if src.get("type") != "github":
+            continue
+        repo = src.get("repoFullName") or src.get("sourceId")
+        if isinstance(repo, str) and "/" in repo:
+            return repo.strip().strip("/").removesuffix(".git")
+    for field in ("repository", "website"):
+        value = app.get(field)
+        if isinstance(value, str):
+            m = GITHUB_REPO_RE.search(value.strip())
+            if m:
+                return m.group(1).rstrip("/").removesuffix(".git")
+    return None
+
+
+def gitlab_project_from_app(app: dict[str, Any]) -> str | None:
+    value = app.get("repository")
+    if not isinstance(value, str):
+        return None
+    m = GITLAB_REPO_RE.search(value.strip())
+    if not m:
+        return None
+    return m.group(1).rstrip("/").removesuffix(".git")
+
+
+def gitlab_latest_commit_timestamp(client: httpx.Client, project: str) -> str | None:
+    """Latest default-branch commit on GitLab: API first, then public Atom feed."""
+    resp = _api_get(
+        client,
+        f"https://gitlab.com/api/v4/projects/{quote(project, safe='')}/repository/commits",
+        params={"per_page": 1},
+        timeout=20.0,
+    )
+    if resp is not None and resp.status_code == 200:
+        try:
+            commits = resp.json()
+        except ValueError:
+            commits = []
+        if isinstance(commits, list) and commits:
+            committed = normalize_timestamp(
+                commits[0].get("committed_date") or commits[0].get("created_at")
+            )
+            if committed:
+                return committed
+    # Public project Atom feed (no auth) as fallback.
+    try:
+        feed = client.get(
+            f"https://gitlab.com/{project}/-/commits/master.atom",
+            timeout=20.0,
+        )
+    except httpx.HTTPError:
+        return None
+    if feed.status_code != 200:
+        return None
+    m = re.search(r"<entry>.*?<updated>([^<]+)</updated>", feed.text, re.DOTALL)
+    if not m:
+        return None
+    return normalize_timestamp(m.group(1))
+
+
+def normalize_timestamp(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    try:
+        parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | None:
+    for attempt in range(3):
+        try:
+            resp = client.get(url, **kwargs)
+        except httpx.HTTPError:
+            if attempt < 2:
+                time.sleep(1.0 + attempt)
+                continue
+            return None
+        if resp.status_code in (403, 429) and attempt < 2:
+            retry_after = resp.headers.get("retry-after")
+            wait = min(float(retry_after), 30.0) if retry_after and retry_after.isdigit() else 2.0
+            time.sleep(wait)
+            continue
+        if resp.status_code >= 500 and attempt < 2:
+            time.sleep(1.0 + attempt)
+            continue
+        return resp
+    return None
+
+
+def build_release_assets(
+    live_release: dict[str, Any],
+    old_assets: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    old_by_url = {a.get("url"): a for a in old_assets}
+    old_by_name = {a.get("fileName"): a for a in old_assets}
+    assets: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    for item in live_release.get("assets") or []:
+        fname = str(item.get("name") or "")
+        url = item.get("browser_download_url")
+        if not url or url in seen_urls or not fname.lower().endswith(".apk"):
+            continue
+        seen_urls.add(url)
+        old = old_by_url.get(url) or old_by_name.get(fname) or {}
+        assets.append({
+            "url": url,
+            "fileName": fname,
+            "sizeBytes": item.get("size"),
+            "abis": list(old.get("abis") or detect_abis(fname)),
+            "minSdk": old.get("minSdk"),
+            "targetSdk": old.get("targetSdk"),
+            "sha256": parse_digest(item.get("digest")),
+            "localSha256": None,
+            "signingCertSha256": None,
+            "isSplitApk": bool(old.get("isSplitApk", False)),
+            "hasTvBanner": old.get("hasTvBanner"),
+            "sourceType": "github_release",
+        })
+        if len(assets) >= MAX_RELEASE_APK_ASSETS:
+            break
+    return assets
+
+
+def match_live_release(existing: dict[str, Any], live_releases: list[dict[str, Any]]) -> dict[str, Any] | None:
+    release_url = existing.get("releaseUrl")
+    if release_url:
+        for live in live_releases:
+            if live.get("html_url") == release_url:
+                return live
+        tag = release_url.rsplit("/tag/", 1)[-1] if "/tag/" in release_url else None
+        if tag:
+            for live in live_releases:
+                if live.get("tag_name") == tag:
+                    return live
+    return None
+
+
+def refresh_releases_for_app(
+    client: httpx.Client,
+    repo: str,
+    app: dict[str, Any],
+) -> tuple[int, int]:
+    """Replace assets of existing catalog releases with the live release asset lists."""
+    resp = _api_get(client, f"https://api.github.com/repos/{repo}/releases", params={"per_page": 10}, timeout=25.0)
+    if resp is None or resp.status_code != 200:
+        return 0, 0
+    try:
+        live_releases = resp.json()
+    except ValueError:
+        return 0, 0
+    if not isinstance(live_releases, list):
+        return 0, 0
+    refreshed_releases = 0
+    refreshed_assets = 0
+    for existing in app.get("releases") or []:
+        # Only GitHub-backed releases are replaced; leave F-Droid assets untouched.
+        assets = existing.get("assets") or []
+        if any(a.get("sourceType") == "fdroid" for a in assets):
+            continue
+        live = match_live_release(existing, live_releases)
+        if live is None:
+            continue
+        new_assets = build_release_assets(live, assets)
+        if not new_assets:
+            continue
+        existing["assets"] = new_assets
+        if not existing.get("publishedAt"):
+            existing["publishedAt"] = live.get("published_at")
+        refreshed_releases += 1
+        refreshed_assets += len(new_assets)
+    return refreshed_releases, refreshed_assets
+
+
+def task_refresh_app(
+    app: dict[str, Any],
+    api_client: httpx.Client,
+    *,
+    refresh_releases: bool,
+) -> dict[str, Any]:
+    result = {
+        "id": app.get("id"),
+        "updated": False,
+        "error": None,
+        "releases": 0,
+        "assets": 0,
+    }
+    repo = github_repo_from_app(app)
+    if repo:
+        resp = _api_get(api_client, f"https://api.github.com/repos/{repo}", timeout=20.0)
+        if resp is not None and resp.status_code == 200:
+            try:
+                pushed_at = normalize_timestamp(resp.json().get("pushed_at"))
+            except ValueError:
+                pushed_at = None
+            if pushed_at:
+                app["updatedAt"] = pushed_at
+                result["updated"] = True
+            if refresh_releases:
+                result["releases"], result["assets"] = refresh_releases_for_app(api_client, repo, app)
+        else:
+            status = resp.status_code if resp is not None else "network"
+            result["error"] = f"{repo}: {status}"
+    else:
+        project = gitlab_project_from_app(app)
+        if project:
+            committed = gitlab_latest_commit_timestamp(api_client, project)
+            if committed:
+                app["updatedAt"] = committed
+                result["updated"] = True
+            elif result["error"] is None:
+                result["error"] = f"{project}: no commit timestamp"
+
+    return result
+
+
+def assets_needing_variant_metadata(apps: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    pending: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    for app in apps:
+        for release in app.get("releases") or []:
+            for asset in release.get("assets") or []:
+                url = asset.get("url")
+                if asset.get("sourceType") != "github_release" or not url or url in seen_urls:
+                    continue
+                if asset.get("minSdk") is not None and asset.get("targetSdk") is not None:
+                    continue
+                seen_urls.add(url)
+                pending.append(asset)
+    return pending
+
+
+def apply_variant_metadata(asset: dict[str, Any], meta: dict[str, Any] | None) -> bool:
+    if not meta:
+        return False
+    changed = False
+    if meta.get("minSdk") is not None:
+        asset["minSdk"] = meta["minSdk"]
+        changed = True
+    if meta.get("targetSdk") is not None:
+        asset["targetSdk"] = meta["targetSdk"]
+        changed = True
+    if meta.get("abis"):
+        asset["abis"] = meta["abis"]
+        changed = True
+    return changed
+
+
+def write_atomic(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".catalog-", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.replace(tmp_name, path)
+    except Exception:
+        if os.path.exists(tmp_name):
+            os.unlink(tmp_name)
+        raise
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Refresh repository update times and APK variant metadata")
+    parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
+    parser.add_argument("--bootstrap", type=Path, default=DEFAULT_BOOTSTRAP)
+    parser.add_argument("--api-workers", type=int, default=8)
+    parser.add_argument("--asset-workers", type=int, default=24)
+    parser.add_argument("--skip-releases", action="store_true", help="Only refresh updatedAt")
+    parser.add_argument("--skip-variants", action="store_true", help="Do not probe APK minSdk/targetSdk/ABIs")
+    parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--only-id", default="", help="comma-separated app ids (debugging)")
+    args = parser.parse_args(argv)
+
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    apps = catalog.get("apps") or []
+    only_ids = {part.strip() for part in args.only_id.split(",") if part.strip()}
+    if only_ids:
+        apps = [app for app in apps if app.get("id") in only_ids]
+    token = os.environ.get("GITHUB_TOKEN", "").strip()
+    api_headers = {
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "TVAppStore-CatalogBuilder/1.0",
+    }
+    if token:
+        api_headers["Authorization"] = f"Bearer {token}"
+    raw_headers = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
+
+    limits = httpx.Limits(
+        max_connections=max(16, args.asset_workers * 2),
+        max_keepalive_connections=max(8, args.asset_workers),
+    )
+    t0 = time.time()
+    results: list[dict[str, Any]] = []
+    assets_probed = 0
+    assets_enriched = 0
+    with httpx.Client(headers=api_headers, follow_redirects=True, timeout=30.0, limits=limits) as api_client, \
+            httpx.Client(headers=raw_headers, follow_redirects=True, timeout=30.0, limits=limits) as raw_client:
+        # Phase 1: repository updatedAt + live release asset lists (GitHub API).
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.api_workers)) as pool:
+            futures = [
+                pool.submit(
+                    task_refresh_app,
+                    app,
+                    api_client,
+                    refresh_releases=not args.skip_releases,
+                )
+                for app in apps
+            ]
+            for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                try:
+                    res = fut.result()
+                except Exception as exc:  # keep the rest of the catalog refresh going
+                    res = {"id": None, "updated": False, "error": f"exception: {type(exc).__name__}: {exc}"}
+                results.append(res)
+                if idx % 25 == 0 or idx == len(apps):
+                    updated = sum(1 for r in results if r.get("updated"))
+                    errors = sum(1 for r in results if r.get("error"))
+                    print(
+                        f"[refresh] metadata {idx}/{len(apps)} updated={updated} errors={errors} elapsed={time.time() - t0:.0f}s",
+                        flush=True,
+                    )
+
+        # Phase 2: real APK manifest SDK levels and native ABIs via Range requests.
+        if not args.skip_variants:
+            pending_assets = assets_needing_variant_metadata(apps)
+            print(f"[variants] probing {len(pending_assets)} APK assets ...", flush=True)
+            if pending_assets:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.asset_workers)) as pool:
+                    futures = {
+                        pool.submit(read_remote_apk_metadata, str(asset["url"]), raw_client): asset
+                        for asset in pending_assets
+                    }
+                    for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                        asset = futures[fut]
+                        assets_probed += 1
+                        try:
+                            meta = fut.result()
+                        except Exception:
+                            meta = None
+                        if apply_variant_metadata(asset, meta):
+                            assets_enriched += 1
+                        if idx % 100 == 0 or idx == len(pending_assets):
+                            print(
+                                f"[variants] {idx}/{len(pending_assets)} enriched={assets_enriched} elapsed={time.time() - t0:.0f}s",
+                                flush=True,
+                            )
+
+    errors = [r for r in results if r.get("error")]
+    if errors:
+        print(f"[refresh] errors ({len(errors)}):", flush=True)
+        for err in errors[:30]:
+            print(f"  - {err.get('id')}: {err.get('error')}", flush=True)
+
+    if args.dry_run:
+        print("[refresh] dry-run: nothing written", flush=True)
+        return 0
+
+    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
+    catalog["generatedAt"] = now_iso
+    catalog["contentHash"] = compute_content_hash(catalog)
+    try:
+        CatalogValidator().validate(catalog)
+    except ValueError as exc:
+        print(f"[schema] FAILED:\n{exc}", file=sys.stderr)
+        return 1
+    text = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
+    write_atomic(args.catalog, text)
+    write_atomic(args.bootstrap, text)
+    print(
+        f"[done] catalogVersion={catalog['catalogVersion']} apps={len(apps)} "
+        f"updatedAtChanged={sum(1 for r in results if r.get('updated'))} "
+        f"releasesRefreshed={sum(r.get('releases', 0) for r in results)} "
+        f"assetsProbed={assets_probed} "
+        f"assetsEnriched={assets_enriched} errors={len(errors)}",
+        flush=True,
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

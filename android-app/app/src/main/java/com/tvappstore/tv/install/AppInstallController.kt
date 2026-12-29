@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import java.util.zip.ZipFile
 
 enum class InstallSessionPhase {
     PREPARING,
@@ -152,6 +153,8 @@ class AppInstallController(
         val fileName: String,
         val sizeBytes: Long?,
         val sha256: String?,
+        val releases: List<ReleaseInfo> = emptyList(),
+        val excludedUrls: Set<String> = emptySet(),
     )
 
     private data class ArchiveInfo(
@@ -266,6 +269,7 @@ class AppInstallController(
             fileName = sanitizeUpdateApkFileName(asset.fileName, release.versionName),
             sizeBytes = asset.sizeBytes,
             sha256 = asset.sha256,
+            releases = app.releases,
         )
         pendingInstalls[app.id] = request
         cancelWatchdog(app.id)
@@ -295,7 +299,10 @@ class AppInstallController(
 
     /** Re-enters the install step (e.g. after the unknown-sources permission was granted). */
     fun retryInstall(app: AppEntry) {
-        val path = completedApkPath(app.id)
+        val session = _sessions.value[app.id]
+        val rejected = session?.phase == InstallSessionPhase.FAILED && session.error == InstallError.INCOMPATIBLE
+        // The downloaded file was rejected as incompatible; never hand it to the installer again.
+        val path = if (rejected) null else completedApkPath(app.id)
         if (path != null) {
             beginInstall(app.id, path)
         } else {
@@ -376,23 +383,75 @@ class AppInstallController(
         pipelineJobs[appId]?.cancel()
         pipelineJobs[appId] = scope.launch {
             val id = taskId(appId)
-            val terminal = downloadEngine.tasks
-                .map { it[id] }
-                .filterNotNull()
-                .first {
-                    it.status == DownloadStatus.COMPLETED ||
-                        it.status == DownloadStatus.FAILED ||
-                        it.status == DownloadStatus.CANCELLED
-                }
-            if (terminal.status == DownloadStatus.COMPLETED) {
+            while (true) {
+                val terminal = downloadEngine.tasks
+                    .map { it[id] }
+                    .filterNotNull()
+                    .first {
+                        it.status == DownloadStatus.COMPLETED ||
+                            it.status == DownloadStatus.FAILED ||
+                            it.status == DownloadStatus.CANCELLED
+                    }
+                if (terminal.status != DownloadStatus.COMPLETED) return@launch
                 val path = terminal.filePath
                 if (path.isNullOrBlank() || !File(path).exists()) {
                     fail(appId, InstallError.FILE_MISSING)
-                } else {
-                    beginInstall(appId, path)
+                    return@launch
                 }
+                if (isDownloadedApkCompatible(path)) {
+                    beginInstall(appId, path)
+                    return@launch
+                }
+                // The catalog metadata was missing or wrong for this variant (e.g. an x86 or
+                // too-new APK): exclude its URL and try the next compatible variant.
+                val request = pendingInstalls[appId]
+                if (request == null) {
+                    fail(appId, InstallError.INCOMPATIBLE)
+                    return@launch
+                }
+                val excluded = request.excludedUrls + request.url
+                val next = if (request.releases.isEmpty()) {
+                    null
+                } else {
+                    AbiSelector.selectBestVariant(request.releases, excludedUrls = excluded)
+                }
+                if (next == null) {
+                    fail(appId, InstallError.INCOMPATIBLE)
+                    return@launch
+                }
+                val (release, asset) = next
+                val nextRequest = PendingInstall(
+                    appId = request.appId,
+                    packageName = request.packageName,
+                    url = asset.url,
+                    fileName = sanitizeUpdateApkFileName(asset.fileName, release.versionName),
+                    sizeBytes = asset.sizeBytes,
+                    sha256 = asset.sha256,
+                    releases = request.releases,
+                    excludedUrls = excluded,
+                )
+                pendingInstalls[appId] = nextRequest
+                enqueueDownload(nextRequest)
             }
         }
+    }
+
+    /**
+     * Checks the downloaded file itself instead of trusting catalog metadata: its manifest
+     * minSdkVersion must not exceed the device SDK, and if it ships native libraries at least
+     * one must match a device ABI.
+     */
+    private fun isDownloadedApkCompatible(apkPath: String): Boolean {
+        val sdkInt = Build.VERSION.SDK_INT
+        val info = runCatching { context.packageManager.getPackageArchiveInfo(apkPath, 0) }.getOrNull()
+        val minSdk = info?.applicationInfo?.minSdkVersion?.takeIf { it > 0 }
+        if (!AbiSelector.isSdkCompatible(minSdk, sdkInt)) return false
+        val nativeAbis = runCatching {
+            ZipFile(apkPath).use { zip ->
+                AbiSelector.nativeAbisFromZipEntries(zip.entries().asSequence().map { it.name })
+            }
+        }.getOrNull() ?: return true
+        return AbiSelector.isAbiCompatible(nativeAbis, Build.SUPPORTED_ABIS.toList())
     }
 
     /**

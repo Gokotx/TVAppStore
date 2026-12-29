@@ -1,0 +1,321 @@
+from __future__ import annotations
+
+import io
+import json
+import struct
+import sys
+import threading
+import unittest
+import zipfile
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import httpx
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from apk_remote import read_remote_apk_metadata  # noqa: E402
+from refresh_catalog import (  # noqa: E402
+    apply_variant_metadata,
+    assets_needing_variant_metadata,
+    build_release_assets,
+    github_repo_from_app,
+    gitlab_latest_commit_timestamp,
+    gitlab_project_from_app,
+    match_live_release,
+    normalize_timestamp,
+    task_refresh_app,
+)
+
+NO_ENTRY = 0xFFFFFFFF
+TYPE_STRING = 0x03
+TYPE_INT_DEC = 0x10
+
+
+def _string_pool(strings: list[str]) -> bytes:
+    data = b""
+    offsets = []
+    for s in strings:
+        raw = s.encode("utf-8")
+        offsets.append(len(data))
+        data += bytes([len(raw), len(raw)]) + raw + b"\x00"
+    header_size = 28
+    strings_start = header_size + 4 * len(strings)
+    size = strings_start + len(data)
+    head = struct.pack("<HHIIIIII", 0x0001, header_size, size, len(strings), 0, 0x100, strings_start, 0)
+    return head + struct.pack(f"<{len(strings)}I", *offsets) + data
+
+
+def _start(index: dict[str, int], tag: str, attrs: list[tuple[str, int, int]]) -> bytes:
+    body = struct.pack("<IIHHHHHH", NO_ENTRY, index[tag], 20, 20, len(attrs), 0, 0, 0)
+    for name, data_type, data in attrs:
+        raw = data if data_type == TYPE_STRING else NO_ENTRY
+        body += struct.pack("<IIIHBBI", NO_ENTRY, index[name], raw, 8, 0, data_type, data)
+    return struct.pack("<HHIII", 0x0102, 16, 16 + len(body), 1, NO_ENTRY) + body
+
+
+def _end(index: dict[str, int], tag: str) -> bytes:
+    return struct.pack("<HHIIIII", 0x0103, 16, 24, 1, NO_ENTRY, NO_ENTRY, index[tag])
+
+
+def build_axml_with_sdk(min_sdk: int, target_sdk: int, package: str = "com.example.tv") -> bytes:
+    strings = ["manifest", "package", package, "uses-sdk", "minSdkVersion", "targetSdkVersion"]
+    index = {s: i for i, s in enumerate(strings)}
+    chunks = _string_pool(strings)
+    chunks += _start(index, "manifest", [("package", TYPE_STRING, index[package])])
+    chunks += _start(
+        index,
+        "uses-sdk",
+        [
+            ("minSdkVersion", TYPE_INT_DEC, min_sdk),
+            ("targetSdkVersion", TYPE_INT_DEC, target_sdk),
+        ],
+    )
+    chunks += _end(index, "uses-sdk")
+    chunks += _end(index, "manifest")
+    return struct.pack("<HHI", 0x0003, 8, 8 + len(chunks)) + chunks
+
+
+def build_apk(min_sdk: int = 24, target_sdk: int = 34, abis: tuple[str, ...] = ("arm64-v8a",)) -> bytes:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("AndroidManifest.xml", build_axml_with_sdk(min_sdk, target_sdk))
+        zf.writestr("classes.dex", b"dex\n")
+        for abi in abis:
+            zf.writestr(f"lib/{abi}/libnative.so", b"\x7fELF" + b"\x00" * 64)
+    return buf.getvalue()
+
+
+class _RangeHandler(BaseHTTPRequestHandler):
+    payload = b""
+    range_requests = 0
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(self.payload)))
+        self.end_headers()
+
+    def do_GET(self) -> None:  # noqa: N802
+        header = self.headers.get("Range")
+        if header and header.startswith("bytes="):
+            start_s, end_s = header[len("bytes="):].split("-", 1)
+            start = int(start_s)
+            end = min(int(end_s), len(self.payload) - 1)
+            chunk = self.payload[start : end + 1]
+            type(self).range_requests += 1
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{len(self.payload)}")
+            self.send_header("Content-Length", str(len(chunk)))
+            self.end_headers()
+            self.wfile.write(chunk)
+        else:
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(self.payload)))
+            self.end_headers()
+            self.wfile.write(self.payload)
+
+    def log_message(self, *args: object) -> None:
+        pass
+
+
+class TestRemoteApkMetadata(unittest.TestCase):
+    def test_reads_sdk_and_abis_with_range_requests_only(self) -> None:
+        _RangeHandler.payload = build_apk(min_sdk=24, target_sdk=34, abis=("arm64-v8a", "armeabi-v7a"))
+        _RangeHandler.range_requests = 0
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _RangeHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/app.apk"
+            with httpx.Client(trust_env=False, timeout=10.0) as client:
+                meta = read_remote_apk_metadata(url, client)
+            self.assertEqual(meta, {"minSdk": 24, "targetSdk": 34, "abis": ["arm64-v8a", "armeabi-v7a"]})
+            self.assertGreaterEqual(_RangeHandler.range_requests, 2)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+    def test_unknown_abis_are_empty_and_not_guessed(self) -> None:
+        _RangeHandler.payload = build_apk(min_sdk=21, target_sdk=28, abis=())
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _RangeHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/app.apk"
+            with httpx.Client(trust_env=False, timeout=10.0) as client:
+                meta = read_remote_apk_metadata(url, client)
+            self.assertEqual(meta, {"minSdk": 21, "targetSdk": 28, "abis": []})
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+def _app(**overrides: object) -> dict:
+    app = {
+        "id": "demo",
+        "repository": "https://github.com/example/demo",
+        "updatedAt": None,
+        "sources": [{"type": "github", "sourceId": "example/demo", "repoFullName": "example/demo", "url": "https://github.com/example/demo"}],
+        "releases": [],
+    }
+    app.update(overrides)
+    return app
+
+
+class TestRefreshCatalogHelpers(unittest.TestCase):
+    def test_github_repo_resolution_prefers_github_source_then_repository(self) -> None:
+        self.assertEqual(github_repo_from_app(_app()), "example/demo")
+        no_source = _app(
+            sources=[{"type": "fdroid", "sourceId": "x", "url": "https://f-droid.org/packages/x/", "repoFullName": None}],
+            repository="https://github.com/owner/repo.git",
+        )
+        self.assertEqual(github_repo_from_app(no_source), "owner/repo")
+        website_only = _app(sources=[], repository=None, website="https://github.com/site/app/tree/main")
+        self.assertEqual(github_repo_from_app(website_only), "site/app")
+
+    def test_gitlab_project_resolution(self) -> None:
+        app = _app(repository="https://gitlab.com/proninyaroslav/libretorrent", sources=[])
+        self.assertIsNone(github_repo_from_app(app))
+        self.assertEqual(gitlab_project_from_app(app), "proninyaroslav/libretorrent")
+
+    def test_normalize_timestamp_converts_offsets_to_utc(self) -> None:
+        self.assertEqual(normalize_timestamp("2026-12-27T18:33:19+03:00"), "2026-12-27T15:33:19Z")
+        self.assertEqual(normalize_timestamp("2026-12-27T15:33:19Z"), "2026-12-27T15:33:19Z")
+        self.assertIsNone(normalize_timestamp(None))
+        self.assertIsNone(normalize_timestamp("not-a-date"))
+
+    def test_build_release_assets_keeps_all_apk_variants_and_existing_metadata(self) -> None:
+        live = {
+            "tag_name": "v1",
+            "html_url": "https://github.com/example/demo/releases/tag/v1",
+            "published_at": "2026-12-01T00:00:00Z",
+            "assets": [
+                {"name": "app-arm64-v8a.apk", "browser_download_url": "https://dl/app-arm64-v8a.apk", "size": 10, "digest": "sha256:" + "a" * 64},
+                {"name": "app-armeabi-v7a.apk", "browser_download_url": "https://dl/app-armeabi-v7a.apk", "size": 11},
+                {"name": "app-universal.apk", "browser_download_url": "https://dl/app-universal.apk", "size": 12},
+                {"name": "app.apks", "browser_download_url": "https://dl/app.apks", "size": 13},
+                {"name": "checksums.txt", "browser_download_url": "https://dl/checksums.txt", "size": 14},
+            ],
+        }
+        old = [
+            {
+                "url": "https://dl/app-arm64-v8a.apk",
+                "fileName": "app-arm64-v8a.apk",
+                "abis": ["arm64-v8a"],
+                "minSdk": 24,
+                "targetSdk": 34,
+                "sha256": "old",
+                "sourceType": "github_release",
+            }
+        ]
+        assets = build_release_assets(live, old)
+        self.assertEqual([a["fileName"] for a in assets], ["app-arm64-v8a.apk", "app-armeabi-v7a.apk", "app-universal.apk"])
+        self.assertEqual(assets[0]["minSdk"], 24)
+        self.assertEqual(assets[0]["targetSdk"], 34)
+        self.assertEqual(assets[0]["sha256"], "a" * 64)
+        self.assertEqual(assets[1]["abis"], ["armeabi-v7a"])
+        self.assertIsNone(assets[1]["minSdk"])
+        self.assertEqual(assets[2]["abis"], ["universal"])
+
+    def test_match_live_release_by_url_or_tag(self) -> None:
+        live = [
+            {"html_url": "https://github.com/example/demo/releases/tag/v2", "tag_name": "v2", "assets": []},
+            {"html_url": "https://github.com/example/demo/releases/tag/v1", "tag_name": "v1", "assets": []},
+        ]
+        self.assertEqual(match_live_release({"releaseUrl": "https://github.com/example/demo/releases/tag/v1"}, live)["tag_name"], "v1")
+        self.assertEqual(match_live_release({"releaseUrl": None}, live), None)
+
+    def test_variant_metadata_only_applied_when_known(self) -> None:
+        asset = {"minSdk": None, "targetSdk": None, "abis": ["arm64-v8a"]}
+        self.assertFalse(apply_variant_metadata(asset, None))
+        self.assertFalse(apply_variant_metadata(asset, {}))
+        self.assertEqual(asset["minSdk"], None)
+        self.assertTrue(apply_variant_metadata(asset, {"minSdk": 24, "targetSdk": 28, "abis": ["armeabi-v7a"]}))
+        self.assertEqual(asset, {"minSdk": 24, "targetSdk": 28, "abis": ["armeabi-v7a"]})
+
+    def test_assets_needing_metadata_skips_complete_and_fdroid(self) -> None:
+        apps = [
+            {
+                "releases": [
+                    {
+                        "assets": [
+                            {"url": "https://dl/a.apk", "sourceType": "github_release", "minSdk": 24, "targetSdk": 34},
+                            {"url": "https://dl/b.apk", "sourceType": "github_release", "minSdk": 24, "targetSdk": None},
+                            {"url": "https://dl/c.apk", "sourceType": "fdroid", "minSdk": None, "targetSdk": None},
+                            {"url": "https://dl/b.apk", "sourceType": "github_release", "minSdk": None, "targetSdk": None},
+                        ]
+                    }
+                ]
+            }
+        ]
+        pending = assets_needing_variant_metadata(apps)
+        self.assertEqual([a["url"] for a in pending], ["https://dl/b.apk"])
+
+    def test_gitlab_timestamp_uses_api_then_atom_fallback(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if "/api/v4/" in str(request.url):
+                return httpx.Response(401, json={"message": "401 Unauthorized"})
+            if str(request.url).endswith("/-/commits/master.atom"):
+                return httpx.Response(
+                    200,
+                    text="<feed><entry><id>x</id><updated>2026-12-27T18:33:19+03:00</updated></entry></feed>",
+                )
+            return httpx.Response(404)
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            self.assertEqual(gitlab_latest_commit_timestamp(client, "proninyaroslav/libretorrent"), "2026-12-27T15:33:19Z")
+
+        def api_handler(request: httpx.Request) -> httpx.Response:
+            if "/api/v4/" in str(request.url):
+                return httpx.Response(200, json=[{"committed_date": "2026-12-27T18:33:19+03:00"}])
+            return httpx.Response(500)
+
+        with httpx.Client(transport=httpx.MockTransport(api_handler)) as client:
+            self.assertEqual(gitlab_latest_commit_timestamp(client, "proninyaroslav/libretorrent"), "2026-12-27T15:33:19Z")
+
+    def test_task_refresh_app_uses_repo_pushed_at_and_live_release_variants(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            path = request.url.path
+            if path == "/repos/example/demo":
+                return httpx.Response(200, json={"pushed_at": "2026-12-19T23:24:42Z", "updated_at": "2026-12-28T14:00:00Z"})
+            if path == "/repos/example/demo/releases":
+                return httpx.Response(
+                    200,
+                    json=[
+                        {
+                            "tag_name": "v2",
+                            "html_url": "https://github.com/example/demo/releases/tag/v2",
+                            "published_at": "2026-12-19T23:24:42Z",
+                            "assets": [
+                                {"name": "demo-arm64-v8a.apk", "browser_download_url": "https://dl/demo-arm64-v8a.apk", "size": 5},
+                                {"name": "demo-armeabi-v7a.apk", "browser_download_url": "https://dl/demo-armeabi-v7a.apk", "size": 4},
+                            ],
+                        }
+                    ],
+                )
+            return httpx.Response(404)
+
+        app = _app(
+            updatedAt="2026-12-28T14:00:00Z",
+            releases=[
+                {
+                    "versionName": "2.0",
+                    "releaseUrl": "https://github.com/example/demo/releases/tag/v2",
+                    "assets": [
+                        {"url": "https://dl/demo-arm64-v8a.apk", "fileName": "demo-arm64-v8a.apk", "abis": ["arm64-v8a"], "sourceType": "github_release"}
+                    ],
+                }
+            ],
+        )
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            result = task_refresh_app(app, client, refresh_releases=True)
+        self.assertIsNone(result["error"])
+        self.assertTrue(result["updated"])
+        # Repository push time, never GitHub search metadata updated_at or fetch time.
+        self.assertEqual(app["updatedAt"], "2026-12-19T23:24:42Z")
+        self.assertEqual(len(app["releases"][0]["assets"]), 2)
+        self.assertEqual(result["releases"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

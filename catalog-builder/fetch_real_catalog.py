@@ -394,7 +394,7 @@ def main() -> int:
                         "changelog": body[:1200] if body else None,
                         "prerelease": bool(rel.get("prerelease")),
                         "releaseUrl": rel.get("html_url"),
-                        "assets": apk_assets[:6],
+                        "assets": apk_assets[:24],
                     })
 
             # Real AndroidManifest.xml via raw.githubusercontent.com (best-effort)
@@ -505,7 +505,8 @@ def main() -> int:
                 },
                 "featured": bool(spec.get("featured")),
                 "reviewStatus": "approved",
-                "updatedAt": repo.get("pushed_at") or now,
+                # Repository last push time only; never fall back to the fetch time.
+                "updatedAt": repo.get("pushed_at"),
             }
             apps.append(app_entry)
             apk_count = len(releases[0]["assets"]) if releases else 0

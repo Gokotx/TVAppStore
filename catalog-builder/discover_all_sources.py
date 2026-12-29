@@ -247,7 +247,8 @@ def candidate_from_repo(item: dict[str, Any]) -> dict[str, Any]:
         "stars": item.get("stargazers_count", 0),
         "forks": item.get("forks_count", 0),
         "license": (item.get("license") or {}).get("spdx_id"),
-        "updatedAt": item.get("updated_at"),
+        "updatedAt": item.get("pushed_at") or item.get("updated_at"),
+        "pushedAt": item.get("pushed_at"),
         "language": item.get("language"),
         "topics": [t for t in (item.get("topics") or []) if isinstance(t, str)][:12],
     }
@@ -257,7 +258,7 @@ def _is_owner_sibling(item: dict[str, Any]) -> bool:
     """A sibling repo of a TV app owner worth probing: active, non-fork, and either TV-flavoured or popular."""
     if item.get("fork") or item.get("archived") or item.get("disabled"):
         return False
-    if not item.get("full_name") or is_stale(item.get("updated_at")):
+    if not item.get("full_name") or is_stale(item.get("pushed_at") or item.get("updated_at")):
         return False
     stars = item.get("stargazers_count") or 0
     if stars < 1:
@@ -334,7 +335,7 @@ def discover_github_candidates(
             for item in items:
                 full_name = item["full_name"]
                 # Abandoned projects are not worth crawling at all: no release, no users.
-                if is_stale(item.get("updated_at")):
+                if is_stale(item.get("pushed_at") or item.get("updated_at")):
                     skipped_stale += 1
                     continue
                 found[full_name.lower()] = candidate_from_repo(item)

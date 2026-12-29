@@ -18,6 +18,8 @@ CHUNK_XML = 0x0003
 CHUNK_START_ELEMENT = 0x0102
 NO_ENTRY = 0xFFFFFFFF
 TYPE_STRING = 0x03
+TYPE_INT_DEC = 0x10
+TYPE_INT_HEX = 0x11
 TYPE_INT_BOOLEAN = 0x12
 
 
@@ -64,6 +66,8 @@ def parse_axml(data: bytes) -> dict[str, object]:
     features: list[tuple[str, bool]] = []
     categories: list[str] = []
     has_banner = False
+    min_sdk: int | None = None
+    target_sdk: int | None = None
     namespace_stack: list[int] = []
     depth = 0
     application_depth: int | None = None
@@ -94,10 +98,12 @@ def parse_axml(data: bytes) -> dict[str, object]:
                 if attr_name in attrs:
                     continue
                 key = ("ns:" + attr_name) if a_ns != NO_ENTRY else attr_name
-                if a_type == TYPE_STRING and 0 <= a_data < len(strings):
-                    value: object = strings[a_data]
+                if a_type == TYPE_STRING:
+                    value: object = strings[a_data] if 0 <= a_data < len(strings) else None
                 elif a_type == TYPE_INT_BOOLEAN:
                     value = a_data != 0
+                elif a_type in (TYPE_INT_DEC, TYPE_INT_HEX):
+                    value = a_data
                 elif 0 <= a_raw < len(strings):
                     value = strings[a_raw]
                 else:
@@ -108,6 +114,21 @@ def parse_axml(data: bytes) -> dict[str, object]:
                 pkg = attrs.get("package")
                 if isinstance(pkg, str) and not package:
                     package = pkg.strip()
+            elif tag == "uses-sdk":
+                def _api_level(raw: object) -> int | None:
+                    if isinstance(raw, bool):
+                        return None
+                    if isinstance(raw, int):
+                        return raw if raw > 0 else None
+                    if isinstance(raw, str) and raw.strip().isdigit():
+                        value = int(raw.strip())
+                        return value if value > 0 else None
+                    return None
+
+                if min_sdk is None:
+                    min_sdk = _api_level(attrs.get("minSdkVersion"))
+                if target_sdk is None:
+                    target_sdk = _api_level(attrs.get("targetSdkVersion"))
             elif tag in ("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m"):
                 perm = attrs.get("name")
                 if isinstance(perm, str) and perm and perm not in permissions:
@@ -135,6 +156,8 @@ def parse_axml(data: bytes) -> dict[str, object]:
         "features": features,
         "categories": categories,
         "hasBanner": has_banner,
+        "minSdkVersion": min_sdk,
+        "targetSdkVersion": target_sdk,
     }
 
 

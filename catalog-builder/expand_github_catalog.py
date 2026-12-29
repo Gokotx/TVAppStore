@@ -498,6 +498,17 @@ def probe_candidate(
     }
 
 
+def fetch_repo_pushed_at(client: httpx.Client, repo: str) -> str | None:
+    """Repository's last push time (not GitHub search's metadata updated_at)."""
+    try:
+        r = client.get(f"https://api.github.com/repos/{repo}", timeout=15.0)
+        if r.status_code == 200:
+            return r.json().get("pushed_at")
+    except httpx.HTTPError:
+        pass
+    return None
+
+
 def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any]]:
     try:
         r = client.get(f"https://api.github.com/repos/{repo}/releases", params={"per_page": 8})
@@ -544,7 +555,7 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
             "changelog": body[:1200] if body else None,
             "prerelease": bool(rel.get("prerelease")),
             "releaseUrl": rel.get("html_url"),
-            "assets": apk_assets[:6],
+            "assets": apk_assets[:24],
         })
         if len(releases) >= 2:
             break
@@ -668,6 +679,7 @@ def main() -> int:
         if not releases:
             skipped_no_apk += 1
             continue
+        repo_updated_at = fetch_repo_pushed_at(api_client, repo) or cand.get("pushedAt")
 
         branch = cand.get("defaultBranch") or "main"
         manifest_text = res["manifestText"]
@@ -745,7 +757,7 @@ def main() -> int:
             "media": media,
             "featured": False,
             "reviewStatus": "approved",
-            "updatedAt": cand.get("updatedAt") or now_iso,
+            "updatedAt": repo_updated_at,
         }
         # Bilingual fields: real Chinese + English README intros, F-Droid zh/en metadata fallback.
         apply_bilingual_sources(app, fd_meta=fdroid_meta.get(pkg_lower), zh_readme=zh_intro, en_readme=en_intro)
