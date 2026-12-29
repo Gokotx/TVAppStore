@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
@@ -60,12 +62,17 @@ fun CategoryScreen(
     topTabFocusRequester: FocusRequester? = null,
     selectedCategoryFocusOverride: FocusRequester? = null,
     listStateOverride: androidx.compose.foundation.lazy.LazyListState? = null,
+    selectedCategoryId: String = "all",
+    onSelectCategory: (String) -> Unit = {},
+    restoreFocusKey: String? = null,
+    onRememberFocusKey: (String) -> Unit = {},
+    onFocusRestored: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
     val categories = remember(language) { categoryOrder.map { it to localizedCategoryLabel(it, language) } }
-    var selected by remember { mutableStateOf("all") }
+    val selected = selectedCategoryId
     val internalListState = rememberLazyListState()
     val listState = listStateOverride ?: internalListState
     val internalCategoriesTabFocus = remember { FocusRequester() }
@@ -78,6 +85,31 @@ fun CategoryScreen(
         else apps.filter { app -> app.categories.any { it.id == selected } }
     }
     val rows = remember(filtered) { filtered.chunked(3) }
+    val cardFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
+    fun requesterFor(appId: String): FocusRequester =
+        cardFocusRequesters.getOrPut(appId) { FocusRequester() }
+
+    // Returning from a detail page must land on the exact app card that was opened.
+    // The row may have been recycled while the detail page was open, so bring it
+    // back into view first and then focus the card once it has been laid out.
+    LaunchedEffect(restoreFocusKey, filtered) {
+        val targetKey = restoreFocusKey ?: return@LaunchedEffect
+        val index = filtered.indexOfFirst { it.id == targetKey }
+        val targetItemIndex = if (index >= 0) 3 + index / 3 else -1
+        if (targetItemIndex >= 0) {
+            withFrameNanos { }
+            val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == targetItemIndex }
+            if (!visible) runCatching { listState.scrollToItem(targetItemIndex) }
+        }
+        val req = requesterFor(targetKey)
+        val attempts = if (targetItemIndex >= 0) 12 else 2
+        for (attempt in 0 until attempts) {
+            withFrameNanos { }
+            if (runCatching { req.requestFocus() }.isSuccess) break
+            delay(40)
+        }
+        onFocusRestored()
+    }
 
     LazyColumn(
         state = listState,
@@ -90,7 +122,7 @@ fun CategoryScreen(
         item {
             if (showTopNavBar) {
                 LaunchedEffect(Unit) {
-                    if (!didAutoFocusTopNav) {
+                    if (restoreFocusKey == null && !didAutoFocusTopNav) {
                         didAutoFocusTopNav = true
                         runCatching { categoriesTabFocus.requestFocus() }
                     }
@@ -120,8 +152,8 @@ fun CategoryScreen(
                         label = label,
                         primary = selected == id,
                         compact = true,
-                        onFocused = { if (selected != id) selected = id },
-                        onClick = { selected = id },
+                        onFocused = { if (selected != id) onSelectCategory(id) },
+                        onClick = { onSelectCategory(id) },
                         modifier = Modifier
                             .then(
                                 if (selected == id) {
@@ -155,9 +187,13 @@ fun CategoryScreen(
                     TvEditorialCard(
                         app = app,
                         width = null,
-                        onClick = { onAppClick(app.id) },
+                        onClick = {
+                            onRememberFocusKey(app.id)
+                            onAppClick(app.id)
+                        },
                         modifier = Modifier
                             .weight(1f)
+                            .trackedFocusRequester(requesterFor(app.id))
                             .then(
                                 // Leaving the top card row upwards must return to the selected
                                 // category pill, not whichever pill happens to sit above the card.

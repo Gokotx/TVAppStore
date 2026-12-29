@@ -84,6 +84,22 @@ class MirrorCatalogTest {
     }
 
     @Test
+    fun probeUrlsProduceTheSameCandidateLabelsAsTheirKind() {
+        assertEquals(
+            MirrorCatalog.candidatesFor(releaseUrl).map { it.label },
+            MirrorCatalog.candidatesFor(MirrorCatalog.probeUrlFor(MirrorKind.GITHUB_RELEASE)!!).map { it.label },
+        )
+        assertEquals(
+            MirrorCatalog.candidatesFor(rawUrl).map { it.label },
+            MirrorCatalog.candidatesFor(MirrorCatalog.probeUrlFor(MirrorKind.GITHUB_RAW)!!).map { it.label },
+        )
+        assertEquals(
+            MirrorCatalog.candidatesFor(fdroidIcon).map { it.label },
+            MirrorCatalog.candidatesFor(MirrorCatalog.probeUrlFor(MirrorKind.FDROID_REPO)!!).map { it.label },
+        )
+    }
+
+    @Test
     fun cachedOrderPutsChosenLabelsFirstAndKeepsRest() {
         val candidates = MirrorCatalog.candidatesFor(fdroidIcon)
         val ordered = MirrorCatalog.applyCachedOrder(candidates, listOf("tuna", "missing", "nju"))

@@ -38,9 +38,9 @@ class MirrorResolver(
     private val probeLocks = ConcurrentHashMap<String, Any>()
 
     private val probeClient = OkHttpClient.Builder()
-        .connectTimeout(2500, TimeUnit.MILLISECONDS)
-        .readTimeout(2500, TimeUnit.MILLISECONDS)
-        .callTimeout(3500, TimeUnit.MILLISECONDS)
+        .connectTimeout(4000, TimeUnit.MILLISECONDS)
+        .readTimeout(4000, TimeUnit.MILLISECONDS)
+        .callTimeout(6000, TimeUnit.MILLISECONDS)
         .followRedirects(true)
         .retryOnConnectionFailure(false)
         .build()
@@ -67,7 +67,13 @@ class MirrorResolver(
                 if (refreshed != null) {
                     MirrorCatalog.applyCachedOrder(all, refreshed)
                 } else {
-                    val latencies = probeAll(all)
+                    val probeUrl = MirrorCatalog.probeUrlFor(kind)
+                    val probeCandidates = if (probeUrl != null) {
+                        MirrorCatalog.candidatesFor(probeUrl)
+                    } else {
+                        all
+                    }
+                    val latencies = probeAll(probeCandidates)
                     val result = MirrorCatalog.orderByLatency(all, latencies)
                     saveOrder(kind.cacheKey, result.map { it.label })
                     Log.i(
@@ -137,7 +143,13 @@ class MirrorResolver(
 
                 override fun onResponse(call: Call, response: Response) {
                     response.use { resp ->
-                        results[candidate.label] = if (resp.code in 200..299) {
+                        val usable = if (resp.code in 200..299) {
+                            val prefix = runCatching { resp.peekBody(64).bytes() }.getOrDefault(ByteArray(0))
+                            MediaResponseCheck.isUsable(resp.code, resp.header("Content-Type"), prefix)
+                        } else {
+                            false
+                        }
+                        results[candidate.label] = if (usable) {
                             ((System.nanoTime() - startNs) / 1_000_000L).coerceAtLeast(0L)
                         } else {
                             -1L
@@ -159,6 +171,6 @@ class MirrorResolver(
         const val TAG = "MirrorResolver"
         const val PREFS_NAME = "mirror_cache"
         const val CACHE_TTL_MS = 12L * 60L * 60L * 1000L
-        const val PROBE_WAIT_MS = 4500L
+        const val PROBE_WAIT_MS = 7000L
     }
 }

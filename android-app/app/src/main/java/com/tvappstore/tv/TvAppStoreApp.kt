@@ -13,6 +13,10 @@ import com.tvappstore.tv.network.MirrorImageInterceptor
 import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.update.AppUpdateChecker
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -34,8 +38,8 @@ class TvAppStoreApp : Application() {
 
     private val imageHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(30, TimeUnit.SECONDS)
+            .connectTimeout(8, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
             .addInterceptor(MirrorImageInterceptor(mirrorResolver))
             .build()
     }
@@ -64,6 +68,26 @@ class TvAppStoreApp : Application() {
                 }
                 .build()
         }
+        // Older builds could cache mirror error pages (HTTP 200 HTML/JSON) in Coil's
+        // disk cache under the original image URL. Those entries fail decoding forever,
+        // so clear the image caches once when upgrading to the validated-fetch build.
+        val cachePrefs = getSharedPreferences(CACHE_PREFS, MODE_PRIVATE)
+        if (cachePrefs.getInt(KEY_IMAGE_CACHE_VERSION, 0) != IMAGE_CACHE_VERSION) {
+            cachePrefs.edit().putInt(KEY_IMAGE_CACHE_VERSION, IMAGE_CACHE_VERSION).apply()
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                runCatching {
+                    val loader = SingletonImageLoader.get(this@TvAppStoreApp)
+                    loader.memoryCache?.clear()
+                    loader.diskCache?.clear()
+                }
+            }
+        }
         installController.register()
+    }
+
+    private companion object {
+        const val CACHE_PREFS = "app_cache"
+        const val KEY_IMAGE_CACHE_VERSION = "image_cache_version"
+        const val IMAGE_CACHE_VERSION = 2
     }
 }

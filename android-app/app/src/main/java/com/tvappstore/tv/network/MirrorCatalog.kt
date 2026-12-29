@@ -59,6 +59,27 @@ object MirrorCatalog {
     private const val RAW_PREFIX = "https://raw.githubusercontent.com/"
     private const val FDROID_PREFIX = "https://f-droid.org/repo/"
 
+    // Latency probes use fixed, known-good assets instead of whichever URL happens
+    // to be requested first. A single missing image in the catalog must not poison
+    // the cached ordering for the whole kind.
+    private const val PROBE_GITHUB_RELEASE =
+        "https://github.com/termux/termux-app/releases/download/v0.119.0-beta.3/" +
+            "termux-app_v0.119.0-beta.3%2Bapt-android-7-github-debug_x86_64.apk"
+    private const val PROBE_GITHUB_RAW =
+        "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/" +
+            "android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+    private const val PROBE_FDROID_REPO =
+        "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/" +
+            "icon_WNAOP6fEejq3JZi4eaiyummteKMOE_-M95RYCVQtFro=.png"
+
+    /** Stable probe URL for [kind], or null when the kind is not mirrored. */
+    fun probeUrlFor(kind: MirrorKind): String? = when (kind) {
+        MirrorKind.GITHUB_RELEASE -> PROBE_GITHUB_RELEASE
+        MirrorKind.GITHUB_RAW -> PROBE_GITHUB_RAW
+        MirrorKind.FDROID_REPO -> PROBE_FDROID_REPO
+        MirrorKind.NONE -> null
+    }
+
     /**
      * Mainland China is inferred offline from the SIM/locale country or a China
      * time zone (many imported TV boxes keep en-US locale but use Asia/Shanghai).

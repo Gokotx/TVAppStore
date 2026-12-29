@@ -169,44 +169,62 @@ class ApkDownloadEngine(
         // every candidate (including the official URL) is tried before giving up.
         val candidates = mirrorResolver?.orderCandidates(url)?.takeIf { it.isNotEmpty() } ?: listOf(url)
         var lastError: Exception? = null
+        var lastVerification: ApkVerificationResult? = null
+        var verify: ApkVerificationResult? = null
         for ((index, candidateUrl) in candidates.withIndex()) {
             currentCoroutineContext().ensureActive()
             if (!isCurrentRun(taskId, runId)) return
             try {
                 downloadAttempt(taskId, runId, candidateUrl, partFile, expectedSizeBytes)
+                // Verify per candidate: a mirror can answer HTTP 200 with an HTML error
+                // page or a truncated file. In that case discard the bad bytes and try
+                // the next candidate instead of failing the whole download.
+                currentCoroutineContext().ensureActive()
+                if (!isCurrentRun(taskId, runId)) return
+                updateTaskIfCurrent(taskId, runId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
+                val result = ApkVerifier.verify(partFile, expectedSizeBytes, trustedSha256)
+                currentCoroutineContext().ensureActive()
+                if (!isCurrentRun(taskId, runId)) return
+                if (result is ApkVerificationResult.SizeMismatch || result is ApkVerificationResult.HashMismatch) {
+                    partFile.delete()
+                    lastVerification = result
+                    lastError = IOException("Verification failed: ${result.label}")
+                    continue
+                }
+                verify = result
+                lastVerification = null
                 lastError = null
                 break
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 lastError = e
+                lastVerification = null
                 if (index == candidates.lastIndex && e is IOException) {
                     mirrorResolver?.invalidate(url)
                 }
             }
         }
-        if (lastError != null) throw lastError
-
-        currentCoroutineContext().ensureActive()
-        if (!isCurrentRun(taskId, runId)) return
-        updateTaskIfCurrent(taskId, runId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
-        val verify = ApkVerifier.verify(partFile, expectedSizeBytes, trustedSha256)
-        currentCoroutineContext().ensureActive()
-        if (!isCurrentRun(taskId, runId)) return
-        if (verify is ApkVerificationResult.SizeMismatch || verify is ApkVerificationResult.HashMismatch) {
-            partFile.delete()
-            val language = languageProvider()
-            val strings = stringsFor(language)
-            updateTaskIfCurrent(taskId, runId) { prev ->
-                prev?.copy(
-                    status = DownloadStatus.FAILED,
-                    verificationStatus = verify.label,
-                    errorMessage = strings.verifyFailed(verificationLabelFor(verify.label, language)),
-                )
+        val finalVerify = verify
+        if (finalVerify == null) {
+            val verification = lastVerification
+            if (verification != null) {
+                val language = languageProvider()
+                val strings = stringsFor(language)
+                updateTaskIfCurrent(taskId, runId) { prev ->
+                    prev?.copy(
+                        status = DownloadStatus.FAILED,
+                        verificationStatus = verification.label,
+                        errorMessage = strings.verifyFailed(verificationLabelFor(verification.label, language)),
+                    )
+                }
+                return
             }
-            return
+            throw lastError ?: error("Download failed")
         }
 
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
         if (finalFile.exists()) finalFile.delete()
         if (!partFile.renameTo(finalFile)) {
             error(stringsFor(languageProvider()).downloadFailed)
@@ -217,8 +235,8 @@ class ApkDownloadEngine(
                 status = DownloadStatus.COMPLETED,
                 downloadedBytes = finalFile.length(),
                 filePath = finalFile.absolutePath,
-                verificationStatus = verify.label,
-                localSha256 = verify.localSha256,
+                verificationStatus = finalVerify.label,
+                localSha256 = finalVerify.localSha256,
             )
         }
     }
@@ -250,10 +268,21 @@ class ApkDownloadEngine(
                     // Already fully downloaded
                 } else {
                     if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                    val contentType = resp.header("Content-Type").orEmpty().lowercase()
+                    if (contentType.startsWith("text/html") || contentType.startsWith("application/json")) {
+                        error("Unexpected response type: $contentType")
+                    }
                     val body = resp.body ?: error("Empty response body")
                     val append = resp.code == 206 && existingBytes > 0L
                     val startOffset = if (append) existingBytes else 0L
                     val contentLength = body.contentLength().takeIf { it > 0L }
+                    // A proxy error page served with HTTP 200 usually has a tiny
+                    // Content-Length; reject it before overwriting the partial file.
+                    if (expectedSizeBytes != null && !append && contentLength != null &&
+                        contentLength != expectedSizeBytes
+                    ) {
+                        error("Content length mismatch")
+                    }
                     val totalBytes = expectedSizeBytes ?: contentLength?.let { it + startOffset }
 
                     updateTaskIfCurrent(taskId, runId) { prev ->

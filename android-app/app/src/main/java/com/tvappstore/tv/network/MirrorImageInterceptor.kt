@@ -12,12 +12,18 @@ import java.io.IOException
  * Coil keys its caches by the original model URL, so caching is unaffected.
  */
 class MirrorImageInterceptor(
-    private val resolver: MirrorResolver,
+    private val candidateProvider: (String) -> List<String>,
+    private val onAllFailed: (String) -> Unit = {},
 ) : Interceptor {
+    constructor(resolver: MirrorResolver) : this(
+        candidateProvider = { resolver.orderCandidates(it) },
+        onAllFailed = { resolver.invalidate(it) },
+    )
+
     override fun intercept(chain: Interceptor.Chain): Response {
         val original = chain.request()
         val originalUrl = original.url.toString()
-        val candidates = resolver.orderCandidates(originalUrl)
+        val candidates = candidateProvider(originalUrl)
         if (candidates.size <= 1) return chain.proceed(original)
 
         var lastError: IOException? = null
@@ -35,9 +41,18 @@ class MirrorImageInterceptor(
             }
             try {
                 val response = chain.proceed(request)
-                if (response.isSuccessful || response.code == 304) return response
+                if (isUsableImageResponse(response)) return response
                 sawHttpResponse = true
-                if (index == candidates.lastIndex) return response
+                if (index == candidates.lastIndex) {
+                    // Never hand a 2xx HTML/JSON error page to Coil: it would fail to
+                    // decode and may cache the junk response on disk. Surface it as a
+                    // network failure instead so the next load retries.
+                    if (response.isSuccessful && response.code != 304) {
+                        response.close()
+                        throw IOException("Unusable image response for $originalUrl")
+                    }
+                    return response
+                }
                 // OkHttp requires the previous response to be closed before the next
                 // candidate can be attempted on this chain.
                 response.close()
@@ -50,7 +65,15 @@ class MirrorImageInterceptor(
         }
         // A 404 on every candidate means the image itself is missing; only a total
         // network failure suggests the cached mirror ordering is stale.
-        if (!sawHttpResponse) resolver.invalidate(originalUrl)
+        if (!sawHttpResponse) onAllFailed(originalUrl)
         throw lastError ?: IOException("Image request failed for $originalUrl")
+    }
+
+    /** A 2xx is only accepted when it actually looks like media, not an HTML/JSON error page. */
+    private fun isUsableImageResponse(response: Response): Boolean {
+        if (response.code == 304) return true
+        if (!response.isSuccessful) return false
+        val prefix = runCatching { response.peekBody(64).bytes() }.getOrNull() ?: return false
+        return MediaResponseCheck.isUsable(response.code, response.header("Content-Type"), prefix)
     }
 }

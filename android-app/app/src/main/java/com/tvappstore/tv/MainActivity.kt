@@ -96,6 +96,8 @@ class MainActivity : ComponentActivity() {
                     val searchResults by repository.searchApps(searchQuery).collectAsState(initial = apps)
                     var lastHomeFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
                     var lastHomeHeroIndex by rememberSaveable { mutableIntStateOf(0) }
+                    var categoriesSelectedId by rememberSaveable { mutableStateOf("all") }
+                    var lastCategoryFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
 
                     LaunchedEffect(navController) {
                         navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -184,10 +186,12 @@ class MainActivity : ComponentActivity() {
                                     onAppClick = { id -> navController.navigate("detail/$id") },
                                     onNavigateCategories = {
                                         lastHomeFocusKey = null
+                                        lastCategoryFocusKey = null
                                         navigateTopTab("categories")
                                     },
                                     onNavigateSearch = {
                                         lastHomeFocusKey = null
+                                        lastCategoryFocusKey = null
                                         navigateTopTab("search")
                                     },
                                     onOpenSettings = {},
@@ -203,13 +207,23 @@ class MainActivity : ComponentActivity() {
                                 CategoryScreen(
                                     apps = apps,
                                     onAppClick = { id -> navController.navigate("detail/$id") },
-                                    onNavigateHome = { navigateTopTab("home") },
-                                    onNavigateSearch = { navigateTopTab("search") },
+                                    onNavigateHome = {
+                                        lastCategoryFocusKey = null
+                                        navigateTopTab("home")
+                                    },
+                                    onNavigateSearch = {
+                                        lastCategoryFocusKey = null
+                                        navigateTopTab("search")
+                                    },
                                     onOpenSettings = {},
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     selectedCategoryFocusOverride = categoriesSelectedFocus,
                                     listStateOverride = categoriesListState,
+                                    selectedCategoryId = categoriesSelectedId,
+                                    onSelectCategory = { categoriesSelectedId = it },
+                                    restoreFocusKey = lastCategoryFocusKey,
+                                    onRememberFocusKey = { lastCategoryFocusKey = it },
                                     onBack = { navController.popBackStack() },
                                 )
                             }
@@ -286,13 +300,18 @@ class MainActivity : ComponentActivity() {
                             autoFocusActiveTab = lastHomeFocusKey == null,
                             activeTabFocusRequester = sharedActiveTabFocus,
                             downFocusRequester = activeDownFocus,
-                            onSelectHome = { navigateTopTab("home") },
+                            onSelectHome = {
+                                if (currentRoute == "categories") lastCategoryFocusKey = null
+                                navigateTopTab("home")
+                            },
                             onSelectCategories = {
                                 lastHomeFocusKey = null
+                                lastCategoryFocusKey = null
                                 navigateTopTab("categories")
                             },
                             onSelectSearch = {
                                 lastHomeFocusKey = null
+                                if (currentRoute == "categories") lastCategoryFocusKey = null
                                 navigateTopTab("search")
                             },
                             onOpenSettings = {},
