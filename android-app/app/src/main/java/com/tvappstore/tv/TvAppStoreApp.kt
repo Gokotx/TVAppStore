@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.File
 import java.util.concurrent.TimeUnit
@@ -38,6 +39,14 @@ class TvAppStoreApp : Application() {
 
     private val imageHttpClient by lazy {
         OkHttpClient.Builder()
+            .dispatcher(
+                Dispatcher().apply {
+                    // With mirror rotation every mirror is its own host; allow more
+                    // parallel preview requests per host than OkHttp's default 5.
+                    maxRequests = 64
+                    maxRequestsPerHost = 8
+                },
+            )
             .connectTimeout(8, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .addInterceptor(MirrorImageInterceptor(mirrorResolver))
@@ -83,6 +92,9 @@ class TvAppStoreApp : Application() {
             }
         }
         installController.register()
+        // Probe media mirrors in the background so the first detail page does not
+        // pay for latency probes on top of image downloads.
+        mirrorResolver.warmUp()
     }
 
     private companion object {

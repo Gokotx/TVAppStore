@@ -9,6 +9,7 @@ import java.io.IOException
  * OkHttp interceptor for Coil image requests: rewrites GitHub/F-Droid media URLs
  * to the mirror chosen by [MirrorResolver] (in mainland China) and falls back to
  * the next candidate (ultimately the official URL) when a mirror errors out.
+ * Image requests rotate across reachable mirrors to spread concurrent loads.
  * Coil keys its caches by the original model URL, so caching is unaffected.
  */
 class MirrorImageInterceptor(
@@ -16,7 +17,7 @@ class MirrorImageInterceptor(
     private val onAllFailed: (String) -> Unit = {},
 ) : Interceptor {
     constructor(resolver: MirrorResolver) : this(
-        candidateProvider = { resolver.orderCandidates(it) },
+        candidateProvider = { resolver.orderImageCandidates(it) },
         onAllFailed = { resolver.invalidate(it) },
     )
 

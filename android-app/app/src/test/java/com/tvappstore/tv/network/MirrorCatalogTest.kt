@@ -123,4 +123,48 @@ class MirrorCatalogTest {
         )
         assertEquals(listOf("direct", "gh-proxy.org", "ghproxy.net"), allFailed.map { it.label })
     }
+
+    @Test
+    fun defaultChinaOrderPutsMirrorsFirstAndOfficialHostLast() {
+        val candidates = MirrorCatalog.candidatesFor(rawUrl)
+        val ordered = MirrorCatalog.defaultChinaOrder(candidates)
+        assertEquals(
+            listOf("gh-proxy.org", "ghproxy.net", "jsdelivr-gcore", "jsdelivr-testingcf", "direct"),
+            ordered.map { it.label },
+        )
+        assertEquals(rawUrl, ordered.last().url)
+    }
+
+    @Test
+    fun rotateImageOrderCyclesThroughReachableMirrorsAndKeepsFallbacksLast() {
+        val candidates = MirrorCatalog.candidatesFor(rawUrl)
+        val reachable = setOf("gh-proxy.org", "jsdelivr-gcore", "jsdelivr-testingcf")
+
+        val first = MirrorCatalog.rotateImageOrder(candidates, reachable, 0)
+        assertEquals(
+            listOf("gh-proxy.org", "jsdelivr-gcore", "jsdelivr-testingcf", "direct", "ghproxy.net"),
+            first.map { it.label },
+        )
+
+        val second = MirrorCatalog.rotateImageOrder(candidates, reachable, 1)
+        assertEquals(
+            listOf("jsdelivr-gcore", "jsdelivr-testingcf", "gh-proxy.org", "direct", "ghproxy.net"),
+            second.map { it.label },
+        )
+
+        val wrapped = MirrorCatalog.rotateImageOrder(candidates, reachable, 3)
+        assertEquals(first.map { it.label }, wrapped.map { it.label })
+    }
+
+    @Test
+    fun rotateImageOrderBeforeProbeOnlyRotatesReliableMirrorsNeverDirectOrFallbackOnly() {
+        val candidates = MirrorCatalog.candidatesFor(rawUrl)
+        val rotated = MirrorCatalog.rotateImageOrder(candidates, emptySet(), 1)
+        assertEquals(
+            listOf("jsdelivr-gcore", "jsdelivr-testingcf", "gh-proxy.org", "direct", "ghproxy.net"),
+            rotated.map { it.label },
+        )
+        assertEquals("direct", rotated[3].label)
+        assertEquals("ghproxy.net", rotated.last().label)
+    }
 }

@@ -15,6 +15,8 @@ data class MirrorCandidate(
     val label: String,
     val url: String,
     val viaMirror: Boolean,
+    /** False for mirrors that are only reliable for small probes, not full downloads. */
+    val rotatable: Boolean = true,
 )
 
 /**
@@ -33,12 +35,14 @@ object MirrorCatalog {
         "PRC",
     )
 
-    private data class PrefixMirror(val label: String, val prefix: String)
+    private data class PrefixMirror(val label: String, val prefix: String, val rotatable: Boolean = true)
 
     // Verified to answer GitHub release / raw requests with HTTP 206 at build time.
+    // ghproxy.net answers small probes but repeatedly stalls full image downloads,
+    // so it is kept as a fallback and never included in image rotation.
     private val GH_PROXIES = listOf(
         PrefixMirror("gh-proxy.org", "https://gh-proxy.org/"),
-        PrefixMirror("ghproxy.net", "https://ghproxy.net/"),
+        PrefixMirror("ghproxy.net", "https://ghproxy.net/", rotatable = false),
     )
 
     private val JSDELIVR = listOf(
@@ -104,10 +108,14 @@ object MirrorCatalog {
         val direct = MirrorCandidate(LABEL_DIRECT, url, viaMirror = false)
         val mirrors = when (kindFor(url)) {
             MirrorKind.GITHUB_RELEASE ->
-                GH_PROXIES.map { MirrorCandidate(it.label, it.prefix + url, viaMirror = true) }
+                GH_PROXIES.map {
+                    MirrorCandidate(it.label, it.prefix + url, viaMirror = true, rotatable = it.rotatable)
+                }
 
             MirrorKind.GITHUB_RAW -> buildList {
-                GH_PROXIES.forEach { add(MirrorCandidate(it.label, it.prefix + url, viaMirror = true)) }
+                GH_PROXIES.forEach {
+                    add(MirrorCandidate(it.label, it.prefix + url, viaMirror = true, rotatable = it.rotatable))
+                }
                 jsDelivrPath(url)?.let { (owner, repo, ref, filePath) ->
                     JSDELIVR.forEach { (label, prefix) ->
                         add(MirrorCandidate(label, "$prefix$owner/$repo@$ref/$filePath", viaMirror = true))
@@ -139,6 +147,38 @@ object MirrorCatalog {
         val filePath = segments.drop(3).joinToString("/")
         if (filePath.isBlank()) return null
         return listOf(owner, repo, ref, filePath)
+    }
+
+    /**
+     * Safe ordering before the latency probe has finished: use the mirrors first and
+     * keep the official host last, since raw.githubusercontent.com is usually blocked
+     * in mainland China.
+     */
+    fun defaultChinaOrder(candidates: List<MirrorCandidate>): List<MirrorCandidate> =
+        candidates.filter { it.viaMirror } + candidates.filter { !it.viaMirror }
+
+    /**
+     * Rotates the starting candidate across the mirrors that answered the probe (or
+     * all mirrors while the probe is still pending) so concurrent image requests
+     * spread across several mirrors instead of sharing one proxy's bandwidth.
+     */
+    fun rotateImageOrder(
+        candidates: List<MirrorCandidate>,
+        reachableLabels: Set<String>,
+        startIndex: Int,
+    ): List<MirrorCandidate> {
+        if (candidates.size <= 1) return candidates
+        val primary = if (reachableLabels.isEmpty()) {
+            candidates.filter { it.viaMirror && it.rotatable }
+        } else {
+            candidates.filter { it.rotatable && it.label in reachableLabels }
+        }
+        if (primary.isEmpty()) return candidates
+        val primaryLabels = primary.mapTo(HashSet()) { it.label }
+        val fallback = candidates.filter { it.label !in primaryLabels }
+        val size = primary.size
+        val shift = ((startIndex % size) + size) % size
+        return primary.drop(shift) + primary.take(shift) + fallback
     }
 
     /** Reorders [candidates] to follow previously probed [labels], keeping leftovers at the end. */
