@@ -77,14 +77,23 @@ class ApkDownloadEngine(
         val finalFile = File(downloadDir, fileName)
 
         updateTask(taskId) {
-            it ?: DownloadTask(
+            val base = it ?: DownloadTask(
                 id = taskId,
                 appId = appId,
                 fileName = fileName,
                 url = url,
                 totalBytes = expectedSizeBytes,
                 downloadedBytes = if (partFile.exists()) partFile.length() else 0L,
+            )
+            // A re-enqueue (retry / resume / new version) always restarts from QUEUED so
+            // observers never mistake a stale COMPLETED state for the new run.
+            base.copy(
                 status = DownloadStatus.QUEUED,
+                url = url,
+                fileName = fileName,
+                totalBytes = expectedSizeBytes ?: base.totalBytes,
+                errorMessage = null,
+                verificationStatus = null,
             )
         }
 

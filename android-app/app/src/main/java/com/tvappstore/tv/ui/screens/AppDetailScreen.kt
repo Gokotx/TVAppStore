@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -34,6 +35,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +66,10 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.tv.material3.Text
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -73,11 +79,20 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.tvappstore.tv.TvAppStoreApp
 import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.download.DownloadStatus
+import com.tvappstore.tv.install.AbiSelector
+import com.tvappstore.tv.install.AppInstallController
+import com.tvappstore.tv.install.AppVersionComparator
+import com.tvappstore.tv.install.InstallError
+import com.tvappstore.tv.install.InstallSessionPhase
 import com.tvappstore.tv.ui.CompatibilityLabels
 import com.tvappstore.tv.ui.TvArtwork
+import com.tvappstore.tv.ui.components.TvActionPillButton
 import com.tvappstore.tv.ui.components.TvAppIconTile
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvIconShelfCard
@@ -182,6 +197,204 @@ fun AppDetailScreen(
     var viewerDirection by remember { mutableIntStateOf(1) }
     var qrPayload by remember { mutableStateOf<Triple<String, String, String>?>(null) }
     var allPermissionsVisible by remember { mutableStateOf(false) }
+
+    // --- Install / launch flow (Apple TV style: GET pill -> progress ring -> Open / Update / Uninstall) ---
+    val tvApplication = remember(appContext) { appContext.applicationContext as? TvAppStoreApp }
+    val installController = tvApplication?.installController
+    val emptyInstalled = remember { flowOf<Map<String, com.tvappstore.tv.install.InstalledAppInfo?>>(emptyMap()) }
+    val installedByPackage by (installController?.installed ?: emptyInstalled)
+        .collectAsState(initial = emptyMap())
+    val installSessions by (installController?.sessions ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val resolvedPackages by (installController?.resolvedPackages ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val downloadTasks by (tvApplication?.downloadEngine?.tasks ?: flowOf(emptyMap()))
+        .collectAsState(initial = emptyMap())
+    val installTarget = remember(app.releases, installController) { installController?.targetRelease(app) }
+    val installAsset = remember(installTarget) { installTarget?.let { AbiSelector.selectBestApk(it.assets) } }
+    val installTaskId = remember(app.id) { AppInstallController.taskId(app.id) }
+    val downloadTask = downloadTasks[installTaskId]
+    val installSession = installSessions[app.id]
+    // Use the package read from the downloaded APK when known (usually == catalog packageName).
+    val effectivePackage = resolvedPackages[app.id] ?: app.packageName
+    val installedInfo = installedByPackage[effectivePackage]
+    val isInstalled = installedInfo != null
+    val updateAvailable = installedInfo != null && installTarget != null &&
+        AppVersionComparator.isUpdateAvailable(installTarget, installedInfo)
+    var actionMessage by remember(app.id) { mutableStateOf<String?>(null) }
+
+    // Coming back from the system installer / unknown-sources settings refreshes the installed
+    // state and continues an install that was waiting for permission.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, app.id) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                installController?.onAppResumed(app)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(app.id, effectivePackage) {
+        installController?.refreshInstalled(effectivePackage)
+    }
+
+    val downloadStatus = downloadTask?.status
+    val sessionPhase = installSession?.phase
+    val isDownloading = downloadStatus == DownloadStatus.QUEUED || downloadStatus == DownloadStatus.DOWNLOADING
+    val isPaused = downloadStatus == DownloadStatus.PAUSED
+    val isVerifying = downloadStatus == DownloadStatus.VERIFYING
+    val isWritingSession = sessionPhase == InstallSessionPhase.PREPARING
+    val isAwaitingConfirm = sessionPhase == InstallSessionPhase.AWAITING_CONFIRM
+    val isAwaitingPermission = sessionPhase == InstallSessionPhase.AWAITING_PERMISSION
+    val installFailed = sessionPhase == InstallSessionPhase.FAILED
+    val downloadFailed = downloadStatus == DownloadStatus.FAILED
+
+    val knownTotal = downloadTask?.totalBytes ?: installAsset?.sizeBytes
+    val hasKnownTotal = knownTotal != null && knownTotal > 0L
+    val downloadedBytes = downloadTask?.downloadedBytes ?: 0L
+    val progressFraction = if (knownTotal != null && knownTotal > 0L) {
+        (downloadedBytes.toFloat() / knownTotal.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+    val progressPercent = (progressFraction * 100f).toInt().coerceIn(0, 100)
+    val sessionProgress = installSession?.writeProgress
+    val sessionPercent = ((sessionProgress ?: 0f) * 100f).toInt().coerceIn(0, 100)
+
+    // The pill that represents the download/verify/install pipeline, if one is running or failed.
+    val flowPill: FlowPill? = when {
+        isDownloading -> FlowPill(
+            label = if (hasKnownTotal) "${strings.installDownloading} $progressPercent%" else strings.installDownloading,
+            progress = if (hasKnownTotal) progressFraction else null,
+            indeterminate = !hasKnownTotal,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                installController?.pause(app.id)
+            },
+        )
+        isPaused -> FlowPill(
+            label = if (hasKnownTotal) "${strings.installPaused} $progressPercent%" else strings.installPaused,
+            progress = if (hasKnownTotal) progressFraction else null,
+            indeterminate = !hasKnownTotal,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                installController?.resume(app)
+            },
+        )
+        isVerifying -> FlowPill(
+            label = strings.installVerifying,
+            progress = null,
+            indeterminate = true,
+            enabled = true,
+            onClick = { actionMessage = null },
+        )
+        isWritingSession -> FlowPill(
+            label = "${strings.installInstalling} $sessionPercent%",
+            progress = sessionProgress ?: 0f,
+            indeterminate = false,
+            enabled = true,
+            onClick = { actionMessage = null },
+        )
+        isAwaitingConfirm -> FlowPill(
+            label = strings.installAwaitingConfirm,
+            progress = null,
+            indeterminate = true,
+            enabled = true,
+            onClick = { actionMessage = null },
+        )
+        isAwaitingPermission -> FlowPill(
+            label = strings.installAwaitingPermission,
+            progress = null,
+            indeterminate = false,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                installController?.retryInstall(app)
+            },
+        )
+        downloadFailed || installFailed -> FlowPill(
+            label = strings.actionRetry,
+            progress = null,
+            indeterminate = false,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                installController?.retryInstall(app)
+            },
+        )
+        else -> null
+    }
+
+    val canInstall = installTarget != null && installController != null
+    // Installed: "Open" is always the primary pill and the pipeline pill becomes the second one
+    // (Update / progress / Retry / permission). Not installed: the pipeline pill is the primary,
+    // and an idle "Get" pill takes its place.
+    val primaryPill: FlowPill
+    val secondaryPill: FlowPill?
+    if (isInstalled) {
+        primaryPill = FlowPill(
+            label = strings.actionOpen,
+            progress = null,
+            indeterminate = false,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                val opened = installController?.openApp(effectivePackage) ?: false
+                if (!opened) actionMessage = strings.installOpenFailed
+            },
+        )
+        secondaryPill = when {
+            flowPill != null -> flowPill
+            updateAvailable -> FlowPill(
+                label = strings.actionUpdate,
+                progress = null,
+                indeterminate = false,
+                enabled = canInstall,
+                onClick = {
+                    actionMessage = null
+                    installController?.startInstall(app)
+                },
+            )
+            else -> FlowPill(
+                label = strings.actionUninstall,
+                progress = null,
+                indeterminate = false,
+                enabled = true,
+                onClick = {
+                    actionMessage = null
+                    installController?.uninstallApp(effectivePackage)
+                },
+            )
+        }
+    } else {
+        primaryPill = flowPill ?: FlowPill(
+            label = if (canInstall) strings.getButton else strings.detailNoApk,
+            progress = null,
+            indeterminate = false,
+            enabled = canInstall,
+            onClick = {
+                actionMessage = null
+                installController?.startInstall(app)
+            },
+        )
+        secondaryPill = null
+    }
+
+    val installMessage: String? = when {
+        isAwaitingPermission -> strings.installPermissionHint
+        installFailed -> when (installSession?.error) {
+            InstallError.FILE_MISSING -> strings.installErrorFileMissing
+            InstallError.PREPARE_FAILED -> strings.installErrorPreparing
+            InstallError.CANCELLED -> strings.installErrorCancelled
+            else -> strings.installErrorFailed
+        }
+        downloadFailed -> {
+            val reason = downloadTask?.errorMessage?.trim()?.takeIf { it.isNotEmpty() && it.length <= 60 && '/' !in it }
+            if (reason != null) strings.updateDownloadFailedWithReason(reason) else strings.downloadFailed
+        }
+        else -> actionMessage
+    }
 
     // Several raw permissions can share one friendly label (e.g. READ_MEDIA_VIDEO and
     // READ_EXTERNAL_STORAGE both become the same "Read local files" label), so collapse them by title.
@@ -306,21 +519,48 @@ fun AppDetailScreen(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        TvPillButton(
-                            label = if (app.releases.isNotEmpty()) strings.getButton else strings.detailNoApk,
-                            primary = app.releases.isNotEmpty(),
-                            enabled = app.releases.isNotEmpty(),
-                            onClick = {},
-                        )
-                        if (app.license != null) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TvActionPillButton(
+                                label = primaryPill.label,
+                                primary = primaryPill.enabled,
+                                enabled = primaryPill.enabled,
+                                ambientTint = palette.accentGlow,
+                                progress = primaryPill.progress,
+                                indeterminate = primaryPill.indeterminate,
+                                onClick = primaryPill.onClick,
+                            )
+                            if (secondaryPill != null) {
+                                TvActionPillButton(
+                                    label = secondaryPill.label,
+                                    primary = false,
+                                    enabled = secondaryPill.enabled,
+                                    ambientTint = palette.accentGlow,
+                                    progress = secondaryPill.progress,
+                                    indeterminate = secondaryPill.indeterminate,
+                                    onClick = secondaryPill.onClick,
+                                )
+                            }
+                            if (app.license != null) {
+                                Text(
+                                    text = strings.detailLicenseLine(app.license.orEmpty()),
+                                    color = TvColors.OnSurfaceMuted,
+                                    fontSize = 12.sp,
+                                )
+                            }
+                        }
+                        if (installMessage != null) {
                             Text(
-                                text = strings.detailLicenseLine(app.license.orEmpty()),
-                                color = TvColors.OnSurfaceMuted,
+                                text = installMessage,
+                                color = TvColors.CompatWarn,
                                 fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 560.dp),
                             )
                         }
                     }
@@ -871,6 +1111,14 @@ fun AppDetailScreen(
         }
     }
 }
+
+private data class FlowPill(
+    val label: String,
+    val progress: Float?,
+    val indeterminate: Boolean,
+    val enabled: Boolean,
+    val onClick: () -> Unit,
+)
 
 @Composable
 private fun StatRibbonItem(

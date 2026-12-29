@@ -3,12 +3,17 @@ package com.tvappstore.tv.ui.components
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -524,6 +529,184 @@ fun TvPillButton(
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * Pill action button that can host an inline circular progress ring, used for the install flow
+ * (Apple TV style: the GET pill turns into a progress ring while the app downloads and installs).
+ * Surface states (glass, focus scale, active pill) are identical to [TvPillButton].
+ *
+ * @param progress 0..1 determinate ring; null hides the ring unless [indeterminate] is true.
+ * @param indeterminate spinning arc for phases without a measurable fraction.
+ */
+@Composable
+fun TvActionPillButton(
+    label: String,
+    primary: Boolean = false,
+    enabled: Boolean = true,
+    compact: Boolean = false,
+    ambientTint: Color = Color(0xFF0A84FF),
+    progress: Float? = null,
+    indeterminate: Boolean = false,
+    onFocused: (() -> Unit)? = null,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val scale by animateFloatAsState(
+        targetValue = if (focused && enabled) 1.05f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "actionPillScale",
+    )
+    val fg = when {
+        !enabled -> TvColors.OnSurfaceSubtle
+        focused -> Color(0xFF0A0A0C)
+        primary -> Color.White.copy(alpha = 0.94f)
+        else -> Color(0xFFF5F5F7)
+    }
+    val hPad = if (compact) 16.dp else 24.dp
+    val vPad = if (compact) 8.dp else 11.dp
+    val fontSize = if (compact) 13.sp else 15.sp
+    val showRing = progress != null || indeterminate
+    val animatedProgress by animateFloatAsState(
+        targetValue = (progress ?: 0f).coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 220),
+        label = "actionPillProgress",
+    )
+
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .then(
+                when {
+                    !enabled -> Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.White.copy(alpha = 0.08f))
+                    focused -> Modifier.liquidGlassActivePill(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = ambientTint,
+                        elevation = 0.dp,
+                    )
+                    primary -> Modifier.haloGlassPlate(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = ambientTint,
+                        baseDarkColor = Color.White,
+                        baseAlpha = 0.18f,
+                        tintStrength = 0.08f,
+                        borderWidth = 0.75.dp,
+                        elevation = 0.dp,
+                    )
+                    else -> Modifier.haloGlassPlate(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = ambientTint,
+                        baseDarkColor = Color(0xFF10141C),
+                        baseAlpha = 0.30f,
+                        tintStrength = 0.15f,
+                        borderWidth = 0.75.dp,
+                        elevation = 0.dp,
+                    )
+                },
+            )
+            .onFocusChanged {
+                val nowFocused = it.isFocused
+                focused = nowFocused
+                if (nowFocused && enabled) {
+                    onFocused?.invoke()
+                }
+            }
+            .focusable(enabled)
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = hPad, vertical = vPad),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (showRing) 9.dp else 0.dp),
+        ) {
+            if (showRing) {
+                InstallProgressRing(
+                    progress = if (indeterminate) null else animatedProgress,
+                    color = fg,
+                    trackColor = fg.copy(alpha = 0.22f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            Text(
+                text = label,
+                color = fg,
+                fontSize = fontSize,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/**
+ * Circular progress ring drawn inside a pill button. A non-null [progress] fills clockwise from
+ * the top; null draws a spinning arc (indeterminate).
+ */
+@Composable
+private fun InstallProgressRing(
+    progress: Float?,
+    color: Color,
+    trackColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val transition = rememberInfiniteTransition(label = "installRing")
+    val spin by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 950, easing = LinearEasing),
+        ),
+        label = "installRingSpin",
+    )
+    Canvas(modifier = modifier) {
+        val strokeWidth = size.minDimension * 0.17f
+        val inset = strokeWidth / 2f
+        val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
+        val topLeft = Offset(inset, inset)
+        val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+        drawArc(
+            color = trackColor,
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = topLeft,
+            size = arcSize,
+            style = Stroke(width = strokeWidth),
+        )
+        if (progress == null) {
+            drawArc(
+                color = color,
+                startAngle = spin - 90f,
+                sweepAngle = 110f,
+                useCenter = false,
+                topLeft = topLeft,
+                size = arcSize,
+                style = stroke,
+            )
+        } else {
+            val sweep = 360f * progress.coerceIn(0f, 1f)
+            if (sweep > 0f) {
+                drawArc(
+                    color = color,
+                    startAngle = -90f,
+                    sweepAngle = sweep,
+                    useCenter = false,
+                    topLeft = topLeft,
+                    size = arcSize,
+                    style = stroke,
+                )
+            }
+            // Small centre dot echoes the tvOS pause/progress control.
+            drawCircle(color = color, radius = size.minDimension * 0.11f)
+        }
     }
 }
 

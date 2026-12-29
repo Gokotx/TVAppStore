@@ -9,6 +9,11 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
 
+data class InstalledAppInfo(
+    val versionCode: Long,
+    val versionName: String?,
+)
+
 class InstallManager(private val context: Context) {
     fun canInstallUnknownSources(): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -38,6 +43,25 @@ class InstallManager(private val context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
         else @Suppress("DEPRECATION") info.versionCode.toLong()
     }.getOrNull()
+
+    fun getInstalledInfo(packageName: String): InstalledAppInfo? = runCatching {
+        val info = context.packageManager.getPackageInfo(packageName, 0)
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+        InstalledAppInfo(versionCode = code, versionName = info.versionName)
+    }.getOrNull()
+
+    /** Launcher intent for an installed app (leanback launcher first, then the regular one). */
+    fun createLaunchIntent(packageName: String): Intent? {
+        val pm = context.packageManager
+        val intent = runCatching { pm.getLeanbackLaunchIntentForPackage(packageName) }.getOrNull()
+            ?: runCatching { pm.getLaunchIntentForPackage(packageName) }.getOrNull()
+        return intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    fun createUninstallIntent(packageName: String): Intent =
+        Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
     fun isInstalled(packageName: String): Boolean =
         getInstalledVersionCode(packageName) != null || runCatching {
