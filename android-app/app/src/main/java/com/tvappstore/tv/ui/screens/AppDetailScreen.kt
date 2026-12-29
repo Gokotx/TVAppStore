@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -55,6 +56,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -79,9 +81,11 @@ import coil3.request.allowHardware
 import coil3.request.crossfade
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import com.tvappstore.tv.TvAppStoreApp
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.download.DownloadStatus
@@ -891,6 +895,14 @@ fun AppDetailScreen(
 
             // 6. Related apps shelf
             if (relatedApps.isNotEmpty()) {
+                val relatedItems = remember(relatedApps) { relatedApps.take(8) }
+                val relatedListState = rememberLazyListState()
+                val firstRelatedFocus = remember { FocusRequester() }
+                val relatedScope = rememberCoroutineScope()
+                // -1 means focus is outside the shelf; otherwise it is the focused card index.
+                var relatedFocusedIndex by remember(app.id) { mutableIntStateOf(-1) }
+                var relatedRedirecting by remember(app.id) { mutableStateOf(false) }
+                var relatedFocusLeaveJob by remember(app.id) { mutableStateOf<Job?>(null) }
                 Spacer(modifier = Modifier.height(34.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
@@ -901,13 +913,66 @@ fun AppDetailScreen(
                         modifier = Modifier.padding(horizontal = 56.dp),
                     )
                     LazyRow(
+                        state = relatedListState,
                         contentPadding = PaddingValues(horizontal = 56.dp),
                         horizontalArrangement = Arrangement.spacedBy(22.dp),
                     ) {
-                        items(relatedApps.take(8), key = { "rel_${it.id}" }) { rel ->
+                        itemsIndexed(relatedItems, key = { _, rel -> "rel_${rel.id}" }) { index, rel ->
                             TvIconShelfCard(
                                 app = rel,
                                 onClick = { onRelatedAppClick(rel.id) },
+                                modifier = Modifier
+                                    .then(
+                                        if (index == 0) Modifier.focusRequester(firstRelatedFocus) else Modifier,
+                                    )
+                                    .onFocusChanged { state ->
+                                        if (state.isFocused) {
+                                            val previous = relatedFocusedIndex
+                                            relatedFocusLeaveJob?.cancel()
+                                            relatedFocusLeaveJob = null
+                                            relatedFocusedIndex = index
+                                            if (index == 0) {
+                                                relatedRedirecting = false
+                                            } else if (previous == -1 && !relatedRedirecting) {
+                                                // Entering the shelf from outside: geometric D-pad search picks
+                                                // the card nearest the previous focus (often a middle card).
+                                                // Always land on the first card instead.
+                                                relatedRedirecting = true
+                                                val fromIndex = index
+                                                relatedScope.launch {
+                                                    withFrameNanos { }
+                                                    if (relatedFocusedIndex != fromIndex) {
+                                                        relatedRedirecting = false
+                                                        return@launch
+                                                    }
+                                                    if (relatedListState.firstVisibleItemIndex != 0 ||
+                                                        relatedListState.firstVisibleItemScrollOffset != 0
+                                                    ) {
+                                                        relatedListState.scrollToItem(0)
+                                                        withFrameNanos { }
+                                                    }
+                                                    if (relatedFocusedIndex != fromIndex) {
+                                                        relatedRedirecting = false
+                                                        return@launch
+                                                    }
+                                                    if (runCatching { firstRelatedFocus.requestFocus() }.isFailure) {
+                                                        relatedRedirecting = false
+                                                    }
+                                                }
+                                            }
+                                        } else if (relatedFocusedIndex == index) {
+                                            // Defer clearing so left/right moves inside the shelf do not
+                                            // count as a fresh entry and bounce back to the first card.
+                                            relatedFocusLeaveJob?.cancel()
+                                            relatedFocusLeaveJob = relatedScope.launch {
+                                                yield()
+                                                if (relatedFocusedIndex == index) {
+                                                    relatedFocusedIndex = -1
+                                                    relatedRedirecting = false
+                                                }
+                                            }
+                                        }
+                                    },
                             )
                         }
                     }

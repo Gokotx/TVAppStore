@@ -32,6 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.tvappstore.tv.data.recommend.RelatedAppsRecommender
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.i18n.AppLanguage
@@ -266,7 +267,9 @@ class MainActivity : ComponentActivity() {
                         ) { entry ->
                             val appId = entry.arguments?.getString("appId") ?: return@composable
                             val app = apps.firstOrNull { it.id == appId } ?: return@composable
-                            val related = apps.filter { it.id != appId }
+                            val related = remember(app.id, apps) {
+                                RelatedAppsRecommender.recommend(app, apps)
+                            }
                             AppDetailScreen(
                                 app = app,
                                 relatedApps = related,
