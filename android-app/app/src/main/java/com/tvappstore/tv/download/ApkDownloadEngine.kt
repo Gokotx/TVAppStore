@@ -2,6 +2,7 @@ package com.tvappstore.tv.download
 
 import com.tvappstore.tv.install.ApkVerificationResult
 import com.tvappstore.tv.install.ApkVerifier
+import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.AppLanguage
 import com.tvappstore.tv.ui.i18n.stringsFor
 import com.tvappstore.tv.ui.i18n.verificationLabelFor
@@ -22,6 +23,7 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.IOException
 import java.io.FileOutputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -35,6 +37,7 @@ class ApkDownloadEngine(
     private val downloadDir: File,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val languageProvider: () -> AppLanguage = { AppLanguage.EN },
+    private val mirrorResolver: MirrorResolver? = null,
 ) {
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -162,6 +165,71 @@ class ApkDownloadEngine(
         currentCoroutineContext().ensureActive()
         if (!isCurrentRun(taskId, runId)) return
 
+        // In mainland China the resolver may reorder mirrors by measured latency;
+        // every candidate (including the official URL) is tried before giving up.
+        val candidates = mirrorResolver?.orderCandidates(url)?.takeIf { it.isNotEmpty() } ?: listOf(url)
+        var lastError: Exception? = null
+        for ((index, candidateUrl) in candidates.withIndex()) {
+            currentCoroutineContext().ensureActive()
+            if (!isCurrentRun(taskId, runId)) return
+            try {
+                downloadAttempt(taskId, runId, candidateUrl, partFile, expectedSizeBytes)
+                lastError = null
+                break
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+                if (index == candidates.lastIndex && e is IOException) {
+                    mirrorResolver?.invalidate(url)
+                }
+            }
+        }
+        if (lastError != null) throw lastError
+
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
+        updateTaskIfCurrent(taskId, runId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
+        val verify = ApkVerifier.verify(partFile, expectedSizeBytes, trustedSha256)
+        currentCoroutineContext().ensureActive()
+        if (!isCurrentRun(taskId, runId)) return
+        if (verify is ApkVerificationResult.SizeMismatch || verify is ApkVerificationResult.HashMismatch) {
+            partFile.delete()
+            val language = languageProvider()
+            val strings = stringsFor(language)
+            updateTaskIfCurrent(taskId, runId) { prev ->
+                prev?.copy(
+                    status = DownloadStatus.FAILED,
+                    verificationStatus = verify.label,
+                    errorMessage = strings.verifyFailed(verificationLabelFor(verify.label, language)),
+                )
+            }
+            return
+        }
+
+        if (finalFile.exists()) finalFile.delete()
+        if (!partFile.renameTo(finalFile)) {
+            error(stringsFor(languageProvider()).downloadFailed)
+        }
+
+        updateTaskIfCurrent(taskId, runId) { prev ->
+            prev?.copy(
+                status = DownloadStatus.COMPLETED,
+                downloadedBytes = finalFile.length(),
+                filePath = finalFile.absolutePath,
+                verificationStatus = verify.label,
+                localSha256 = verify.localSha256,
+            )
+        }
+    }
+
+    private suspend fun downloadAttempt(
+        taskId: String,
+        runId: Long,
+        url: String,
+        partFile: File,
+        expectedSizeBytes: Long?,
+    ) {
         var existingBytes = if (partFile.exists()) partFile.length() else 0L
         if (expectedSizeBytes != null && existingBytes > expectedSizeBytes) {
             partFile.delete()
@@ -219,41 +287,6 @@ class ApkDownloadEngine(
             }
         } finally {
             if (activeCalls[taskId] === call) activeCalls.remove(taskId)
-        }
-
-        currentCoroutineContext().ensureActive()
-        if (!isCurrentRun(taskId, runId)) return
-        updateTaskIfCurrent(taskId, runId) { prev -> prev?.copy(status = DownloadStatus.VERIFYING) }
-        val verify = ApkVerifier.verify(partFile, expectedSizeBytes, trustedSha256)
-        currentCoroutineContext().ensureActive()
-        if (!isCurrentRun(taskId, runId)) return
-        if (verify is ApkVerificationResult.SizeMismatch || verify is ApkVerificationResult.HashMismatch) {
-            partFile.delete()
-            val language = languageProvider()
-            val strings = stringsFor(language)
-            updateTaskIfCurrent(taskId, runId) { prev ->
-                prev?.copy(
-                    status = DownloadStatus.FAILED,
-                    verificationStatus = verify.label,
-                    errorMessage = strings.verifyFailed(verificationLabelFor(verify.label, language)),
-                )
-            }
-            return
-        }
-
-        if (finalFile.exists()) finalFile.delete()
-        if (!partFile.renameTo(finalFile)) {
-            error(stringsFor(languageProvider()).downloadFailed)
-        }
-
-        updateTaskIfCurrent(taskId, runId) { prev ->
-            prev?.copy(
-                status = DownloadStatus.COMPLETED,
-                downloadedBytes = finalFile.length(),
-                filePath = finalFile.absolutePath,
-                verificationStatus = verify.label,
-                localSha256 = verify.localSha256,
-            )
         }
     }
 

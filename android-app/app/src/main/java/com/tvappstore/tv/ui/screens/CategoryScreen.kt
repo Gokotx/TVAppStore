@@ -36,11 +36,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvEditorialCard
 import com.tvappstore.tv.ui.components.TvPillButton
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
+import com.tvappstore.tv.ui.components.trackedFocusRequester
 import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.categoryOrder
@@ -123,12 +125,12 @@ fun CategoryScreen(
                         modifier = Modifier
                             .then(
                                 if (selected == id) {
-                                    Modifier.focusRequester(selectedCategoryFocus)
+                                    Modifier.trackedFocusRequester(selectedCategoryFocus)
                                 } else {
                                     Modifier
                                 },
                             )
-                            .focusProperties { up = categoriesTabFocus },
+                            .focusProperties { up = FocusAttachment.orDefault(categoriesTabFocus) },
                     )
                 }
             }

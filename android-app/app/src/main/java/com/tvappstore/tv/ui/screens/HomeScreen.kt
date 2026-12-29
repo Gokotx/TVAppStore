@@ -92,6 +92,7 @@ import coil3.request.crossfade
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.data.recommend.HomeFeedRanker
 import com.tvappstore.tv.ui.TvArtwork
+import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvAppIconTile
 import com.tvappstore.tv.ui.components.TvChartRow
@@ -103,6 +104,7 @@ import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
 
 import com.tvappstore.tv.ui.components.backdropBlurIfSupported
+import com.tvappstore.tv.ui.components.trackedFocusRequester
 import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.localizedName
@@ -148,15 +150,13 @@ fun HomeScreen(
     val lastFocusedKeyByShelf = remember { mutableMapOf<String, String>() }
     fun shelfEnterRequester(shelfId: String, defaultKey: String?): FocusRequester {
         val targetKey = lastFocusedKeyByShelf[shelfId] ?: defaultKey
-        return if (targetKey != null) {
-            cardFocusRequesters[targetKey] ?: FocusRequester.Default
-        } else {
-            FocusRequester.Default
-        }
+        // A remembered card may have been recycled by its LazyRow; in that case fall
+        // back to Compose's geometric search instead of referencing a dead requester.
+        return FocusAttachment.orDefault(targetKey?.let { cardFocusRequesters[it] })
     }
     fun trackCardFocus(shelfId: String, key: String): Modifier =
         Modifier
-            .focusRequester(requesterFor(key))
+            .trackedFocusRequester(requesterFor(key))
             .onFocusChanged { if (it.hasFocus) lastFocusedKeyByShelf[shelfId] = key }
 
     var heroSlideDirection by remember { mutableIntStateOf(1) }
@@ -305,8 +305,8 @@ fun HomeScreen(
                         },
                         modifier = Modifier
                             .padding(horizontal = 56.dp)
-                            .focusRequester(heroFocusRequester)
-                            .focusProperties { up = homeTabFocus },
+                            .trackedFocusRequester(heroFocusRequester)
+                            .focusProperties { up = FocusAttachment.orDefault(homeTabFocus) },
                     )
                 }
             }
@@ -340,7 +340,7 @@ fun HomeScreen(
                                     onClick = { openWithFocusKey(key, app.id) },
                                     modifier = trackCardFocus("editorial", key).then(
                                         if (activeHero != null) {
-                                            Modifier.focusProperties { up = heroFocusRequester }
+                                            Modifier.focusProperties { up = FocusAttachment.orDefault(heroFocusRequester) }
                                         } else {
                                             Modifier
                                         },

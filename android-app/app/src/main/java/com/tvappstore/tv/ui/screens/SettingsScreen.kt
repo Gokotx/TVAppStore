@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import com.tvappstore.tv.BuildConfig
+import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TvAppStoreLogoMark
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvJellyTabBar
@@ -160,8 +161,8 @@ fun SettingsScreen(
                                 .widthIn(min = 168.dp)
                                 .focusRequester(firstFocus)
                                 .focusProperties {
-                                    up = selectedLanguageFocus
-                                    right = selectedLanguageFocus
+                                    up = FocusAttachment.orDefault(selectedLanguageFocus)
+                                    right = FocusAttachment.orDefault(selectedLanguageFocus)
                                 },
                         )
                     }

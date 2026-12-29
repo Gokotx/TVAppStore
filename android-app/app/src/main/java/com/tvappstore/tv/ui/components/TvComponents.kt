@@ -407,17 +407,17 @@ fun <T> TvJellyTabBar(
                     modifier = Modifier
                         .width(tabWidth)
                         .height(pillHeight)
-                        .focusRequester(tabFocusRequesters[idx])
+                        .trackedFocusRequester(tabFocusRequesters[idx])
                         .then(
                             if (isSelected && activeFocusRequester != null) {
-                                Modifier.focusRequester(activeFocusRequester)
+                                Modifier.trackedFocusRequester(activeFocusRequester)
                             } else {
                                 Modifier
                             },
                         )
                         .then(
                             if (downFocusRequester != null) {
-                                Modifier.focusProperties { down = downFocusRequester }
+                                Modifier.focusProperties { down = FocusAttachment.orDefault(downFocusRequester) }
                             } else {
                                 Modifier
                             },

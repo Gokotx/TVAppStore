@@ -1,14 +1,21 @@
 package com.tvappstore.tv
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.tvappstore.tv.data.local.TvAppStoreDatabase
 import com.tvappstore.tv.data.repository.CatalogRepository
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallManager
+import com.tvappstore.tv.network.MirrorImageInterceptor
+import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.update.AppUpdateChecker
+import okhttp3.OkHttpClient
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 class TvAppStoreApp : Application() {
     val database by lazy { TvAppStoreDatabase.getInstance(this) }
@@ -21,10 +28,23 @@ class TvAppStoreApp : Application() {
     }
     val updateChecker by lazy { AppUpdateChecker() }
     val installManager by lazy { InstallManager(this) }
+
+    /** Chooses the fastest mirror for GitHub/F-Droid media and APK downloads in mainland China. */
+    val mirrorResolver by lazy { MirrorResolver(this) }
+
+    private val imageHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .addInterceptor(MirrorImageInterceptor(mirrorResolver))
+            .build()
+    }
+
     val downloadEngine by lazy {
         ApkDownloadEngine(
             downloadDir = File(cacheDir, "downloads"),
             languageProvider = { loadSavedLanguage(this) },
+            mirrorResolver = mirrorResolver,
         )
     }
     val installController by lazy {
@@ -37,6 +57,13 @@ class TvAppStoreApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        SingletonImageLoader.setSafe { context ->
+            ImageLoader.Builder(context)
+                .components {
+                    add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient }))
+                }
+                .build()
+        }
         installController.register()
     }
 }
