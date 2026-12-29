@@ -144,11 +144,11 @@ TVAppStore solo incluye apps Android de código abierto y públicas que funcione
 1. En tu repositorio de GitHub, abre **About → Topics** y añade `tvappstore` (puedes añadir también temas de TV como `android-tv`, `leanback` o `google-tv`).
 2. Comprueba que el repositorio cumple estos requisitos:
    - público, no archivado y actualizado en los últimos 3 años;
-   - al menos 50 estrellas (`stars ≥ 50`);
+   - un total de al menos 100 descargas (`downloads ≥ 100`) en los recursos APK de sus GitHub Releases;
    - el `AndroidManifest.xml` del código o el Manifest dentro de un APK de Release declara al menos una marca de TV: entrada `LEANBACK_LAUNCHER`, `<uses-feature android:name="android.software.leanback" .../>` o `android:banner`;
    - al menos un GitHub Release incluye recursos `.apk` (no hace falta subir APK al código fuente);
    - el repositorio debe declarar una licencia de código abierto (LICENSE); el catálogo muestra la licencia SPDX que detecta GitHub y muestra «sin declarar» si no la reconoce.
-3. El generador del catálogo busca `topic:tvappstore` con paginación completa, sin depender de palabras clave ni posición en la búsqueda; todo repositorio de GitHub debe tener al menos 50 estrellas para validarse y aparecer en el catálogo. Añadir el tema solo pone el repositorio al frente de la cola de validación: el nombre del paquete, la versión, los permisos y la compatibilidad con TV se verifican con el Manifest / APK real, y los repositorios sin APK usable o sin pruebas de TV no se incluyen.
+3. El generador del catálogo busca `topic:tvappstore` con paginación completa, sin depender de palabras clave ni posición en la búsqueda; todo repositorio de GitHub debe cumplir el umbral de descargas (total de descargas de los APK en sus GitHub Releases ≥ 100) para validarse y aparecer en el catálogo. Añadir el tema solo pone el repositorio al frente de la cola de validación: el nombre del paquete, la versión, los permisos y la compatibilidad con TV se verifican con el Manifest / APK real, y los repositorios sin APK usable o sin pruebas de TV no se incluyen.
 
 ### Guía de información
 

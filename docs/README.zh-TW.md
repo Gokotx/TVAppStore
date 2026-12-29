@@ -144,11 +144,11 @@ TVAppStore 只收錄公開的開源 Android 應用，且應用必須能在 Andro
 1. 在 GitHub 儲存庫的 **About → Topics** 加入 `tvappstore`（可同時加上 `android-tv`、`leanback`、`google-tv` 等 TV 相關 Topic）。
 2. 確認儲存庫符合以下條件：
    - 公開、未封存，且最近 3 年內有更新；
-   - 星標數至少 50（stars ≥ 50）；
+   - GitHub Releases 中 APK 資產的累計下載量至少 100 次（downloads ≥ 100）；
    - 原始碼 `AndroidManifest.xml` 或 Release 中 APK 的 Manifest 至少包含一項 TV 宣告：`LEANBACK_LAUNCHER` 啟動入口、`<uses-feature android:name="android.software.leanback" .../>` 或 `android:banner`；
    - 至少有一個 GitHub Release 附帶 `.apk` 資產（不需要把 APK 提交進原始碼儲存庫）；
    - 儲存庫應宣告開源授權（LICENSE）；目錄會讀取 GitHub 識別的 SPDX 授權並顯示，無法識別時顯示「未宣告」。
-3. 目錄建置任務會搜尋 `topic:tvappstore` 並完整分頁，不依賴關鍵字比對或搜尋排名；所有 GitHub 儲存庫都必須至少有 50 個星標才會進入校驗與收錄。加入 Topic 只是讓專案優先進入檢查佇列：套件名稱、版本、權限與 TV 能力仍以真實 Manifest / APK 校驗為準，校驗不通過或沒有可用 APK 的儲存庫不會被收錄。
+3. 目錄建置任務會搜尋 `topic:tvappstore` 並完整分頁，不依賴關鍵字比對或搜尋排名；所有 GitHub 儲存庫都必須符合下載量門檻（GitHub Releases 中 APK 資產累計下載量 ≥ 100）才會進入校驗與收錄。加入 Topic 只是讓專案優先進入檢查佇列：套件名稱、版本、權限與 TV 能力仍以真實 Manifest / APK 校驗為準，校驗不通過或沒有可用 APK 的儲存庫不會被收錄。
 
 ### 資訊規範
 

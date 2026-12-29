@@ -142,11 +142,11 @@ TVAppStore 只收录公开的开源 Android 应用，且应用必须能在 Andro
 1. 在 GitHub 仓库的 **About → Topics** 添加 `tvappstore`（可同时加上 `android-tv`、`leanback`、`google-tv` 等 TV 相关 Topic）。
 2. 确认仓库满足以下条件：
    - 公开、未归档，且最近 3 年内有更新；
-   - 星标数至少 50（stars ≥ 50）；
+   - GitHub Releases 中 APK 资产的累计下载量至少 100 次（downloads ≥ 100）；
    - 源码 `AndroidManifest.xml` 或 Release 中 APK 的 Manifest 至少包含一项 TV 声明：`LEANBACK_LAUNCHER` 启动入口、`<uses-feature android:name="android.software.leanback" .../>` 或 `android:banner`；
    - 至少有一个 GitHub Release 附带 `.apk` 资产（不需要把 APK 提交进源码仓库）；
    - 仓库应声明开源许可（LICENSE）；目录会读取 GitHub 识别的 SPDX 许可并展示，无法识别时显示「未声明」。
-3. 目录构建任务会搜索 `topic:tvappstore` 并完整分页，不依赖关键词匹配或搜索排名；所有 GitHub 仓库都必须至少有 50 个星标才会进入校验和收录。添加 Topic 只是让项目优先进入检查队列：包名、版本、权限和 TV 能力仍以真实 Manifest / APK 校验为准，校验不通过或没有可用 APK 的仓库不会被收录。
+3. 目录构建任务会搜索 `topic:tvappstore` 并完整分页，不依赖关键词匹配或搜索排名；所有 GitHub 仓库都必须符合下载量门槛（GitHub Releases 中 APK 资产累计下载量 ≥ 100）才会进入校验和收录。添加 Topic 只是让项目优先进入检查队列：包名、版本、权限和 TV 能力仍以真实 Manifest / APK 校验为准，校验不通过或没有可用 APK 的仓库不会被收录。
 
 ### 信息规范
 

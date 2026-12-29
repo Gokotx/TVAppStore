@@ -144,11 +144,11 @@ TVAppStore only lists public, open-source Android apps that actually run on Andr
 1. In your GitHub repository, open **About → Topics** and add `tvappstore` (you may also add TV-related topics such as `android-tv`, `leanback` or `google-tv`).
 2. Make sure the repository meets these requirements:
    - public, not archived, and updated within the last 3 years;
-   - at least 50 stars (`stars ≥ 50`);
+   - a combined GitHub Releases download count of at least 100 for its APK assets (`downloads ≥ 100`);
    - the source `AndroidManifest.xml` or the Manifest inside a release APK declares at least one TV marker: a `LEANBACK_LAUNCHER` entry, `<uses-feature android:name="android.software.leanback" .../>`, or `android:banner`;
    - at least one GitHub Release carries `.apk` assets (do not commit APKs into the source tree);
    - the repository should declare an open-source license (LICENSE); the catalog shows the SPDX license GitHub detects and displays "undeclared" when none is recognized.
-3. The catalog builder searches `topic:tvappstore` with full pagination, independent of keywords or search ranking; every GitHub repository must have at least 50 stars to be validated and listed. Adding the topic only puts the repository at the front of the validation queue: package name, version, permissions and TV support are still verified against the real Manifest / APK, and repositories without usable APKs or TV evidence are not listed.
+3. The catalog builder searches `topic:tvappstore` with full pagination, independent of keywords or search ranking; every GitHub repository must meet the download threshold (combined GitHub Releases downloads of its APK assets ≥ 100) to be validated and listed. Adding the topic only puts the repository at the front of the validation queue: package name, version, permissions and TV support are still verified against the real Manifest / APK, and repositories without usable APKs or TV evidence are not listed.
 
 ### Information guidelines
 

@@ -144,11 +144,11 @@ O TVAppStore só lista apps Android de código aberto e públicos que realmente 
 1. No seu repositório do GitHub, abra **About → Topics** e adicione `tvappstore` (você também pode adicionar tópicos de TV como `android-tv`, `leanback` ou `google-tv`).
 2. Verifique se o repositório atende aos requisitos:
    - público, não arquivado e atualizado nos últimos 3 anos;
-   - pelo menos 50 estrelas (`stars ≥ 50`);
+   - pelo menos 100 downloads no total (`downloads ≥ 100`) nos recursos APK dos seus GitHub Releases;
    - o `AndroidManifest.xml` do código ou o Manifest dentro de um APK de Release declara pelo menos uma marca de TV: entrada `LEANBACK_LAUNCHER`, `<uses-feature android:name="android.software.leanback" .../>` ou `android:banner`;
    - pelo menos um GitHub Release traz recursos `.apk` (não é preciso commitar APKs no código-fonte);
    - o repositório deve declarar uma licença de código aberto (LICENSE); o catálogo mostra a licença SPDX detectada pelo GitHub e exibe "não declarada" quando não houver reconhecimento.
-3. O gerador do catálogo pesquisa `topic:tvappstore` com paginação completa, sem depender de palavras-chave ou posição na busca; todo repositório do GitHub precisa ter pelo menos 50 estrelas para ser validado e incluído. Adicionar o tópico só coloca o repositório no início da fila de validação: nome do pacote, versão, permissões e suporte a TV ainda são verificados no Manifest / APK real, e repositórios sem APK utilizável ou sem evidência de TV não entram.
+3. O gerador do catálogo pesquisa `topic:tvappstore` com paginação completa, sem depender de palavras-chave ou posição na busca; todo repositório do GitHub precisa atender ao limite de downloads (total de downloads dos APKs nos seus GitHub Releases ≥ 100) para ser validado e incluído. Adicionar o tópico só coloca o repositório no início da fila de validação: nome do pacote, versão, permissões e suporte a TV ainda são verificados no Manifest / APK real, e repositórios sem APK utilizável ou sem evidência de TV não entram.
 
 ### Guia de informações
 

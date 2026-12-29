@@ -146,11 +146,11 @@ TVAppStore는 공개된 오픈소스 Android 앱 중 Android TV / Google TV에�
 1. GitHub 저장소의 **About → Topics**에 `tvappstore`를 추가하세요 (`android-tv`, `leanback`, `google-tv` 등 TV 관련 Topic을 함께 추가해도 됩니다).
 2. 저장소가 다음 조건을 충족하는지 확인하세요:
    - 공개 저장소이며 보관(archived)되지 않았고 최근 3년 이내에 업데이트됨;
-   - 스타 수 50개 이상 (`stars ≥ 50`);
+   - GitHub Releases의 APK 자산 누적 다운로드 수 100회 이상 (`downloads ≥ 100`);
    - 소스 `AndroidManifest.xml` 또는 Release APK 내부 Manifest에 다음 TV 선언 중 하나 이상이 포함됨: `LEANBACK_LAUNCHER` 진입점, `<uses-feature android:name="android.software.leanback" .../>`, `android:banner`;
    - `.apk` 자산이 포함된 GitHub Release가 하나 이상 있음 (APK를 소스 저장소에 커밋할 필요는 없습니다);
    - 오픈소스 라이선스(LICENSE)를 명시해야 합니다. 카탈로그는 GitHub가 인식한 SPDX 라이선스를 표시하며, 인식하지 못하면 "미선언"으로 표시합니다.
-3. 카탈로그 빌더는 `topic:tvappstore`를 모든 페이지까지 검색하며 키워드 일치나 검색 순위에 의존하지 않습니다. 모든 GitHub 저장소는 스타 수가 50개 이상이어야 검증 후 수록됩니다. Topic 추가는 검증 대기열 우선 등록일 뿐이며, 패키지 이름·버전·권한·TV 지원 여부는 실제 Manifest / APK로 검증됩니다. 검증을 통과하지 못하거나 사용 가능한 APK가 없는 저장소는 수록되지 않습니다.
+3. 카탈로그 빌더는 `topic:tvappstore`를 모든 페이지까지 검색하며 키워드 일치나 검색 순위에 의존하지 않습니다. 모든 GitHub 저장소는 다운로드 기준(GitHub Releases APK 자산 누적 다운로드 수 ≥ 100)을 충족해야 검증 후 수록됩니다. Topic 추가는 검증 대기열 우선 등록일 뿐이며, 패키지 이름·버전·권한·TV 지원 여부는 실제 Manifest / APK로 검증됩니다. 검증을 통과하지 못하거나 사용 가능한 APK가 없는 저장소는 수록되지 않습니다.
 
 ### 정보 가이드
 

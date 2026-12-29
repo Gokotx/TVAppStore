@@ -144,11 +144,11 @@ TVAppStore は公開されたオープンソースの Android アプリのうち
 1. GitHub リポジトリの **About → Topics** に `tvappstore` を追加します（`android-tv`、`leanback`、`google-tv` などの TV 関連 Topic も併記できます）。
 2. 次の条件を満たしていることを確認してください：
    - 公開リポジトリでアーカイブされておらず、直近 3 年以内に更新がある；
-   - スター数が 50 以上（`stars ≥ 50`）；
+   - GitHub Releases の APK アセットの合計ダウンロード数が 100 以上（`downloads ≥ 100`）；
    - ソースの `AndroidManifest.xml`、または Release の APK 内 Manifest に TV 向けの宣言が少なくとも 1 つある：`LEANBACK_LAUNCHER` エントリ、`<uses-feature android:name="android.software.leanback" .../>`、`android:banner`；
    - `.apk` アセットを含む GitHub Release が少なくとも 1 つある（APK をソースツリーにコミットする必要はありません）；
    - オープンソースライセンス（LICENSE）を明記している（GitHub が認識した SPDX ライセンスを表示し、認識できない場合は「未宣言」と表示します）。
-3. カタログビルドは `topic:tvappstore` を全ページ検索し、キーワード一致・検索順位に依存しません。GitHub リポジトリはスター数 50 以上の場合のみ検証・収録されます。Topic の追加は検証キューへの優先登録にすぎず、パッケージ名・バージョン・権限・TV 対応は実際の Manifest / APK で検証されます。検証に通らない、または利用可能な APK がないリポジトリは収録されません。
+3. カタログビルドは `topic:tvappstore` を全ページ検索し、キーワード一致・検索順位に依存しません。GitHub リポジトリはダウンロード数の条件（GitHub Releases の APK アセットの合計ダウンロード数 ≥ 100）を満たす場合のみ検証・収録されます。Topic の追加は検証キューへの優先登録にすぎず、パッケージ名・バージョン・権限・TV 対応は実際の Manifest / APK で検証されます。検証に通らない、または利用可能な APK がないリポジトリは収録されません。
 
 ### 情報ガイドライン
 
