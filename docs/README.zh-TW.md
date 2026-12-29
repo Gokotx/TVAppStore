@@ -9,22 +9,24 @@
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="支援 Android 8.0 以上"></a>
 </p>
 
-<p align="center"><strong>TVAppStore 是為 Android TV / Google TV 打造的第三方開源應用商店。</strong><br>收錄 583 款開源電視應用，遙控器優先，離線可用，下載後校驗安裝。</p>
+<p align="center"><strong>TVAppStore 是為 Android TV / Google TV 打造的第三方開源應用商店。</strong><br>自動收錄 GitHub 上適配 TV 端的開源應用，方便在電視上直接下載使用；遙控器優先，離線可用，下載後校驗安裝。</p>
 
-<p align="center"><strong><a href="#下載">下載</a></strong> &nbsp;·&nbsp; <a href="#功能">功能</a> &nbsp;·&nbsp; <a href="#截圖">截圖</a> &nbsp;·&nbsp; <a href="#安裝與使用">安裝與使用</a> &nbsp;·&nbsp; <a href="#開發">開發</a> &nbsp;·&nbsp; <a href="#專案結構">專案結構</a></p>
+<p align="center"><strong><a href="#下載">下載</a></strong> &nbsp;·&nbsp; <a href="#功能">功能</a> &nbsp;·&nbsp; <a href="#截圖">截圖</a> &nbsp;·&nbsp; <a href="#安裝與使用">安裝與使用</a> &nbsp;·&nbsp; <a href="#開發">開發</a></p>
+
+> **免責聲明**：本專案僅供學習與交流使用，不得用於任何其他用途。透過本專案下載的所有應用，請在下載後 24 小時內刪除。
 
 <a name="下載"></a>
 
 ## 下載
 
-目前版本 **TVAppStore 0.2.0**，適用於 **Android TV / Google TV（Android 8.0+，minSdk 26）**。
+適用於 **Android TV / Google TV（Android 8.0+）**。
 
 | 我想做什麼 | 從這裡開始 |
 | :--- | :--- |
-| 取得電視端 APK | [GitHub Releases](https://github.com/Gokotx/TVAppStore/releases/latest)（倉庫尚未發布正式版本；發布後，應用內「設定 → 檢查更新」也會自動發現新版本） |
+| 取得電視端 APK | [GitHub Releases](https://github.com/Gokotx/TVAppStore/releases/latest)（應用內「設定 → 檢查更新」會自動檢查新版本） |
 | 自行建置 APK | 見下方 [開發](#開發)：`gradle :app:assembleDebug` |
 | 安裝到電視 | [安裝與使用](#安裝與使用) · USB 隨身碟 · ADB |
-| 新增或修正應用條目 | [資料目錄](#專案結構) · `catalog-builder/` · GitHub Issues |
+| 新增或修正應用條目 | [主動收錄與資訊規範](#submit) · GitHub Issues |
 | 查閱原始碼與授權 | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [MIT](../LICENSE) |
 
 <a name="功能"></a>
@@ -33,7 +35,7 @@
 
 **探索首頁**：編輯精選大圖輪播（可用方向鍵左右切換），以及精選、榜單、媒體與娛樂、啟動器與工具、全部應用等書架，依口碑、更新與資料完整度綜合排序。
 
-**分類瀏覽**：9 個分類共 583 款應用——系統工具 126、桌面啟動器 104、IPTV 直播 103、線上串流 87、媒體中心 66、影片播放 42、電視瀏覽器 24、檔案管理 21、遊戲串流 10。
+**分類瀏覽**：依分類瀏覽應用——系統工具、桌面啟動器、IPTV 直播、線上串流、媒體中心、影片播放、電視瀏覽器、檔案管理、遊戲串流。
 
 **搜尋**：支援中文、英文、拼音、首字母與套件名稱搜尋。
 
@@ -131,6 +133,40 @@ GitHub 與 F-Droid 經常被限速或無法直連。TVAppStore 會在啟動後�
 首次啟動會把隨 APK 打包的目錄資料匯入本機資料庫，之後的瀏覽、搜尋、詳情都不依賴網路，只有圖示、預覽圖和 APK 需要連網下載。
 </details>
 
+<a name="submit"></a>
+
+## 主動收錄與資訊規範
+
+TVAppStore 只收錄公開的開源 Android 應用，且應用必須能在 Android TV / Google TV 上執行。除了自動發現，專案作者也可以主動讓儲存庫進入抓取佇列。
+
+### 主動收錄（GitHub Topic）
+
+1. 在 GitHub 儲存庫的 **About → Topics** 加入 `tvappstore`（可同時加上 `android-tv`、`leanback`、`google-tv` 等 TV 相關 Topic）。
+2. 確認儲存庫符合以下條件：
+   - 公開、未封存，且最近 3 年內有更新；
+   - 星標數至少 50（stars ≥ 50）；
+   - 原始碼 `AndroidManifest.xml` 或 Release 中 APK 的 Manifest 至少包含一項 TV 宣告：`LEANBACK_LAUNCHER` 啟動入口、`<uses-feature android:name="android.software.leanback" .../>` 或 `android:banner`；
+   - 至少有一個 GitHub Release 附帶 `.apk` 資產（不需要把 APK 提交進原始碼儲存庫）；
+   - 儲存庫應宣告開源授權（LICENSE）；目錄會讀取 GitHub 識別的 SPDX 授權並顯示，無法識別時顯示「未宣告」。
+3. 目錄建置任務會搜尋 `topic:tvappstore` 並完整分頁，不依賴關鍵字比對或搜尋排名；所有 GitHub 儲存庫都必須至少有 50 個星標才會進入校驗與收錄。加入 Topic 只是讓專案優先進入檢查佇列：套件名稱、版本、權限與 TV 能力仍以真實 Manifest / APK 校驗為準，校驗不通過或沒有可用 APK 的儲存庫不會被收錄。
+
+### 資訊規範
+
+商店顯示的資訊全部從儲存庫與 Release 自動讀取。依下列約定準備，可避免圖示缺失、截圖空白或簡介為空：
+
+| 顯示內容 | 讀取方式與要求 |
+| :--- | :--- |
+| 應用名稱 | 取 GitHub 儲存庫名稱（`-`、`_` 轉為空格，最多 48 字元），建議直接用簡潔的應用名稱作儲存庫名稱 |
+| 一句話簡介 | 儲存庫 About 的 Description，用於列表與搜尋結果 |
+| 應用簡介 | README 開頭的前 3 段純文字（約 520 字元）。中英文可分別提供：`README.md` 寫英文，`README.zh.md` / `README.zh-CN.md` / `README_zh.md` 等寫中文（中文 README 不會被當作英文）；`README_EN.md` / `README.en.md` 也會作為英文來源 |
+| 圖示 | 推薦 `fastlane/metadata/android/en-US/images/icon.png`；也可使用儲存庫樹中名為 `icon` / `logo` / `ic_launcher` 的 PNG/JPG/WebP。需接近正方形（寬高比 0.8–1.25、邊長 ≥ 96 像素，推薦 512×512）；不會使用 GitHub 頭像 |
+| 橫幅 / 主視覺 | 推薦 `fastlane/metadata/android/en-US/images/tvBanner.png`、`featureGraphic.png`（或同目錄 `tvBanner/1.png`、`featureGraphic/1.png`）；也可在 README 中引用檔名含 `banner` / `feature` / `cover` / `hero` / `header` / `backdrop` / `promo` / `poster` 的圖片。橫圖需 ≥ 480×240 且寬高比 ≥ 1.25，推薦 16:9（1920×1080 或 1280×720）；缺省時使用第一張截圖 |
+| 電視截圖 | 橫向 ≥ 480×240、寬高比 ≥ 1.05，最多顯示 6 張。優先 `fastlane/metadata/android/en-US/images/tvScreenshots/1.png`–`4.png`（`phoneScreenshots/1.png`–`4.png` 作為後備），其次是 README 中引用的圖片（支援 Markdown、HTML 與相對路徑）及 `screenshots/`、`previews/`、`images/`、`docs/` 等目錄中的圖片；檔名含 `tv` / `leanback` 的優先，含 `phone` / `tablet` 的排在後面；徽章、QR Code、SVG 與影片連結會被忽略。推薦 16:9 |
+| 分類 | 依儲存庫名稱、Description、Topics 與 README 關鍵字自動歸類，可選：`media-center`（媒體中心）、`video-player`（影片播放）、`streaming`（線上串流）、`iptv`（IPTV 直播）、`launcher`（桌面啟動器）、`browser`（電視瀏覽器）、`file-manager`（檔案管理）、`games`（遊戲串流）、`system-tools`（系統工具）。在 About 中寫明應用類型並加入相關 Topic 即可 |
+| 版本與 APK | 讀取 GitHub Releases 中帶 `.apk` 資產的發布，依發布時間從新到舊最多保留 10 個版本，版本名稱取 Release Tag。多架構拆分包請在檔名中寫明 `arm64-v8a`、`armeabi-v7a`、`x86_64`、`x86`，通用包寫 `universal` / `all` / `fat` |
+| 更新時間與下載量 | 更新時間取最新含 APK 的 Release 發布時間（沒有 Release 時用儲存庫最近推送時間）；下載量為目錄中記錄的各版本 GitHub Release 資產下載次數合計；資產帶 SHA-256 摘要時用戶端下載後會校驗 |
+| 權限與套件名稱 | 自動讀取 Manifest（含相依模組，或 APK 內的 Manifest）中的 `uses-permission` 與套件名稱，無需在 README 中重複填寫 |
+
 <a name="開發"></a>
 
 ## 開發
@@ -156,35 +192,3 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 需要 JDK 17、Android SDK 35 與 Gradle 8.11。CI 位於 [.github/workflows](../.github/workflows)：`build-and-publish.yml` 執行單元測試並校驗目錄 Schema，`discover-incremental.yml` 增量發現新應用。
 
 更多設計說明：[架構與資料流](ARCHITECTURE.md) · [Python ↔ Schema ↔ Kotlin 欄位對應](DATA_MODEL_MAPPING.md) · [架構決策記錄](ADR/001-core-architecture.md)
-
-<a name="專案結構"></a>
-
-## 專案結構
-
-TVAppStore 由兩個獨立但協同工作的部分組成：
-
-- **`catalog-builder/`**（Python 3.12+）：自動發現、初篩、中繼資料與 APK 分析、TV 相容性評分、去重、人工審核、標準化目錄產生、Schema 校驗與目錄簽章。
-- **`android-app/`**（Kotlin + Jetpack Compose for TV）：Local-First、Cache-First、離線友善、D-pad 遙控器優先的電視端應用商店用戶端。
-
-```text
-TVAppStore/
-├── android-app/              # Android TV 用戶端 (Kotlin + Compose for TV)
-├── catalog-builder/          # Python 目錄建置與自動發現引擎
-│   ├── discovery/            # 資料來源轉接器 (GitHub / F-Droid / ...)
-│   ├── analyzer/             # 初篩、APK/Manifest/硬體與 TV 相容性分析
-│   ├── metadata/             # README / Release 解析、圖片收集與分類器
-│   ├── scoring/              # TV 相容性評分引擎
-│   ├── deduplication/        # 多來源去重引擎
-│   ├── verification/         # APK 與來源可信度校驗
-│   ├── storage/              # SQLite 資料庫與遷移腳本
-│   ├── generator/            # 目錄產生、校驗與資源最佳化
-│   ├── config/               # keywords / categories / sources / scoring 設定
-│   └── tests/                # 單元測試與契約測試
-├── schema/
-│   └── catalog.schema.json   # Python 與 Kotlin 共享的唯一目錄契約
-├── docs/                     # 架構文件、欄位對應、ADR 與多語言 README
-├── scripts/                  # 模擬器等本機開發腳本
-└── .github/workflows/        # 目錄建置與增量發現 CI
-```
-
-目錄資料現況：583 款應用（GitHub 567、F-Droid 22），2250 張截圖，累計星標 732,734、下載 35,623,152。

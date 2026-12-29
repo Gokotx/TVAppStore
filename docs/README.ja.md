@@ -9,22 +9,24 @@
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Android 8.0 以上対応"></a>
 </p>
 
-<p align="center"><strong>TVAppStore は Android TV / Google TV 向けのオープンソース TV アプリストアです。</strong><br>583 本のオープンソース TV アプリを収録。リモコン操作に最適化し、オフラインでも使え、ダウンロード後に検証してインストールします。</p>
+<p align="center"><strong>TVAppStore は Android TV / Google TV 向けのオープンソース TV アプリストアです。</strong><br>TV 向けに最適化された GitHub のオープンソースアプリを自動収集し、テレビで直接ダウンロードして使えるようにします。リモコン操作に最適化し、オフラインでも使え、ダウンロード後に検証してインストールします。</p>
 
-<p align="center"><strong><a href="#ダウンロード">ダウンロード</a></strong> &nbsp;·&nbsp; <a href="#機能">機能</a> &nbsp;·&nbsp; <a href="#スクリーンショット">スクリーンショット</a> &nbsp;·&nbsp; <a href="#インストールと使い方">インストールと使い方</a> &nbsp;·&nbsp; <a href="#開発">開発</a> &nbsp;·&nbsp; <a href="#プロジェクト構成">プロジェクト構成</a></p>
+<p align="center"><strong><a href="#ダウンロード">ダウンロード</a></strong> &nbsp;·&nbsp; <a href="#機能">機能</a> &nbsp;·&nbsp; <a href="#スクリーンショット">スクリーンショット</a> &nbsp;·&nbsp; <a href="#インストールと使い方">インストールと使い方</a> &nbsp;·&nbsp; <a href="#開発">開発</a></p>
+
+> **免責事項**：本プロジェクトは学習・研究目的のみに提供されており、それ以外の用途には使用できません。本プロジェクトを通じてダウンロードしたアプリは、ダウンロード後 24 時間以内に削除してください。
 
 <a name="ダウンロード"></a>
 
 ## ダウンロード
 
-現行バージョン **TVAppStore 0.2.0**、**Android TV / Google TV（Android 8.0+、minSdk 26）** 対応。
+**Android TV / Google TV（Android 8.0+）** に対応。
 
 | やりたいこと | はじめに |
 | :--- | :--- |
-| TV 用 APK を入手 | [GitHub Releases](https://github.com/Gokotx/TVAppStore/releases/latest)（公式リリースは未公開。公開後はアプリ内の「設定 → アップデート確認」でも検出されます） |
+| TV 用 APK を入手 | [GitHub Releases](https://github.com/Gokotx/TVAppStore/releases/latest)（アプリ内の「設定 → アップデート確認」で新しいバージョンを自動確認） |
 | 自分でビルド | 下記 [開発](#開発) を参照：`gradle :app:assembleDebug` |
 | TV にインストール | [インストールと使い方](#インストールと使い方) · USB メモリ · ADB |
-| アプリ情報の追加・修正 | [カタログデータ](#プロジェクト構成) · `catalog-builder/` · GitHub Issues |
+| アプリ情報の追加・修正 | [掲載申請と情報ガイドライン](#submit) · GitHub Issues |
 | ソースとライセンスを確認 | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [MIT](../LICENSE) |
 
 <a name="機能"></a>
@@ -33,7 +35,7 @@
 
 **探索ホーム**：編集部おすすめのヒーローカルーセル（左右キーで切り替え）と、編集部おすすめ、トップチャート、メディア＆エンタメ、ランチャー＆ツール、すべてのアプリの棚。評価・更新頻度・情報の充実度で総合的に並べています。
 
-**カテゴリ**：9 カテゴリ・583 本——システムツール 126、ランチャー 104、IPTV 103、ストリーミング 87、メディアセンター 66、動画プレーヤー 42、TV ブラウザー 24、ファイルマネージャー 21、ゲーム 10。
+**カテゴリ**：システムツール、ランチャー、IPTV、ストリーミング、メディアセンター、動画プレーヤー、TV ブラウザー、ファイルマネージャー、ゲームの各カテゴリでアプリを絞り込めます。
 
 **検索**：中国語、英語、ピンイン、頭文字、パッケージ名に対応。たとえば `tv` と入力すると TV 関連アプリが見つかります。
 
@@ -131,6 +133,40 @@ GitHub と F-Droid は中国本土で制限されたり接続できなかった�
 初回起動時に APK に同梱されたカタログがローカルデータベースに取り込まれます。その後は閲覧・検索・詳細ページがネットワークなしで動作し、アイコン、スクリーンショット、APK のダウンロードのみ通信が必要です。
 </details>
 
+<a name="submit"></a>
+
+## 掲載申請と情報ガイドライン
+
+TVAppStore は公開されたオープンソースの Android アプリのうち、Android TV / Google TV で実際に動作するものだけを収録します。自動探索に加えて、リポジトリの作者が掲載申請できます。
+
+### 掲載申請（GitHub Topic）
+
+1. GitHub リポジトリの **About → Topics** に `tvappstore` を追加します（`android-tv`、`leanback`、`google-tv` などの TV 関連 Topic も併記できます）。
+2. 次の条件を満たしていることを確認してください：
+   - 公開リポジトリでアーカイブされておらず、直近 3 年以内に更新がある；
+   - スター数が 50 以上（`stars ≥ 50`）；
+   - ソースの `AndroidManifest.xml`、または Release の APK 内 Manifest に TV 向けの宣言が少なくとも 1 つある：`LEANBACK_LAUNCHER` エントリ、`<uses-feature android:name="android.software.leanback" .../>`、`android:banner`；
+   - `.apk` アセットを含む GitHub Release が少なくとも 1 つある（APK をソースツリーにコミットする必要はありません）；
+   - オープンソースライセンス（LICENSE）を明記している（GitHub が認識した SPDX ライセンスを表示し、認識できない場合は「未宣言」と表示します）。
+3. カタログビルドは `topic:tvappstore` を全ページ検索し、キーワード一致・検索順位に依存しません。GitHub リポジトリはスター数 50 以上の場合のみ検証・収録されます。Topic の追加は検証キューへの優先登録にすぎず、パッケージ名・バージョン・権限・TV 対応は実際の Manifest / APK で検証されます。検証に通らない、または利用可能な APK がないリポジトリは収録されません。
+
+### 情報ガイドライン
+
+ストアに表示する情報はすべてリポジトリと Release から自動で読み取ります。次のように用意すると、アイコン欠落・スクリーンショットなし・紹介文なしを避けられます：
+
+| 表示項目 | 読み取り方法と要件 |
+| :--- | :--- |
+| アプリ名 | GitHub リポジトリ名から取得（`-`・`_` は空白に置換、最大 48 文字）。短いアプリ名をリポジトリ名にするのがおすすめです |
+| ひとこと紹介 | リポジトリ About の Description。一覧と検索結果に使用 |
+| 紹介文 | README 冒頭のプレーンテキスト最大 3 段落（約 520 文字）。中国語と英語は分けて用意できます：`README.md` を英語、`README.zh.md` / `README.zh-CN.md` / `README_zh.md` などを中国語に（中国語 README は英語として扱われません）。`README_EN.md` / `README.en.md` も英語ソースとして読み取ります |
+| アイコン | 推奨：`fastlane/metadata/android/en-US/images/icon.png`。リポジトリ内の `icon` / `logo` / `ic_launcher` という名前の PNG/JPG/WebP も可。正方形に近いこと（縦横比 0.8–1.25、一辺 96 px 以上、512×512 推奨）。GitHub アバターは使用しません |
+| バナー / ヒーロー | 推奨：`fastlane/metadata/android/en-US/images/tvBanner.png`、`featureGraphic.png`（同フォルダの `tvBanner/1.png`、`featureGraphic/1.png` も可）。README で参照したファイル名に `banner` / `feature` / `cover` / `hero` / `header` / `backdrop` / `promo` / `poster` を含む画像も対象。横長で 480×240 以上かつ縦横比 1.25 以上、16:9（1920×1080 または 1280×720）推奨。ない場合は最初のスクリーンショットを使用 |
+| TV スクリーンショット | 横長で 480×240 以上、縦横比 1.05 以上、最大 6 枚表示。優先順は `fastlane/metadata/android/en-US/images/tvScreenshots/1.png`–`4.png`（予備として `phoneScreenshots/1.png`–`4.png`）、次に README の画像（Markdown・HTML・相対パス対応）と `screenshots/`、`previews/`、`images/`、`docs/` などの画像。名前に `tv` / `leanback` を含むものが優先され、`phone` / `tablet` は後回し。バッジ・QR コード・SVG・動画リンクは無視。16:9 推奨 |
+| カテゴリ | リポジトリ名・Description・Topics・README のキーワードから自動分類。選択肢：`media-center`、`video-player`、`streaming`、`iptv`、`launcher`、`browser`、`file-manager`、`games`、`system-tools`。About にアプリの種類を書き、関連 Topic を追加してください |
+| バージョンと APK | `.apk` アセットを含む GitHub Release を新しい順に最大 10 件取得し、バージョン名は Release Tag。ABI 別 APK はファイル名に `arm64-v8a`、`armeabi-v7a`、`x86_64`、`x86` を含め、共通 APK は `universal` / `all` / `fat` とします |
+| 更新日とダウンロード数 | 更新日は APK を含む最新 Release の公開日時（Release がなければリポジトリの最終 push 日時）。ダウンロード数は収録した各バージョンの GitHub Release アセットの合計。SHA-256 ダイジェスト付きのアセットはダウンロード後に検証します |
+| 権限とパッケージ名 | Manifest（依存モジュールや APK 内 Manifest を含む）から `uses-permission` とパッケージ名を自動取得するため、README に重複して書く必要はありません |
+
 <a name="開発"></a>
 
 ## 開発
@@ -156,35 +192,3 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 JDK 17、Android SDK 35、Gradle 8.11 が必要です。CI は [.github/workflows](../.github/workflows) にあり、`build-and-publish.yml` がユニットテストとカタログ Schema 検証を、`discover-incremental.yml` が新規アプリの差分探索を行います。
 
 詳しい設計資料：[アーキテクチャとデータフロー](ARCHITECTURE.md) · [Python ↔ Schema ↔ Kotlin フィールド対応](DATA_MODEL_MAPPING.md) · [アーキテクチャ決定記録](ADR/001-core-architecture.md)
-
-<a name="プロジェクト構成"></a>
-
-## プロジェクト構成
-
-TVAppStore は独立しながら連携する 2 つの部分で構成されています：
-
-- **`catalog-builder/`**（Python 3.12+）：自動探索、一次選別、メタデータと APK 分析、TV 互換性スコアリング、重複排除、人手レビュー、標準化カタログ生成、Schema 検証、カタログ署名。
-- **`android-app/`**（Kotlin + Jetpack Compose for TV）：Local-First、Cache-First、オフライン重視、D-pad リモコン優先の TV 向けアプリストアクライアント。
-
-```text
-TVAppStore/
-├── android-app/              # Android TV クライアント (Kotlin + Compose for TV)
-├── catalog-builder/          # Python カタログビルダーと探索エンジン
-│   ├── discovery/            # データソースアダプター (GitHub / F-Droid / ...)
-│   ├── analyzer/             # 一次選別、APK/Manifest/ハードウェアと TV 互換性分析
-│   ├── metadata/             # README / Release 解析、画像収集と分類器
-│   ├── scoring/              # TV 互換性スコアリング
-│   ├── deduplication/        # マルチソース重複排除
-│   ├── verification/         # APK とソースの信頼性検証
-│   ├── storage/              # SQLite データベースとマイグレーション
-│   ├── generator/            # カタログ生成、検証、アセット最適化
-│   ├── config/               # keywords / categories / sources / scoring 設定
-│   └── tests/                # ユニットテストと契約テスト
-├── schema/
-│   └── catalog.schema.json   # Python と Kotlin が共有する唯一のカタログ契約
-├── docs/                     # アーキテクチャ文書、フィールド対応、ADR、多言語 README
-├── scripts/                  # エミュレーター起動などのローカル開発スクリプト
-└── .github/workflows/        # カタログビルドと差分探索 CI
-```
-
-現在のカタログ：583 本のアプリ（GitHub 567、F-Droid 22）、2,250 枚のスクリーンショット、スター合計 732,734、ダウンロード合計 35,623,152。
