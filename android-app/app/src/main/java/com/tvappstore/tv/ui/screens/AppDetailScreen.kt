@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -679,6 +680,7 @@ fun AppDetailScreen(
                         label = strings.statLastUpdated,
                         value = updatedDate,
                         sub = if (app.updatedAt != null) strings.statUpdatedSub else strings.statNoRecord,
+                        valueFontSize = 18.sp,
                         modifier = Modifier.weight(1f),
                     )
                 }
@@ -1242,6 +1244,7 @@ private fun StatRibbonItem(
     sub: String,
     valueColor: Color = TvColors.OnSurface,
     accentTint: Color = Color(0xFF0A84FF),
+    valueFontSize: TextUnit = 21.sp,
     onClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -1270,7 +1273,7 @@ private fun StatRibbonItem(
     Column(
         modifier = modifier
             .then(interactiveModifier)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -1284,7 +1287,7 @@ private fun StatRibbonItem(
         Text(
             text = value,
             color = valueColor,
-            fontSize = 21.sp,
+            fontSize = valueFontSize,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
