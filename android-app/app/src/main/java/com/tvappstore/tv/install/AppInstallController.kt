@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,9 +29,27 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
-enum class InstallSessionPhase { PREPARING, AWAITING_CONFIRM, AWAITING_PERMISSION, FAILED }
+enum class InstallSessionPhase {
+    PREPARING,
+    AWAITING_CONFIRM,
+    AWAITING_PERMISSION,
+    AWAITING_SYSTEM_INSTALLER,
+    FAILED,
+}
 
-enum class InstallError { FILE_MISSING, PREPARE_FAILED, INSTALL_FAILED, CANCELLED }
+enum class InstallError {
+    FILE_MISSING,
+    PREPARE_FAILED,
+    INSTALL_FAILED,
+    CANCELLED,
+    BLOCKED,
+    CONFLICT,
+    STORAGE,
+    INCOMPATIBLE,
+    INVALID,
+    SYSTEM_UNRESPONSIVE,
+    INSTALLER_UNAVAILABLE,
+}
 
 data class InstallSessionState(
     val phase: InstallSessionPhase,
@@ -39,20 +58,71 @@ data class InstallSessionState(
 )
 
 /**
- * Drives the catalog app install lifecycle: download (via [ApkDownloadEngine]), APK copy into a
- * PackageInstaller session with real progress, the system install confirmation, and the
- * installed-state bookkeeping that drives the "Open / Update / Uninstall" buttons.
+ * Drives the catalog app install lifecycle: download (via [ApkDownloadEngine]), APK hand-off to
+ * the installer, and the installed-state bookkeeping that drives the "Open / Update / Uninstall"
+ * buttons.
+ *
+ * Two install paths are used:
+ * - PackageInstaller session (real write progress, system confirmation) on AOSP-like ROMs;
+ * - the system installer UI via an APK intent on Chinese vendor ROMs whose PackageInstaller
+ *   session API is broken or intercepted (MIUI / HyperOS, TCL / FFALCON, Hisense VIDAA, Huawei
+ *   EMUI / HarmonyOS 2-4, Skyworth, YunOS).
+ * Both paths fall back to the other, so a wrong ROM detection never traps the user.
  */
 class AppInstallController(
     private val context: Context,
     private val installManager: InstallManager,
     private val downloadEngine: ApkDownloadEngine,
+    val romProfile: TvRomProfile = TvRomProfile.detect(context),
 ) {
     companion object {
         const val TASK_PREFIX = "install-"
         const val ACTION_INSTALL_RESULT = "com.tvappstore.tv.action.INSTALL_RESULT"
 
+        /** How long a committed session may stay unanswered before the system installer takes over. */
+        const val SESSION_RESPONSE_TIMEOUT_MS = 8_000L
+
+        /** Android 12+ can update an app silently, which legitimately takes much longer. */
+        const val SILENT_INSTALL_TIMEOUT_MS = 90_000L
+
+        /** Delay before re-checking the installed package after returning from the installer. */
+        const val RECONCILE_DELAY_MS = 900L
+
         fun taskId(appId: String): String = TASK_PREFIX + appId
+
+        /**
+         * Maps a PackageInstaller failure status to a user-actionable error. [PackageInstaller.STATUS_FAILURE_TIMEOUT]
+         * and generic failures are returned as-is; callers may still retry through the system installer.
+         */
+        fun mapSessionFailureError(status: Int): InstallError = when (status) {
+            PackageInstaller.STATUS_FAILURE_BLOCKED -> InstallError.BLOCKED
+            PackageInstaller.STATUS_FAILURE_CONFLICT -> InstallError.CONFLICT
+            PackageInstaller.STATUS_FAILURE_STORAGE -> InstallError.STORAGE
+            PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> InstallError.INCOMPATIBLE
+            PackageInstaller.STATUS_FAILURE_INVALID -> InstallError.INVALID
+            PackageInstaller.STATUS_FAILURE_TIMEOUT -> InstallError.SYSTEM_UNRESPONSIVE
+            PackageInstaller.STATUS_FAILURE_ABORTED -> InstallError.CANCELLED
+            else -> InstallError.INSTALL_FAILED
+        }
+
+        /**
+         * A session that updates an app we installed ourselves can complete without any UI on
+         * Android 12+ (silent update: SDK >= 31, targetSdk >= 29, same installer package), so the
+         * "system never answered" watchdog must wait longer in that case.
+         */
+        fun sessionResponseTimeoutMs(
+            sdkInt: Int,
+            archiveTargetSdk: Int?,
+            installedBySelf: Boolean,
+        ): Long = if (
+            sdkInt >= Build.VERSION_CODES.S &&
+            (archiveTargetSdk ?: 0) >= Build.VERSION_CODES.Q &&
+            installedBySelf
+        ) {
+            SILENT_INSTALL_TIMEOUT_MS
+        } else {
+            SESSION_RESPONSE_TIMEOUT_MS
+        }
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -84,9 +154,27 @@ class AppInstallController(
         val sha256: String?,
     )
 
+    private data class ArchiveInfo(
+        val packageName: String?,
+        val targetSdk: Int?,
+    )
+
+    private data class SystemInstallerAttempt(
+        val watchedPackages: List<String>,
+        val baseline: Map<String, InstalledAppInfo?>,
+    )
+
     private val pendingInstalls = ConcurrentHashMap<String, PendingInstall>()
     private val pipelineJobs = ConcurrentHashMap<String, Job>()
+    private val watchdogJobs = ConcurrentHashMap<String, Job>()
     private val sessionApps = ConcurrentHashMap<Int, String>()
+    private val appSessions = ConcurrentHashMap<String, Int>()
+    private val archiveInfos = ConcurrentHashMap<String, ArchiveInfo>()
+    private val systemAttempts = ConcurrentHashMap<String, SystemInstallerAttempt>()
+
+    /** appIds currently routed through the system installer UI (sticky after a session fallback). */
+    private val systemInstallerMode = ConcurrentHashMap.newKeySet<String>()
+
     @Volatile
     private var receiverRegistered = false
 
@@ -101,35 +189,46 @@ class AppInstallController(
                 PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                     // Keep sessionApps[sessionId] here: the success/failure broadcast for this
                     // session arrives after the user answers the system confirmation dialog.
+                    cancelWatchdog(appId)
                     @Suppress("DEPRECATION")
                     val confirm: Intent? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
                     } else {
                         intent.getParcelableExtra(Intent.EXTRA_INTENT)
                     }
-                    _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_CONFIRM)) }
-                    if (confirm != null) {
-                        runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-                    } else {
-                        fail(appId, InstallError.INSTALL_FAILED)
+                    if (confirm == null) {
+                        handleSessionNoResponse(appId)
+                        return
                     }
+                    _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_CONFIRM)) }
+                    val started = runCatching {
+                        context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }.isSuccess
+                    if (!started) handleSessionNoResponse(appId)
                 }
                 PackageInstaller.STATUS_SUCCESS -> {
-                    sessionApps.remove(sessionId)
-                    val request = pendingInstalls.remove(appId)
-                    _sessions.update { it - appId }
-                    if (request != null) {
-                        refreshInstalled(request.packageName)
-                        _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
-                    }
+                    forgetSession(sessionId, appId, abandon = false)
+                    completeInstall(appId)
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
-                    sessionApps.remove(sessionId)
+                    forgetSession(sessionId, appId, abandon = false)
                     fail(appId, InstallError.CANCELLED)
                 }
                 else -> {
-                    sessionApps.remove(sessionId)
-                    fail(appId, InstallError.INSTALL_FAILED)
+                    forgetSession(sessionId, appId, abandon = true)
+                    cancelWatchdog(appId)
+                    val error = mapSessionFailureError(status)
+                    // Vendor session failures (blocked / generic) are often a broken session
+                    // implementation rather than a real problem with the APK: try the system
+                    // installer UI before giving up.
+                    if (error == InstallError.BLOCKED || error == InstallError.INSTALL_FAILED) {
+                        val request = pendingInstalls[appId]
+                        val path = completedApkPath(appId)
+                        if (request != null && path != null && handOffToSystemInstaller(appId, path, request)) {
+                            return
+                        }
+                    }
+                    fail(appId, error)
                 }
             }
         }
@@ -169,6 +268,9 @@ class AppInstallController(
             sha256 = asset.sha256,
         )
         pendingInstalls[app.id] = request
+        cancelWatchdog(app.id)
+        systemAttempts.remove(app.id)
+        systemInstallerMode.remove(app.id)
         _sessions.update { it - app.id }
         enqueueDownload(request)
         followDownload(app.id)
@@ -193,9 +295,9 @@ class AppInstallController(
 
     /** Re-enters the install step (e.g. after the unknown-sources permission was granted). */
     fun retryInstall(app: AppEntry) {
-        val path = downloadEngine.tasks.value[taskId(app.id)]?.takeIf { it.status == DownloadStatus.COMPLETED }?.filePath
-        if (!path.isNullOrBlank() && File(path).exists()) {
-            startSessionInstall(app.id, path)
+        val path = completedApkPath(app.id)
+        if (path != null) {
+            beginInstall(app.id, path)
         } else {
             startInstall(app)
         }
@@ -206,14 +308,47 @@ class AppInstallController(
         refreshInstalled(app.packageName)
         _resolvedPackages.value[app.id]?.let { refreshInstalled(it) }
         val session = _sessions.value[app.id] ?: return
-        if (session.phase == InstallSessionPhase.AWAITING_PERMISSION && installManager.canInstallUnknownSources()) {
-            val task = downloadEngine.tasks.value[taskId(app.id)]
-            val path = task?.filePath
-            if (task?.status == DownloadStatus.COMPLETED && !path.isNullOrBlank() && File(path).exists()) {
-                startSessionInstall(app.id, path)
-            } else {
-                _sessions.update { it - app.id }
+        when (session.phase) {
+            InstallSessionPhase.AWAITING_PERMISSION -> {
+                val path = completedApkPath(app.id)
+                if (path == null) {
+                    _sessions.update { it - app.id }
+                    return
+                }
+                if (installManager.canInstallUnknownSources()) {
+                    beginInstall(app.id, path)
+                } else {
+                    // The permission page could not grant access (or there was none). Hand the
+                    // APK to the system installer, which shows its own permission prompt.
+                    val request = pendingInstalls[app.id]
+                    val handedOff = request != null && handOffToSystemInstaller(app.id, path, request)
+                    if (!handedOff) {
+                        _sessions.update {
+                            it + (app.id to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION))
+                        }
+                    }
+                }
             }
+            InstallSessionPhase.AWAITING_SYSTEM_INSTALLER -> {
+                if (systemAttempts[app.id] == null) {
+                    _sessions.update { it - app.id }
+                    return
+                }
+                if (checkSystemInstallCompleted(app.id)) return
+                // The package may finish committing just after we resume; re-check shortly, then
+                // treat it as "came back without installing" so the buttons unlock again.
+                cancelWatchdog(app.id)
+                watchdogJobs[app.id] = scope.launch {
+                    delay(RECONCILE_DELAY_MS)
+                    watchdogJobs.remove(app.id)
+                    if (checkSystemInstallCompleted(app.id)) return@launch
+                    systemAttempts.remove(app.id)
+                    _sessions.update { it - app.id }
+                    refreshInstalled(app.packageName)
+                    _resolvedPackages.value[app.id]?.let { refreshInstalled(it) }
+                }
+            }
+            else -> Unit
         }
     }
 
@@ -254,96 +389,283 @@ class AppInstallController(
                 if (path.isNullOrBlank() || !File(path).exists()) {
                     fail(appId, InstallError.FILE_MISSING)
                 } else {
-                    startSessionInstall(appId, path)
+                    beginInstall(appId, path)
                 }
             }
         }
     }
 
-    private fun startSessionInstall(appId: String, apkPath: String) {
+    /**
+     * Entry point for an already downloaded APK. Chooses between a PackageInstaller session and
+     * the system installer UI based on the ROM profile and previous fallbacks.
+     */
+    private fun beginInstall(appId: String, apkPath: String) {
         val request = pendingInstalls[appId] ?: return
-        if (!installManager.canInstallUnknownSources()) {
-            _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION)) }
-            runCatching { context.startActivity(installManager.createUnknownSourcesSettingsIntent()) }
+        val apk = File(apkPath)
+        if (!apk.exists()) {
+            fail(appId, InstallError.FILE_MISSING)
             return
         }
-        _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.PREPARING, writeProgress = 0f)) }
-        scope.launch { writeToSession(appId, apkPath) }
+        cancelWatchdog(appId)
+        systemAttempts.remove(appId)
+        resolveApkInfo(appId, apkPath)
+
+        val canInstall = installManager.canInstallUnknownSources()
+        val preferSystem = romProfile.preferSystemInstaller || systemInstallerMode.contains(appId)
+
+        if (preferSystem) {
+            // Vendor installers handle their own permission prompts; hand the APK over directly.
+            if (handOffToSystemInstaller(appId, apkPath, request)) return
+            // No launchable system installer: fall back to the session path when allowed.
+            systemInstallerMode.remove(appId)
+            if (!canInstall) {
+                _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION)) }
+                if (!installManager.launchUnknownSourcesSettings()) {
+                    fail(appId, InstallError.INSTALLER_UNAVAILABLE)
+                }
+                return
+            }
+            writeToSession(appId, apkPath, request)
+            return
+        }
+
+        if (!canInstall) {
+            _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION)) }
+            if (!installManager.launchUnknownSourcesSettings()) {
+                // No settings screen at all: let the system installer show its own prompt.
+                if (handOffToSystemInstaller(appId, apkPath, request)) return
+                fail(appId, InstallError.INSTALLER_UNAVAILABLE)
+            }
+            return
+        }
+
+        writeToSession(appId, apkPath, request)
     }
 
-    private fun writeToSession(appId: String, apkPath: String) {
+    private fun writeToSession(appId: String, apkPath: String, request: PendingInstall) {
         val installer = context.packageManager.packageInstaller
         val apk = File(apkPath)
-        resolveApkPackage(appId, apkPath)
-        val sessionId: Int = try {
-            val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
-                setSize(apk.length())
+        _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.PREPARING, writeProgress = 0f)) }
+        scope.launch {
+            val sessionId: Int = try {
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                    setSize(apk.length())
+                }
+                installer.createSession(params)
+            } catch (_: Exception) {
+                handleSessionStartFailure(appId, apkPath, request)
+                return@launch
             }
-            installer.createSession(params)
-        } catch (_: Exception) {
-            fail(appId, InstallError.PREPARE_FAILED)
-            return
-        }
-        sessionApps[sessionId] = appId
-        var committed = false
-        try {
-            val session = installer.openSession(sessionId)
+            sessionApps[sessionId] = appId
+            appSessions[appId] = sessionId
+            var committed = false
             try {
-                val total = apk.length().coerceAtLeast(1L)
-                var copied = 0L
-                val out = session.openWrite("base.apk", 0L, apk.length())
+                val session = installer.openSession(sessionId)
                 try {
-                    apk.inputStream().use { input ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            out.write(buffer, 0, read)
-                            copied += read
-                            val progress = (copied.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-                            _sessions.update { map ->
-                                val current = map[appId]
-                                if (current?.phase == InstallSessionPhase.PREPARING) {
-                                    map + (appId to current.copy(writeProgress = progress))
-                                } else {
-                                    map
+                    val total = apk.length().coerceAtLeast(1L)
+                    var copied = 0L
+                    val out = session.openWrite("base.apk", 0L, apk.length())
+                    try {
+                        apk.inputStream().use { input ->
+                            val buffer = ByteArray(64 * 1024)
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                out.write(buffer, 0, read)
+                                copied += read
+                                val progress = (copied.toFloat() / total.toFloat()).coerceIn(0f, 1f)
+                                _sessions.update { map ->
+                                    val current = map[appId]
+                                    if (current?.phase == InstallSessionPhase.PREPARING) {
+                                        map + (appId to current.copy(writeProgress = progress))
+                                    } else {
+                                        map
+                                    }
                                 }
                             }
                         }
+                        out.flush()
+                        session.fsync(out)
+                    } finally {
+                        runCatching { out.close() }
                     }
-                    out.flush()
-                    session.fsync(out)
+                    val statusIntent = Intent(ACTION_INSTALL_RESULT).setPackage(context.packageName)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                    val sender = PendingIntent.getBroadcast(context, sessionId, statusIntent, flags).intentSender
+                    session.commit(sender)
+                    committed = true
+                    // Only move to waiting if the system has not already answered the commit.
+                    if (_sessions.value[appId]?.phase == InstallSessionPhase.PREPARING) {
+                        _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_CONFIRM)) }
+                        val targetPackage = resolvedPackages.value[appId] ?: request.packageName
+                        val timeoutMs = sessionResponseTimeoutMs(
+                            sdkInt = Build.VERSION.SDK_INT,
+                            archiveTargetSdk = archiveInfos[appId]?.targetSdk,
+                            installedBySelf = installedBySelf(targetPackage),
+                        )
+                        armSessionWatchdog(appId, timeoutMs)
+                    }
                 } finally {
-                    runCatching { out.close() }
+                    runCatching { session.close() }
                 }
-                val statusIntent = Intent(ACTION_INSTALL_RESULT).setPackage(context.packageName)
-                val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-                val sender = PendingIntent.getBroadcast(context, sessionId, statusIntent, flags).intentSender
-                session.commit(sender)
-                committed = true
-                _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_CONFIRM)) }
-            } finally {
-                runCatching { session.close() }
+            } catch (_: Exception) {
+                if (!committed) {
+                    forgetSession(sessionId, appId, abandon = true)
+                    handleSessionStartFailure(appId, apkPath, request)
+                }
             }
-        } catch (_: Exception) {
-            if (!committed) {
-                runCatching { installer.abandonSession(sessionId) }
-                sessionApps.remove(sessionId)
-                fail(appId, InstallError.PREPARE_FAILED)
+        }
+    }
+
+    /** The session could not even be created/written; try the system installer instead. */
+    private fun handleSessionStartFailure(appId: String, apkPath: String, request: PendingInstall) {
+        if (handOffToSystemInstaller(appId, apkPath, request)) return
+        fail(appId, InstallError.PREPARE_FAILED)
+    }
+
+    /**
+     * The system never showed the confirmation page or answered the committed session (known
+     * MIUI / HyperOS and Hisense VIDAA behaviour). Abandon the session and hand the APK to the
+     * system installer UI instead.
+     */
+    private fun handleSessionNoResponse(appId: String) {
+        appSessions[appId]?.let { forgetSession(it, appId, abandon = true) }
+        val request = pendingInstalls[appId]
+        if (request == null) {
+            _sessions.update { it - appId }
+            return
+        }
+        val path = completedApkPath(appId)
+        if (path == null) {
+            fail(appId, InstallError.FILE_MISSING)
+            return
+        }
+        if (handOffToSystemInstaller(appId, path, request)) return
+        fail(appId, InstallError.SYSTEM_UNRESPONSIVE)
+    }
+
+    /**
+     * Launches the system installer UI for [apkPath] and records the installed-version baseline
+     * so the return from the installer can be verified. Returns false without changing state when
+     * the installer cannot be launched.
+     */
+    private fun handOffToSystemInstaller(appId: String, apkPath: String, request: PendingInstall): Boolean {
+        val apk = File(apkPath)
+        if (!apk.exists()) return false
+        resolveApkInfo(appId, apkPath)
+        val packages = watchPackages(appId, request)
+        val baseline = packages.associateWith { installManager.getInstalledInfo(it) }
+        if (!installManager.launchSystemInstaller(apk)) return false
+        cancelWatchdog(appId)
+        systemInstallerMode.add(appId)
+        systemAttempts[appId] = SystemInstallerAttempt(packages, baseline)
+        _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_SYSTEM_INSTALLER)) }
+        return true
+    }
+
+    private fun watchPackages(appId: String, request: PendingInstall): List<String> =
+        listOfNotNull(
+            request.packageName,
+            resolvedPackages.value[appId],
+            archiveInfos[appId]?.packageName,
+        ).distinct()
+
+    /** Re-reads the installed state and completes the session when the target package changed. */
+    private fun checkSystemInstallCompleted(appId: String): Boolean {
+        val attempt = systemAttempts[appId] ?: return false
+        var changed = false
+        for (pkg in attempt.watchedPackages) {
+            val before = attempt.baseline[pkg]
+            val now = installManager.getInstalledInfo(pkg)
+            _installed.update { it + (pkg to now) }
+            if (isInstalledChange(before, now)) changed = true
+        }
+        if (changed) {
+            completeInstall(appId)
+            return true
+        }
+        return false
+    }
+
+    private fun isInstalledChange(before: InstalledAppInfo?, now: InstalledAppInfo?): Boolean {
+        if (now == null) return false
+        if (before == null) return true
+        if (now.versionCode != before.versionCode) return now.versionCode > before.versionCode
+        return !now.versionName.isNullOrBlank() &&
+            !before.versionName.isNullOrBlank() &&
+            now.versionName != before.versionName
+    }
+
+    private fun armSessionWatchdog(appId: String, timeoutMs: Long) {
+        watchdogJobs.remove(appId)?.cancel()
+        watchdogJobs[appId] = scope.launch {
+            delay(timeoutMs)
+            watchdogJobs.remove(appId)
+            if (_sessions.value[appId]?.phase == InstallSessionPhase.AWAITING_CONFIRM) {
+                handleSessionNoResponse(appId)
             }
+        }
+    }
+
+    private fun cancelWatchdog(appId: String) {
+        watchdogJobs.remove(appId)?.cancel()
+    }
+
+    private fun completeInstall(appId: String) {
+        cancelWatchdog(appId)
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        val request = pendingInstalls.remove(appId)
+        _sessions.update { it - appId }
+        if (request != null) {
+            refreshInstalled(request.packageName)
+            _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
         }
     }
 
     private fun fail(appId: String, error: InstallError) {
+        cancelWatchdog(appId)
+        systemAttempts.remove(appId)
         _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.FAILED, error = error)) }
     }
 
-    @Suppress("DEPRECATION")
-    private fun resolveApkPackage(appId: String, apkPath: String) {
-        val archivePackage = runCatching {
-            context.packageManager.getPackageArchiveInfo(apkPath, 0)?.packageName
-        }.getOrNull()
-        if (!archivePackage.isNullOrBlank() && _resolvedPackages.value[appId] != archivePackage) {
+    private fun forgetSession(sessionId: Int, appId: String, abandon: Boolean) {
+        sessionApps.remove(sessionId)
+        appSessions.remove(appId, sessionId)
+        if (abandon) {
+            runCatching { context.packageManager.packageInstaller.abandonSession(sessionId) }
+        }
+    }
+
+    private fun completedApkPath(appId: String): String? {
+        val task = downloadEngine.tasks.value[taskId(appId)] ?: return null
+        if (task.status != DownloadStatus.COMPLETED) return null
+        val path = task.filePath ?: return null
+        return path.takeIf { File(it).exists() }
+    }
+
+    private fun installedBySelf(packageName: String): Boolean = runCatching {
+        val pm = context.packageManager
+        val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            pm.getInstallSourceInfo(packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getInstallerPackageName(packageName)
+        }
+        installer == context.packageName
+    }.getOrDefault(false)
+
+    private fun resolveApkInfo(appId: String, apkPath: String) {
+        val info = runCatching {
+            context.packageManager.getPackageArchiveInfo(apkPath, 0)
+        }.getOrNull() ?: return
+        val archivePackage = info.packageName?.takeIf { it.isNotBlank() }
+        archiveInfos[appId] = ArchiveInfo(
+            packageName = archivePackage,
+            targetSdk = info.applicationInfo?.targetSdkVersion,
+        )
+        if (archivePackage != null && _resolvedPackages.value[appId] != archivePackage) {
             _resolvedPackages.update { it + (appId to archivePackage) }
         }
     }

@@ -115,9 +115,7 @@ fun UpdateScreen(
     val activeTask = taskId?.let { downloadTasks[it] }
     val taskStatus = activeTask?.status
 
-    fun openUnknownSourcesSettings() {
-        runCatching { context.startActivity(app.installManager.createUnknownSourcesSettingsIntent()) }
-    }
+    fun openUnknownSourcesSettings(): Boolean = app.installManager.launchUnknownSourcesSettings()
 
     fun openReleasePage(release: AppUpdateRelease) {
         installUiError = null
@@ -134,9 +132,7 @@ fun UpdateScreen(
     fun launchInstaller(path: String) {
         permissionHint = false
         installUiError = null
-        val launched = runCatching {
-            context.startActivity(app.installManager.createInstallIntent(File(path)))
-        }.isSuccess
+        val launched = app.installManager.launchSystemInstaller(File(path))
         if (!launched) installUiError = strings.updateInstallLaunchFailed
     }
 
@@ -168,7 +164,9 @@ fun UpdateScreen(
             permissionHint = true
             pendingPermissionInstall = true
             permissionSettingsOpened = true
-            openUnknownSourcesSettings()
+            // Without a settings screen on this ROM, hand the APK to the system installer,
+            // which shows its own permission prompt.
+            if (!openUnknownSourcesSettings()) launchInstaller(path)
             return
         }
         canInstallUnknownSources = true
@@ -207,7 +205,7 @@ fun UpdateScreen(
                 permissionHint = true
                 if (!permissionSettingsOpened) {
                     permissionSettingsOpened = true
-                    openUnknownSourcesSettings()
+                    if (!openUnknownSourcesSettings()) launchInstaller(task.filePath)
                 }
             }
         }
@@ -418,7 +416,9 @@ fun UpdateScreen(
                     withFrameNanos { }
                     withFrameNanos { }
                     val path = activeTask?.filePath
-                    if (pendingPermissionInstall && allowed &&
+                    // Whether or not the settings page granted access, hand the APK to the
+                    // system installer: it shows its own permission prompt when still needed.
+                    if (pendingPermissionInstall &&
                         activeTask?.status == DownloadStatus.COMPLETED && !path.isNullOrBlank()
                     ) {
                         pendingPermissionInstall = false

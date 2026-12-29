@@ -90,6 +90,7 @@ import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.AppVersionComparator
 import com.tvappstore.tv.install.InstallError
 import com.tvappstore.tv.install.InstallSessionPhase
+import com.tvappstore.tv.install.TvRomFamily
 import com.tvappstore.tv.ui.CompatibilityLabels
 import com.tvappstore.tv.ui.TvArtwork
 import com.tvappstore.tv.ui.components.TvActionPillButton
@@ -247,6 +248,7 @@ fun AppDetailScreen(
     val isWritingSession = sessionPhase == InstallSessionPhase.PREPARING
     val isAwaitingConfirm = sessionPhase == InstallSessionPhase.AWAITING_CONFIRM
     val isAwaitingPermission = sessionPhase == InstallSessionPhase.AWAITING_PERMISSION
+    val isAwaitingSystemInstaller = sessionPhase == InstallSessionPhase.AWAITING_SYSTEM_INSTALLER
     val installFailed = sessionPhase == InstallSessionPhase.FAILED
     val downloadFailed = downloadStatus == DownloadStatus.FAILED
 
@@ -307,6 +309,16 @@ fun AppDetailScreen(
             label = strings.installAwaitingPermission,
             progress = null,
             indeterminate = false,
+            enabled = true,
+            onClick = {
+                actionMessage = null
+                installController?.retryInstall(app)
+            },
+        )
+        isAwaitingSystemInstaller -> FlowPill(
+            label = strings.installAwaitingSystemInstaller,
+            progress = null,
+            indeterminate = true,
             enabled = true,
             onClick = {
                 actionMessage = null
@@ -381,12 +393,32 @@ fun AppDetailScreen(
         secondaryPill = null
     }
 
+    val romFamily = installController?.romProfile?.family
     val installMessage: String? = when {
         isAwaitingPermission -> strings.installPermissionHint
+        isAwaitingSystemInstaller -> when (romFamily) {
+            TvRomFamily.HUAWEI -> strings.installHintHuawei
+            TvRomFamily.YUNOS -> strings.installHintYunos
+            TvRomFamily.TCL -> strings.installHintTcl
+            TvRomFamily.SKYWORTH -> strings.installHintSkyworth
+            else -> strings.installHintSystemInstaller
+        }
         installFailed -> when (installSession?.error) {
             InstallError.FILE_MISSING -> strings.installErrorFileMissing
             InstallError.PREPARE_FAILED -> strings.installErrorPreparing
             InstallError.CANCELLED -> strings.installErrorCancelled
+            InstallError.BLOCKED -> when (romFamily) {
+                TvRomFamily.HUAWEI -> strings.installErrorBlockedHuawei
+                TvRomFamily.YUNOS -> strings.installErrorBlockedYunos
+                TvRomFamily.TCL -> strings.installErrorBlockedTcl
+                else -> strings.installErrorBlocked
+            }
+            InstallError.CONFLICT -> strings.installErrorConflict
+            InstallError.STORAGE -> strings.installErrorStorage
+            InstallError.INCOMPATIBLE -> strings.installErrorIncompatible
+            InstallError.INVALID -> strings.installErrorInvalid
+            InstallError.SYSTEM_UNRESPONSIVE -> strings.installErrorSystemUnresponsive
+            InstallError.INSTALLER_UNAVAILABLE -> strings.installErrorInstallerUnavailable
             else -> strings.installErrorFailed
         }
         downloadFailed -> {
@@ -558,7 +590,7 @@ fun AppDetailScreen(
                                 color = TvColors.CompatWarn,
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp,
-                                maxLines = 2,
+                                maxLines = 3,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.widthIn(max = 560.dp),
                             )

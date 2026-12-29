@@ -1,10 +1,13 @@
 package com.tvappstore.tv.install
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
+import android.os.StrictMode
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
@@ -15,27 +18,151 @@ data class InstalledAppInfo(
 )
 
 class InstallManager(private val context: Context) {
-    fun canInstallUnknownSources(): Boolean =
+    private companion object {
+        const val APK_MIME_TYPE = "application/vnd.android.package-archive"
+    }
+
+    /**
+     * Some vendor ROMs throw or return unexpected values from canRequestPackageInstalls, and
+     * the settings screen may not exist at all. Treat a failure as "not allowed yet"; the
+     * callers then fall back to the system installer, which shows its own prompt.
+     */
+    fun canInstallUnknownSources(): Boolean = runCatching {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.packageManager.canRequestPackageInstalls()
         } else {
             true
         }
+    }.getOrDefault(false)
 
-    fun createUnknownSourcesSettingsIntent(): Intent =
-        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
-            data = Uri.parse("package:${context.packageName}")
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    /**
+     * Settings screens that can grant "install unknown apps" (or at least get the user close).
+     * Vendor ROMs (MIUI, Hisense, Skyworth, YunOS boxes, ...) often ship a different settings
+     * layout or omit ACTION_MANAGE_UNKNOWN_APP_SOURCES entirely, so try an ordered fallback
+     * chain instead of trusting one intent.
+     */
+    fun unknownSourcesSettingsIntents(): List<Intent> = buildList {
+        val packageUri = Uri.parse("package:${context.packageName}")
+        add(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, packageUri).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        // MIUI / HyperOS app permission editor.
+        add(
+            Intent("miui.intent.action.APP_PERM_EDITOR").apply {
+                putExtra("extra_pkgname", context.packageName)
+                putExtra(Intent.EXTRA_PACKAGE_NAME, context.packageName)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_APPLICATION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+        add(
+            Intent(Settings.ACTION_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            },
+        )
+    }
+
+    /** Opens the best matching settings screen; false only when nothing can be resolved. */
+    fun launchUnknownSourcesSettings(): Boolean {
+        for (intent in unknownSourcesSettingsIntents()) {
+            if (startIfResolvable(intent)) return true
         }
+        return false
+    }
 
-    fun createInstallIntent(apkFile: File): Intent {
+    /**
+     * Hands the APK to the system package installer UI.
+     *
+     * Tried in order:
+     * 1. content:// URI via FileProvider with both ACTION_VIEW and ACTION_INSTALL_PACKAGE.
+     *    This is the path mainstream TV stores use and works on MIUI / HyperOS, TCL / FFALCON,
+     *    Hisense VIDAA/JUUI and Huawei EMUI/HarmonyOS 2-4.
+     * 2. file:// URI pointing at a copy in the app's external files dir (with the VM
+     *    FileUriExposure check relaxed). Only old Chinese ROMs that cannot read content://
+     *    URIs need this.
+     */
+    fun launchSystemInstaller(apkFile: File): Boolean {
+        if (!apkFile.exists()) return false
+        if (launchWithContentUri(apkFile)) return true
+        return launchWithFileUri(apkFile)
+    }
+
+    private fun launchWithContentUri(apkFile: File): Boolean {
         val authority = "${context.packageName}.fileprovider"
-        val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
-        return Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val apkUri = runCatching { FileProvider.getUriForFile(context, authority, apkFile) }.getOrNull()
+            ?: return false
+        for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE)) {
+            val intent = Intent(action).apply {
+                setDataAndType(apkUri, APK_MIME_TYPE)
+                clipData = ClipData.newRawUri("apk", apkUri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, context.packageName)
+            }
+            if (startIfResolvable(intent)) return true
         }
+        return false
+    }
+
+    private fun launchWithFileUri(apkFile: File): Boolean {
+        val externalDir = runCatching { context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) }.getOrNull()
+            ?: return false
+        val target = File(externalDir, apkFile.name)
+        val copied = runCatching {
+            externalDir.mkdirs()
+            if (!(target.exists() && target.length() == apkFile.length())) {
+                apkFile.inputStream().use { input ->
+                    target.outputStream().use { output -> input.copyTo(output) }
+                }
+            }
+            target.exists()
+        }.getOrDefault(false)
+        if (!copied) return false
+        // Old vendor installers only understand file:// URIs; relax the VM check for this hand-off.
+        runCatching { StrictMode.setVmPolicy(StrictMode.VmPolicy.Builder().build()) }
+        val fileUri = Uri.fromFile(target)
+        for (action in listOf(Intent.ACTION_VIEW, Intent.ACTION_INSTALL_PACKAGE)) {
+            val intent = Intent(action).apply {
+                setDataAndType(fileUri, APK_MIME_TYPE)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                putExtra(Intent.EXTRA_INSTALLER_PACKAGE_NAME, context.packageName)
+            }
+            if (startIfResolvable(intent)) return true
+        }
+        return false
+    }
+
+    private fun startIfResolvable(intent: Intent): Boolean {
+        val resolves = runCatching { intent.resolveActivity(context.packageManager) != null }
+            .getOrDefault(false)
+        if (!resolves) return false
+        return runCatching { context.startActivity(intent) }.isSuccess
     }
 
     fun getInstalledVersionCode(packageName: String): Long? = runCatching {
