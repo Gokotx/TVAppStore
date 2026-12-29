@@ -90,6 +90,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.data.recommend.HomeFeedRanker
 import com.tvappstore.tv.ui.TvArtwork
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvAppIconTile
@@ -129,13 +130,13 @@ fun HomeScreen(
 ) {
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
-    val featured = remember(apps) { apps.filter { it.featured }.ifEmpty { apps.take(3) } }
-    val editorialApps = remember(apps, featured) {
-        val heroIds = featured.map { it.id }.toSet()
-        apps.filterNot { it.id in heroIds }
-            .sortedByDescending { it.popularity.stars ?: 0 }
-            .take(6)
-    }
+    val homeFeed = remember(apps) { HomeFeedRanker.build(apps) }
+    val featured = homeFeed.hero
+    val editorialApps = homeFeed.editorial
+    val chartApps = homeFeed.charts
+    val mediaApps = homeFeed.media
+    val toolApps = homeFeed.tools
+    val allApps = homeFeed.all
     var heroIndex by remember { mutableIntStateOf(initialHeroIndex) }
     val cardFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     fun requesterFor(key: String): FocusRequester =
@@ -170,20 +171,6 @@ fun HomeScreen(
         animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
         label = "ambientGlow",
     )
-
-    val mediaApps = remember(apps) {
-        apps.filter { app ->
-            app.categories.any { it.id in setOf("video-player", "music", "iptv") }
-        }
-    }
-    val toolApps = remember(apps) {
-        apps.filter { app ->
-            app.categories.any { it.id in setOf("launcher", "file-manager", "system-tools", "browser") }
-        }
-    }
-    val chartApps = remember(apps) {
-        apps.sortedByDescending { it.popularity.stars ?: 0 }.take(6)
-    }
 
     Box(
         modifier = Modifier
@@ -237,7 +224,7 @@ fun HomeScreen(
                     if (index >= 0) Triple("tool", toolRowState, index) else null
                 }
                 targetKey.startsWith("icon_") -> {
-                    val index = apps.indexOfFirst { "icon_" + it.id == targetKey }
+                    val index = allApps.indexOfFirst { "icon_" + it.id == targetKey }
                     if (index >= 0) Triple("icon", allIconsRowState, index) else null
                 }
                 else -> null
@@ -470,10 +457,10 @@ fun HomeScreen(
             }
 
             // Shelf 5: All Apps rounded-square App Store icons
-            if (apps.isNotEmpty()) {
+            if (allApps.isNotEmpty()) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        TvSectionTitle(title = strings.shelfAll, subtitle = strings.appsCountSuffix(apps.size))
+                        TvSectionTitle(title = strings.shelfAll, subtitle = strings.appsCountSuffix(allApps.size))
                         LazyRow(
                             state = allIconsRowState,
                             contentPadding = PaddingValues(horizontal = 56.dp),
@@ -482,12 +469,12 @@ fun HomeScreen(
                                 enter = {
                                     shelfEnterRequester(
                                         "icon",
-                                        apps.firstOrNull()?.let { "icon_${it.id}" },
+                                        allApps.firstOrNull()?.let { "icon_${it.id}" },
                                     )
                                 }
                             },
                         ) {
-                            items(apps, key = { "icon_${it.id}" }) { app ->
+                            items(allApps, key = { "icon_${it.id}" }) { app ->
                                 val key = "icon_${app.id}"
                                 TvIconShelfCard(
                                     app = app,
