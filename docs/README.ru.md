@@ -188,11 +188,3 @@ TVAppStore/
 ```
 
 Текущий каталог: 583 приложения (GitHub 567, F-Droid 22), 2 250 скриншотов, суммарно 732 734 звезды и 35 623 152 загрузки.
-
-<a name="license"></a>
-
-## Лицензия и благодарности
-
-Проект распространяется под [лицензией MIT](../LICENSE). Все приложения в каталоге — открытые проекты; права и лицензии принадлежат их авторам. TVAppStore лишь обнаруживает, упорядочивает и устанавливает их, не изменяя содержимое. Спасибо за открытый код [Jellyfin](https://github.com/jellyfin/jellyfin-androidtv), [SmartTube](https://github.com/yuliskov/SmartTube), [Moonlight](https://github.com/moonlight-stream), [HaloTV](https://github.com/Null9797/halo-tv) и другим, а также F-Droid за метаданные приложений.
-
-Отзывы и проблемы: [GitHub Issues](https://github.com/Gokotx/TVAppStore/issues)

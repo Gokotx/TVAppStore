@@ -186,11 +186,3 @@ TVAppStore/
 ```
 
 目录数据当前状态：583 款应用（GitHub 567、F-Droid 22），2250 张截图，累计星标 732,734、下载 35,623,152。
-
-<a name="许可"></a>
-
-## 许可与致谢
-
-本项目使用 [MIT 许可](LICENSE)。应用目录中的所有应用均来自开源项目，版权与许可归各自作者；TVAppStore 只做发现、整理与安装，不修改任何应用内容。感谢 [Jellyfin](https://github.com/jellyfin/jellyfin-androidtv)、[SmartTube](https://github.com/yuliskov/SmartTube)、[Moonlight](https://github.com/moonlight-stream)、[HaloTV](https://github.com/Null9797/halo-tv) 等项目的开源工作，以及 F-Droid 提供的应用元数据。
-
-问题反馈与建议：[GitHub Issues](https://github.com/Gokotx/TVAppStore/issues)

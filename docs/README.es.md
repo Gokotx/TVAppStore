@@ -188,11 +188,3 @@ TVAppStore/
 ```
 
 Catálogo actual: 583 apps (GitHub 567, F-Droid 22), 2.250 capturas, 732.734 estrellas y 35.623.152 descargas en total.
-
-<a name="license"></a>
-
-## Licencia y créditos
-
-Este proyecto se distribuye bajo la [licencia MIT](../LICENSE). Todas las apps del catálogo son proyectos de código abierto; los derechos y licencias pertenecen a sus autores. TVAppStore solo las descubre, organiza e instala sin modificar su contenido. Gracias al trabajo de código abierto de [Jellyfin](https://github.com/jellyfin/jellyfin-androidtv), [SmartTube](https://github.com/yuliskov/SmartTube), [Moonlight](https://github.com/moonlight-stream), [HaloTV](https://github.com/Null9797/halo-tv) y otros, y a F-Droid por los metadatos.
-
-Comentarios e incidencias: [GitHub Issues](https://github.com/Gokotx/TVAppStore/issues)

@@ -190,11 +190,3 @@ TVAppStore/
 ```
 
 현재 카탈로그: 앱 583개(GitHub 567, F-Droid 22), 스크린샷 2,250장, 스타 합계 732,734, 다운로드 합계 35,623,152.
-
-<a name="license"></a>
-
-## 라이선스 및 크레딧
-
-본 프로젝트는 [MIT 라이선스](../LICENSE)를 따릅니다. 카탈로그의 모든 앱은 오픈소스 프로젝트이며 저작권과 라이선스는 각 저자에게 있습니다. TVAppStore는 탐색, 정리, 설치만 수행하며 어떤 앱 내용도 수정하지 않습니다. [Jellyfin](https://github.com/jellyfin/jellyfin-androidtv), [SmartTube](https://github.com/yuliskov/SmartTube), [Moonlight](https://github.com/moonlight-stream), [HaloTV](https://github.com/Null9797/halo-tv) 등 오픈소스 프로젝트와 F-Droid 메타데이터에 감사드립니다.
-
-피드백과 이슈: [GitHub Issues](https://github.com/Gokotx/TVAppStore/issues)
