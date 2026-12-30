@@ -3,6 +3,7 @@ package com.tvappstore.tv
 import android.app.Application
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
+import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import com.tvappstore.tv.data.local.TvAppStoreDatabase
 import com.tvappstore.tv.data.repository.CatalogRepository
@@ -74,6 +75,14 @@ class TvAppStoreApp : Application() {
             ImageLoader.Builder(context)
                 .components {
                     add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient }))
+                }
+                // Bound the bitmap cache explicitly: TV boxes have 4GB RAM mostly
+                // consumed by the system, so a default 25%-of-RAM cache invites
+                // low-memory jank. 24MB still holds the visible shelves' artwork.
+                .memoryCache {
+                    MemoryCache.Builder()
+                        .maxSizeBytes(24L * 1024 * 1024)
+                        .build()
                 }
                 .build()
         }

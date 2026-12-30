@@ -362,42 +362,53 @@ def main() -> int:
             if spdx in ("NOASSERTION", ""):
                 spdx = None
 
-            # Latest release (may 404 if repo has no releases)
+            # Releases (newest first): captures publish time and asset download counts together.
             releases: list[dict[str, Any]] = []
-            r_rel = client.get(f"https://api.github.com/repos/{repo_full}/releases/latest")
+            r_rel = client.get(
+                f"https://api.github.com/repos/{repo_full}/releases",
+                params={"per_page": 30},
+            )
             if r_rel.status_code == 200:
-                rel = r_rel.json()
-                apk_assets: list[dict[str, Any]] = []
-                for a in rel.get("assets") or []:
-                    fname = a.get("name") or ""
-                    if not fname.lower().endswith(".apk"):
-                        continue
-                    apk_assets.append({
-                        "url": a.get("browser_download_url"),
-                        "fileName": fname,
-                        "sizeBytes": a.get("size"),
-                        "downloadCount": normalize_download_count(a.get("download_count")),
-                        "abis": detect_abis(fname),
-                        "minSdk": None,
-                        "targetSdk": None,
-                        "sha256": parse_digest(a.get("digest")),
-                        "localSha256": None,
-                        "signingCertSha256": None,
-                        "isSplitApk": False,
-                        "hasTvBanner": None,
-                        "sourceType": "github_release",
-                    })
-                if rel.get("tag_name"):
-                    body = (rel.get("body") or "").strip()
-                    releases.append({
-                        "versionName": rel["tag_name"].lstrip("vV") or rel["tag_name"],
-                        "versionCode": None,
-                        "publishedAt": rel.get("published_at"),
-                        "changelog": body[:1200] if body else None,
-                        "prerelease": bool(rel.get("prerelease")),
-                        "releaseUrl": rel.get("html_url"),
-                        "assets": apk_assets[:24],
-                    })
+                raw_releases = r_rel.json()
+                if isinstance(raw_releases, list):
+                    for rel in raw_releases:
+                        if not isinstance(rel, dict) or rel.get("draft"):
+                            continue
+                        apk_assets: list[dict[str, Any]] = []
+                        for a in rel.get("assets") or []:
+                            fname = a.get("name") or ""
+                            if not fname.lower().endswith(".apk"):
+                                continue
+                            apk_assets.append({
+                                "url": a.get("browser_download_url"),
+                                "fileName": fname,
+                                "sizeBytes": a.get("size"),
+                                "downloadCount": normalize_download_count(a.get("download_count")),
+                                "abis": detect_abis(fname),
+                                "minSdk": None,
+                                "targetSdk": None,
+                                "sha256": parse_digest(a.get("digest")),
+                                "localSha256": None,
+                                "signingCertSha256": None,
+                                "isSplitApk": False,
+                                "hasTvBanner": None,
+                                "sourceType": "github_release",
+                            })
+                        if not rel.get("tag_name") or not apk_assets:
+                            continue
+                        body = (rel.get("body") or "").strip()
+                        releases.append({
+                            "versionName": rel["tag_name"].lstrip("vV") or rel["tag_name"],
+                            "versionCode": None,
+                            "publishedAt": rel.get("published_at"),
+                            "changelog": body[:1200] if body else None,
+                            "prerelease": bool(rel.get("prerelease")),
+                            "releaseUrl": rel.get("html_url"),
+                            "assets": apk_assets[:24],
+                        })
+                        if len(releases) >= 10:
+                            break
+                    releases.sort(key=lambda item: item.get("publishedAt") or "", reverse=True)
 
             # Real AndroidManifest.xml via raw.githubusercontent.com (best-effort)
             manifest_text = None
@@ -508,8 +519,8 @@ def main() -> int:
                 },
                 "featured": bool(spec.get("featured")),
                 "reviewStatus": "approved",
-                # Repository last push time only; never fall back to the fetch time.
-                "updatedAt": repo.get("pushed_at"),
+                # Publish time of the newest release package; repo push time only as fallback.
+                "updatedAt": (releases[0].get("publishedAt") if releases else None) or repo.get("pushed_at"),
             }
             apps.append(app_entry)
             apk_count = len(releases[0]["assets"]) if releases else 0

@@ -1,5 +1,6 @@
 package com.tvappstore.tv.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
@@ -80,6 +84,22 @@ fun CategoryScreen(
     val categoriesTabFocus = topTabFocusRequester ?: internalCategoriesTabFocus
     val selectedCategoryFocus = selectedCategoryFocusOverride ?: internalSelectedCategoryFocus
     var didAutoFocusTopNav by remember { mutableStateOf(false) }
+
+    // When scrolled down, Back first returns to the top of the list (and focuses the
+    // category pills); only at the top does Back leave the page.
+    val listAtTop by remember(listState) {
+        derivedStateOf {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+    }
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = !listAtTop) {
+        scope.launch {
+            listState.animateScrollToItem(0)
+            runCatching { selectedCategoryFocus.requestFocus() }
+        }
+    }
+
     val filtered = remember(apps, selected) {
         if (selected == "all") apps
         else apps.filter { app -> app.categories.any { it.id == selected } }
@@ -92,8 +112,15 @@ fun CategoryScreen(
     // Returning from a detail page must land on the exact app card that was opened.
     // The row may have been recycled while the detail page was open, so bring it
     // back into view first and then focus the card once it has been laid out.
+    // Clicking a card updates the hoisted restore key; skip the restore pass while the
+    // detail page is opening so the grid does not scroll first.
+    var openingFocusKey by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(restoreFocusKey, filtered) {
         val targetKey = restoreFocusKey ?: return@LaunchedEffect
+        if (targetKey == openingFocusKey) {
+            onFocusRestored()
+            return@LaunchedEffect
+        }
         val index = filtered.indexOfFirst { it.id == targetKey }
         val targetItemIndex = if (index >= 0) 3 + index / 3 else -1
         if (targetItemIndex >= 0) {
@@ -151,6 +178,7 @@ fun CategoryScreen(
                     TvPillButton(
                         label = label,
                         primary = selected == id,
+                        selected = selected == id,
                         compact = true,
                         onFocused = { if (selected != id) onSelectCategory(id) },
                         onClick = { onSelectCategory(id) },
@@ -188,6 +216,7 @@ fun CategoryScreen(
                         app = app,
                         width = null,
                         onClick = {
+                            openingFocusKey = app.id
                             onRememberFocusKey(app.id)
                             onAppClick(app.id)
                         },

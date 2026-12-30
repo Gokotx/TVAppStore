@@ -1,5 +1,6 @@
 package com.tvappstore.tv.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import com.tvappstore.tv.data.model.CompatibilityLevel
 import com.tvappstore.tv.ui.i18n.AppLanguage
@@ -184,6 +185,7 @@ object CompatibilityLabels {
         }
     }
 
+    @Composable
     fun color(level: CompatibilityLevel): Color = when (level) {
         CompatibilityLevel.T1, CompatibilityLevel.T2 -> TvColors.CompatGood
         CompatibilityLevel.T3, CompatibilityLevel.T4 -> TvColors.CompatWarn

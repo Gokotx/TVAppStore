@@ -1,5 +1,6 @@
 package com.tvappstore.tv.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,9 +21,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.launch
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
@@ -68,6 +72,21 @@ fun SearchScreen(
     val searchTabFocus = topTabFocusRequester ?: internalSearchTabFocus
     val searchInputFocus = searchInputFocusOverride ?: internalSearchInputFocus
     var didAutoFocusTopNav by remember { mutableStateOf(false) }
+
+    // When scrolled down, Back first returns to the top of the results (and focuses the
+    // search box); only at the top does Back leave the page.
+    val listAtTop by remember(listState) {
+        derivedStateOf {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+    }
+    val scope = rememberCoroutineScope()
+    BackHandler(enabled = !listAtTop) {
+        scope.launch {
+            listState.animateScrollToItem(0)
+            runCatching { searchInputFocus.requestFocus() }
+        }
+    }
 
     LazyColumn(
         state = listState,

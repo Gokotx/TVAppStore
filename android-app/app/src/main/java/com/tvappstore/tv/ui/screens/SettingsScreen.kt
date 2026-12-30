@@ -36,21 +36,25 @@ import com.tvappstore.tv.ui.components.TvAppStoreLogoMark
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvJellyTabBar
 import com.tvappstore.tv.ui.components.TvPillButton
-import com.tvappstore.tv.ui.components.haloGlassPlate
+import com.tvappstore.tv.ui.components.tvGlassPlate
 import com.tvappstore.tv.ui.i18n.AppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.theme.AppThemeMode
 import com.tvappstore.tv.ui.theme.TvColors
 
 @Composable
 fun SettingsScreen(
     currentLanguage: AppLanguage,
     onSelectLanguage: (AppLanguage) -> Unit,
+    currentThemeMode: AppThemeMode,
+    onSelectThemeMode: (AppThemeMode) -> Unit,
     onOpenUpdate: () -> Unit,
     onBack: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
     val firstFocus = remember { FocusRequester() }
     val selectedLanguageFocus = remember { FocusRequester() }
+    val selectedThemeFocus = remember { FocusRequester() }
 
     LaunchedEffect(Unit) {
         runCatching { firstFocus.requestFocus() }
@@ -68,7 +72,7 @@ fun SettingsScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF0A84FF).copy(alpha = 0.14f),
+                            TvColors.Primary.copy(alpha = 0.12f),
                             Color.Transparent,
                         ),
                         radius = 1000f,
@@ -127,8 +131,8 @@ fun SettingsScreen(
                                 .shadow(
                                     elevation = 28.dp,
                                     shape = RoundedCornerShape(28.dp),
-                                    ambientColor = Color(0xFF0A84FF).copy(alpha = 0.45f),
-                                    spotColor = Color(0xFF0A84FF).copy(alpha = 0.45f),
+                                    ambientColor = TvColors.Primary.copy(alpha = 0.45f),
+                                    spotColor = TvColors.Primary.copy(alpha = 0.45f),
                                 ),
                         ) {
                             TvAppStoreLogoMark(size = 112.dp)
@@ -174,7 +178,8 @@ fun SettingsScreen(
                     ) {
                         SettingsGroup(header = strings.sectionLanguage) {
                             SettingsRow(title = strings.languageLabel) {
-                                // Exact same Jelly Sliding Tab Bar style as Home top navigation
+                                // Exact same Jelly Sliding Tab Bar style as Home top navigation.
+                                // Focus moves only highlight a tab; the selection changes on Enter/click.
                                 TvJellyTabBar(
                                     options = listOf(
                                         AppLanguage.EN to AppLanguage.EN.displayName,
@@ -182,9 +187,32 @@ fun SettingsScreen(
                                     ),
                                     selected = currentLanguage,
                                     onSelect = onSelectLanguage,
-                                    autoSelectOnFocus = true,
+                                    autoSelectOnFocus = false,
                                     compact = true,
                                     activeFocusRequester = selectedLanguageFocus,
+                                    downFocusRequester = selectedThemeFocus,
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 20.dp)
+                                    .height(0.6.dp)
+                                    .background(TvColors.Divider),
+                            )
+                            SettingsRow(title = strings.themeLabel) {
+                                TvJellyTabBar(
+                                    options = listOf(
+                                        AppThemeMode.DARK to strings.themeDark,
+                                        AppThemeMode.LIGHT to strings.themeLight,
+                                        AppThemeMode.AUTO to strings.themeAuto,
+                                    ),
+                                    selected = currentThemeMode,
+                                    onSelect = onSelectThemeMode,
+                                    autoSelectOnFocus = false,
+                                    compact = true,
+                                    activeFocusRequester = selectedThemeFocus,
+                                    upFocusRequester = selectedLanguageFocus,
                                 )
                             }
                         }
@@ -194,7 +222,7 @@ fun SettingsScreen(
                             SettingsRow(title = strings.appNameLabel) {
                                 Text(
                                     text = "TVAppStore",
-                                    color = Color.White,
+                                    color = TvColors.OnSurface,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -209,7 +237,7 @@ fun SettingsScreen(
                             SettingsRow(title = strings.versionLabel) {
                                 Text(
                                     text = "v" + BuildConfig.VERSION_NAME,
-                                    color = Color.White,
+                                    color = TvColors.OnSurface,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Medium,
                                 )
@@ -239,12 +267,12 @@ private fun SettingsGroup(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .haloGlassPlate(
+                .tvGlassPlate(
                     shape = RoundedCornerShape(18.dp),
-                    ambientTint = Color(0xFF0A84FF),
-                    baseDarkColor = Color(0xFF121620),
-                    baseAlpha = 0.32f,
-                    tintStrength = 0.12f,
+                    ambientTint = TvColors.Primary,
+                    baseColor = TvColors.GlassPanelBase,
+                    baseAlpha = TvColors.GlassPanelAlpha,
+                    tintStrength = 0.08f,
                     borderWidth = 0.75.dp,
                     elevation = 0.dp,
                 ),
@@ -268,7 +296,7 @@ private fun SettingsRow(
     ) {
         Text(
             text = title,
-            color = Color(0xFFF5F5F7),
+            color = TvColors.OnSurface,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
             modifier = Modifier.weight(1f),

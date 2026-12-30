@@ -91,10 +91,16 @@ FASTLANE_SHOTS = [
     for kind in ("tvScreenshots", "phoneScreenshots")
     for i in range(1, 5)
 ]
+# Standard fastlane files (tvBanner.png / featureGraphic.png) and the variant where
+# those names are directories holding numbered images.
 FASTLANE_BANNERS = [
-    f"fastlane/metadata/android/en-US/images/{kind}/{i}.png"
-    for kind in ("featureGraphic", "tvBanner")
-    for i in range(1, 3)
+    "fastlane/metadata/android/en-US/images/tvBanner.png",
+    "fastlane/metadata/android/en-US/images/featureGraphic.png",
+    *[
+        f"fastlane/metadata/android/en-US/images/{kind}/{i}.png"
+        for kind in ("tvBanner", "featureGraphic")
+        for i in range(1, 3)
+    ],
 ]
 
 

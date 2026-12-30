@@ -64,7 +64,7 @@ import com.tvappstore.tv.download.DownloadTask
 import com.tvappstore.tv.ui.components.TvAppStoreLogoMark
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvPillButton
-import com.tvappstore.tv.ui.components.haloGlassPlate
+import com.tvappstore.tv.ui.components.tvGlassPlate
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.TvColors
 import com.tvappstore.tv.update.AppUpdateRelease
@@ -76,8 +76,6 @@ import java.io.File
 import java.util.Locale
 
 private const val SELF_UPDATE_APP_ID = "com.tvappstore.tv"
-private val UpdateAccent = Color(0xFF64D2FF)
-private val UpdateWarning = Color(0xFFFF9F0A)
 
 /**
  * Full-screen tvOS "Software Update" style page.
@@ -265,12 +263,12 @@ fun UpdateScreen(
                 UpdateCheckError.HTTP -> strings.updateCheckHttpError(result.httpCode ?: 0)
                 UpdateCheckError.INVALID_RESPONSE -> strings.updateCheckInvalid
             }
-            subtitleColor = UpdateWarning
+            subtitleColor = TvColors.CompatWarn
             showNotes = false
         }
         updateRelease != null -> {
             eyebrow = strings.updatePageTitle
-            eyebrowColor = UpdateAccent
+            eyebrowColor = TvColors.AccentCool
             title = "v" + updateRelease.versionName
             showNotes = activeTask == null || taskStatus == DownloadStatus.CANCELLED
             when {
@@ -280,7 +278,7 @@ fun UpdateScreen(
                 }
                 taskStatus == DownloadStatus.FAILED -> {
                     subtitle = downloadErrorText ?: strings.updateDownloadFailed
-                    subtitleColor = UpdateWarning
+                    subtitleColor = TvColors.CompatWarn
                 }
                 isDownloading -> {
                     subtitle = strings.updateDownloadingStage
@@ -292,7 +290,7 @@ fun UpdateScreen(
                 }
                 updateRelease.apkAsset == null -> {
                     subtitle = strings.updateNoApk
-                    subtitleColor = UpdateWarning
+                    subtitleColor = TvColors.CompatWarn
                 }
                 else -> {
                     subtitle = strings.updateAvailableSubtitle(BuildConfig.VERSION_NAME)
@@ -448,8 +446,8 @@ fun UpdateScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            Color(0xFF0A84FF).copy(alpha = 0.20f),
-                            Color(0xFF0A84FF).copy(alpha = 0.05f),
+                            TvColors.Primary.copy(alpha = 0.20f),
+                            TvColors.Primary.copy(alpha = 0.05f),
                             Color.Transparent,
                         ),
                         radius = 860f,
@@ -507,8 +505,8 @@ fun UpdateScreen(
                                 .background(
                                     Brush.radialGradient(
                                         colors = listOf(
-                                            Color(0xFF0A84FF).copy(alpha = 0.42f),
-                                            Color(0xFF0A84FF).copy(alpha = 0.10f),
+                                            TvColors.Primary.copy(alpha = 0.42f),
+                                            TvColors.Primary.copy(alpha = 0.10f),
                                             Color.Transparent,
                                         ),
                                     ),
@@ -520,8 +518,8 @@ fun UpdateScreen(
                             modifier = Modifier.shadow(
                                 elevation = 22.dp,
                                 shape = RoundedCornerShape(16.dp),
-                                ambientColor = Color(0xFF0A84FF).copy(alpha = 0.55f),
-                                spotColor = Color(0xFF0A84FF).copy(alpha = 0.55f),
+                                ambientColor = TvColors.Primary.copy(alpha = 0.55f),
+                                spotColor = TvColors.Primary.copy(alpha = 0.55f),
                             ),
                         )
                     }
@@ -578,12 +576,12 @@ fun UpdateScreen(
                                 .padding(top = 18.dp)
                                 .widthIn(max = 620.dp)
                                 .fillMaxWidth()
-                                .haloGlassPlate(
+                                .tvGlassPlate(
                                     shape = RoundedCornerShape(20.dp),
-                                    ambientTint = Color(0xFF0A84FF),
-                                    baseDarkColor = Color(0xFF10141C),
-                                    baseAlpha = 0.44f,
-                                    tintStrength = 0.08f,
+                                    ambientTint = TvColors.Primary,
+                                    baseColor = TvColors.GlassCardBase,
+                                    baseAlpha = TvColors.GlassCardAlpha,
+                                    tintStrength = 0.06f,
                                     borderWidth = 0.75.dp,
                                     elevation = 0.dp,
                                 )
@@ -608,7 +606,7 @@ fun UpdateScreen(
                                             .padding(top = 7.dp)
                                             .size(4.dp)
                                             .clip(CircleShape)
-                                            .background(UpdateAccent),
+                                            .background(TvColors.AccentCool),
                                     )
                                     Text(
                                         text = line,
@@ -723,7 +721,7 @@ fun UpdateScreen(
                     if (footerMessage != null) {
                         Text(
                             text = footerMessage,
-                            color = UpdateWarning,
+                            color = TvColors.CompatWarn,
                             fontSize = 12.sp,
                             lineHeight = 17.sp,
                             fontWeight = FontWeight.Medium,
@@ -747,12 +745,14 @@ private fun CapsuleProgressBar(
     modifier: Modifier = Modifier,
 ) {
     val clamped = progress.coerceIn(0f, 1f)
+    val trackColor = TvColors.ProgressTrack
+    val fillColor = TvColors.ProgressFill
     Canvas(modifier = modifier) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(color = Color.White.copy(alpha = 0.16f), cornerRadius = radius)
+        drawRoundRect(color = trackColor, cornerRadius = radius)
         if (clamped > 0f) {
             drawRoundRect(
-                color = Color(0xFFF5F5F7),
+                color = fillColor,
                 size = Size(maxOf(size.width * clamped, size.height), size.height),
                 cornerRadius = radius,
             )
@@ -771,16 +771,18 @@ private fun IndeterminateCapsuleBar(modifier: Modifier = Modifier) {
         ),
         label = "updateIndeterminateHead",
     )
+    val trackColor = TvColors.ProgressTrack
+    val fillColor = TvColors.ProgressFill
     Canvas(modifier = modifier) {
         val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(color = Color.White.copy(alpha = 0.16f), cornerRadius = radius)
+        drawRoundRect(color = trackColor, cornerRadius = radius)
         val segmentWidth = size.width * 0.36f
         val startX = -segmentWidth + (size.width + segmentWidth) * head
         val visibleLeft = startX.coerceAtLeast(0f)
         val visibleRight = (startX + segmentWidth).coerceAtMost(size.width)
         if (visibleRight > visibleLeft) {
             drawRoundRect(
-                color = Color(0xFFF5F5F7),
+                color = fillColor,
                 topLeft = Offset(visibleLeft, 0f),
                 size = Size(visibleRight - visibleLeft, size.height),
                 cornerRadius = radius,

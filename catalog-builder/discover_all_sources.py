@@ -20,12 +20,14 @@ Usage (when ready to crawl):
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import os
 import re
 import sys
+import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -266,81 +268,300 @@ def _is_owner_sibling(item: dict[str, Any]) -> bool:
     return has_tv_hint(item) or stars >= 10
 
 
+STAR_BUCKETS: tuple[tuple[int, int | None], ...] = (
+    (0, 0),
+    (1, 4),
+    (5, 19),
+    (20, 99),
+    (100, 499),
+    (500, 999),
+    (1000, 4999),
+    (5000, 9999),
+    (10000, None),
+)
+
+
+def _with_search_scope(query: str, cutoff_date: str) -> str:
+    """Exclude archived and abandoned repositories at search time (saves result slots)."""
+    scoped = query.strip()
+    if "archived:" not in scoped.lower():
+        scoped = f"{scoped} archived:false"
+    if "pushed:" not in scoped.lower():
+        scoped = f"{scoped} pushed:>{cutoff_date}"
+    return scoped
+
+
+def _keyword_query(keyword: str) -> str:
+    term = keyword.strip()
+    if not term:
+        return ""
+    if "android" in term.lower():
+        return f"{term} in:name,description"
+    return f"{term} android in:name,description"
+
+
 def discover_github_candidates(
     client: httpx.Client,
     keywords: list[str],
     topics: list[str],
-    per_page: int = 30,
-    max_pages: int = 2,
+    per_page: int = 100,
+    max_pages: int = 10,
     *,
     extra_queries: list[str] | None = None,
     owners: list[str] | None = None,
     search_interval: float = 2.1,
     expand_owners: bool = True,
+    search_workers: int = 4,
 ) -> list[dict[str, Any]]:
     """Discover candidate repos across GitHub Topics, keywords, raw queries and owner siblings.
 
     - topic:{t} for every configured topic (catches repos tagged android-tv-app etc.);
-    - keyword queries (English) and verbatim extra_queries (Chinese, readme search);
+    - keyword queries (English) and verbatim extra_queries (Chinese, readme/manifest search);
     - owner/org expansion: list the public repos of TV app owners and add active,
       non-fork siblings (a studio's other apps often carry no English keyword at all).
 
-    Requests are paced under the GitHub Search rate limit (30/min authenticated).
+    GitHub Search caps each query at 1000 results and sorts by stars. Broad queries are split
+    into star buckets (recursively when a bucket is still over the cap) so mid- and low-star
+    projects are not silently cut off. Several queries run concurrently, but a single shared
+    pacer spaces every request by search_interval so the total rate stays under the 30/min
+    Search limit while network latency no longer wastes most of the quota.
     """
     found: dict[str, dict[str, Any]] = {}
-    queries = [f"topic:{t}" for t in topics]
-    queries += [kw if "android" in kw.lower() else f"{kw} android" for kw in keywords]
-    queries += [q.strip() for q in (extra_queries or []) if q.strip()]
+    # (query, bounded): only broad keyword queries use the bounded star-bucket walk;
+    # topics (including the tvappstore opt-in topic), README/manifest high-signal
+    # queries and Chinese queries are paginated in full.
+    queries: list[tuple[str, bool]] = []
+    seen_queries: set[str] = set()
+    for topic in topics:
+        q = f"topic:{str(topic).strip()}"
+        if q not in seen_queries:
+            seen_queries.add(q)
+            queries.append((q, False))
+    for kw in keywords:
+        q = _keyword_query(kw)
+        if q and q not in seen_queries:
+            seen_queries.add(q)
+            queries.append((q, True))
+    for raw in extra_queries or []:
+        q = str(raw).strip()
+        if q and q not in seen_queries:
+            seen_queries.add(q)
+            queries.append((q, False))
+
+    cutoff_date = (datetime.now(timezone.utc) - timedelta(days=MAX_STALE_DAYS)).date().isoformat()
     skipped_stale = 0
     searched = 0
+    total_hits = 0
     rate_limited = False
     last_request = 0.0
+    blocked_until = 0.0
+    state_lock = threading.Lock()
+    pace_lock = threading.Lock()
+    page_limit = max(1, per_page * max_pages)
 
     def pace() -> None:
         nonlocal last_request
-        wait = search_interval - (time.time() - last_request)
-        if wait > 0:
-            time.sleep(wait)
-        last_request = time.time()
+        while True:
+            with pace_lock:
+                now = time.time()
+                wait = max(last_request + search_interval - now, blocked_until - now)
+                if wait <= 0:
+                    last_request = now
+                    return
+            time.sleep(min(wait, 2.0))
 
-    for query in queries:
-        if rate_limited:
-            break
-        for page in range(1, max_pages + 1):
-            url = f"{GITHUB_API}/search/repositories"
-            params = {"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page}
+    def fetch_page(query: str, page: int) -> dict[str, Any] | None:
+        nonlocal searched, rate_limited, blocked_until
+        url = f"{GITHUB_API}/search/repositories"
+        params = {"q": query, "sort": "stars", "order": "desc", "per_page": per_page, "page": page}
+        for attempt in range(1, 4):
+            if rate_limited:
+                return None
             pace()
-            resp = client.get(url, params=params, timeout=25.0)
-            searched += 1
-            if resp.status_code == 403 and resp.headers.get("x-ratelimit-remaining") == "0":
+            try:
+                resp = client.get(url, params=params, timeout=25.0)
+            except httpx.HTTPError:
+                if attempt < 3:
+                    time.sleep(min(4 * attempt, 12))
+                    continue
+                return None
+            with state_lock:
+                searched += 1
+                current_searched = searched
+            if resp.status_code == 200:
+                try:
+                    data = resp.json()
+                except ValueError:
+                    return None
+                return data if isinstance(data, dict) else None
+            if resp.status_code in (403, 429):
+                remaining = resp.headers.get("x-ratelimit-remaining")
                 reset = resp.headers.get("x-ratelimit-reset")
-                wait_s = max(1, int(reset) - int(time.time()) + 2) if reset else 65
-                if wait_s <= 95:
-                    print(f"[github] search rate limit reached on query={query!r}, waiting {wait_s}s ...", flush=True)
-                    time.sleep(wait_s)
-                    last_request = time.time()
-                    resp = client.get(url, params=params, timeout=25.0)
+                retry_after = resp.headers.get("retry-after")
+                if resp.status_code == 429 or remaining == "0":
+                    wait_s = (
+                        max(1, int(reset) - int(time.time()) + 2)
+                        if reset and str(reset).isdigit()
+                        else 65
+                    )
                 else:
-                    print(f"[github] search rate limit reached (reset in {wait_s}s); search paused after {searched} requests", flush=True)
+                    wait_s = int(retry_after) if retry_after and str(retry_after).isdigit() else 60
+                if wait_s <= 120 and attempt < 3 and not rate_limited:
+                    with pace_lock:
+                        blocked_until = max(blocked_until, time.time() + wait_s)
+                    print(f"[github] rate limited ({resp.status_code}); search workers wait {wait_s}s ...", flush=True)
+                    continue
+                with state_lock:
                     rate_limited = True
-                    break
-            if resp.status_code == 403:
-                print(f"[github] rate limited on query={query!r}, stopping search loop.", flush=True)
-                rate_limited = True
+                print(
+                    f"[github] rate limit not recoverable (wait {wait_s}s); pausing after {current_searched} requests",
+                    flush=True,
+                )
+                return None
+            if resp.status_code == 422:
+                return {"total_count": 0, "items": []}
+            print(f"[github] search HTTP {resp.status_code} on {query!r}", flush=True)
+            return None
+        return None
+
+    def process_items(items: list[dict[str, Any]]) -> None:
+        nonlocal skipped_stale, total_hits
+        for item in items:
+            full_name = str(item.get("full_name") or "")
+            if not full_name:
+                continue
+            # Abandoned projects are not worth crawling at all: no release, no users.
+            if is_stale(item.get("pushed_at") or item.get("updated_at")):
+                with state_lock:
+                    total_hits += 1
+                    skipped_stale += 1
+                continue
+            cand = candidate_from_repo(item)
+            with state_lock:
+                total_hits += 1
+                found[full_name.lower()] = cand
+
+    def consume_pages(
+        query: str,
+        first_data: dict[str, Any],
+        total: int,
+        budget: list[int] | None = None,
+    ) -> None:
+        process_items(first_data.get("items") or [])
+        if total <= per_page:
+            return
+        if total > page_limit:
+            pages = max_pages
+        else:
+            pages = min(max_pages, (total + per_page - 1) // per_page)
+        for page in range(2, pages + 1):
+            if rate_limited:
+                return
+            if budget is not None:
+                if budget[0] <= 0:
+                    return
+                budget[0] -= 1
+            data = fetch_page(query, page)
+            if not data:
                 break
-            resp.raise_for_status()
-            items = resp.json().get("items", [])
+            items = data.get("items") or []
             if not items:
                 break
-            for item in items:
-                full_name = item["full_name"]
-                # Abandoned projects are not worth crawling at all: no release, no users.
-                if is_stale(item.get("pushed_at") or item.get("updated_at")):
-                    skipped_stale += 1
-                    continue
-                found[full_name.lower()] = candidate_from_repo(item)
+            process_items(items)
             if len(items) < per_page:
                 break
+
+    def budget_left(budget: list[int] | None) -> bool:
+        return budget is None or budget[0] > 0
+
+    def collect_star_bucket(
+        base_query: str,
+        lo: int,
+        hi: int | None,
+        depth: int,
+        budget: list[int] | None,
+    ) -> None:
+        if rate_limited or not budget_left(budget):
+            return
+        if hi is None:
+            star_condition = f"stars:>={lo}"
+        elif lo == hi:
+            star_condition = f"stars:{lo}"
+        else:
+            star_condition = f"stars:{lo}..{hi}"
+        query = f"{base_query} {star_condition}"
+        if budget is not None:
+            budget[0] -= 1
+        first_data = fetch_page(query, 1)
+        if not first_data:
+            return
+        total = int(first_data.get("total_count") or 0)
+        if (
+            depth < 8
+            and total > page_limit
+            and hi is not None
+            and lo < hi
+            and budget_left(budget)
+        ):
+            mid = (lo + hi) // 2
+            collect_star_bucket(base_query, lo, mid, depth + 1, budget)
+            collect_star_bucket(base_query, mid + 1, hi, depth + 1, budget)
+            return
+        consume_pages(query, first_data, total, budget)
+
+    def collect_query(raw_query: str, bounded: bool) -> None:
+        if rate_limited:
+            return
+        query = _with_search_scope(raw_query, cutoff_date)
+        first_data = fetch_page(query, 1)
+        if not first_data:
+            return
+        total = int(first_data.get("total_count") or 0)
+        if total > page_limit and "stars:" not in query.lower():
+            # Broad keyword queries can match tens of thousands of repos. Walk star buckets
+            # from high to low with a bounded page budget so popular/mid-star projects are
+            # reached without crawling the whole phone-app long tail. Topics, README/manifest
+            # evidence and Chinese queries are paginated in full instead.
+            if bounded:
+                budget_pages = max(1, max_pages) * 3
+                budget: list[int] | None = [budget_pages]
+                note = f"budget {budget_pages * per_page} results"
+            else:
+                budget = None
+                note = "full coverage"
+            print(
+                f"[github] {total} results for {query!r}; splitting by stars ({note}) ...",
+                flush=True,
+            )
+            for lo, hi in reversed(STAR_BUCKETS):
+                collect_star_bucket(query, lo, hi, 1, budget)
+                if rate_limited or not budget_left(budget):
+                    break
+            return
+        consume_pages(query, first_data, total, budget=None)
+
+    def run_query(item: tuple[str, bool]) -> None:
+        query, bounded = item
+        if rate_limited:
+            return
+        collect_query(query, bounded)
+        with state_lock:
+            snapshot = (searched, total_hits, len(found))
+        print(
+            f"[github] pages={snapshot[0]} hits={snapshot[1]} candidates={snapshot[2]} last={query[:90]}",
+            flush=True,
+        )
+
+    workers = max(1, min(search_workers, len(queries) or 1))
+    if workers == 1:
+        for query in queries:
+            if rate_limited:
+                break
+            run_query(query)
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+            list(pool.map(run_query, queries))
+        print(f"[github] search finished: {searched} requests, {len(found)} candidates", flush=True)
 
     # Owner / organisation expansion.
     if expand_owners:
@@ -441,7 +662,7 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Full multi-source Android TV catalog discovery runner")
     p.add_argument("--dry-run", action="store_true", help="Print configured sources and plan without crawling")
     p.add_argument("--output", type=Path, default=BUILDER_DIR / "output" / "catalog.json")
-    p.add_argument("--max-pages", type=int, default=2, help="Max GitHub Search pages per keyword/topic")
+    p.add_argument("--max-pages", type=int, default=10, help="Max GitHub Search pages (100 results each) per query/star bucket")
     return p.parse_args()
 
 
@@ -452,6 +673,7 @@ def main() -> int:
     keywords = list(keywords_cfg.get("keywords") or ["android tv", "leanback", "google tv", "fire tv"])
     topics = list(keywords_cfg.get("topics") or ["android-tv", "leanback", "google-tv", "fire-tv"])
     extra_queries = [str(q) for q in (keywords_cfg.get("extra_queries") or [])]
+    extra_queries += [str(q) for q in (keywords_cfg.get("high_signal_queries") or [])]
 
     # Owners of apps already in the catalog: their other public repos are checked too.
     catalog_owners: list[str] = []
@@ -476,6 +698,7 @@ def main() -> int:
             "githubExtraQueries": extra_queries,
             "catalogOwners": len(catalog_owners),
             "maxPagesPerQuery": args.max_pages,
+            "searchScope": f"archived:false pushed:>{MAX_STALE_DAYS}d",
             "enrichment": ["readme_intro", "manifest_permissions", "tv_screenshot_filter", "tv_compatibility_filter", "remote_media_head_check"],
             "output": str(args.output),
         }, ensure_ascii=False, indent=2))
@@ -507,17 +730,41 @@ def main() -> int:
                 fallback_url=fd_cfg.get("fallback_index_url"),
             )
 
-    print(f"Discovered candidates: GitHub={len(gh_items)}, F-Droid={len(fd_items)}")
+    print(f"Discovered candidates this run: GitHub={len(gh_items)}, F-Droid={len(fd_items)}")
     cand_path = BUILDER_DIR / "output" / "discovered_candidates.json"
     cand_path.parent.mkdir(parents=True, exist_ok=True)
+    # Merge with the previous candidate index so an interrupted/rate-limited run never drops
+    # repositories that were already discovered by earlier search batches.
+    merged: dict[tuple[str, str], dict[str, Any]] = {}
+    if cand_path.exists():
+        try:
+            previous = json.loads(cand_path.read_text(encoding="utf-8"))
+            for item in previous.get("candidates") or []:
+                if not isinstance(item, dict):
+                    continue
+                if item.get("source") == "github" and item.get("repoFullName"):
+                    merged[("github", str(item["repoFullName"]).lower())] = item
+                elif item.get("source") == "fdroid" and item.get("packageName"):
+                    merged[("fdroid", str(item["packageName"]).lower())] = item
+        except (OSError, ValueError):
+            merged = {}
+    for item in gh_items:
+        merged[("github", str(item.get("repoFullName") or "").lower())] = item
+    for item in fd_items:
+        merged[("fdroid", str(item.get("packageName") or "").lower())] = item
+    all_candidates = list(merged.values())
+    github_count = sum(1 for c in all_candidates if c.get("source") == "github")
+    fdroid_count = sum(1 for c in all_candidates if c.get("source") == "fdroid")
     payload = {
         "discoveredAt": datetime.now(timezone.utc).isoformat(),
-        "githubCount": len(gh_items),
-        "fdroidCount": len(fd_items),
-        "candidates": gh_items + fd_items,
+        "lastRunGithubCount": len(gh_items),
+        "lastRunFdroidCount": len(fd_items),
+        "githubCount": github_count,
+        "fdroidCount": fdroid_count,
+        "candidates": all_candidates,
     }
     cand_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Saved candidate index to {cand_path}")
+    print(f"Saved candidate index to {cand_path} (GitHub={github_count}, F-Droid={fdroid_count}, total={len(all_candidates)})")
     return 0
 
 

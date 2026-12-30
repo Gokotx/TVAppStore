@@ -37,7 +37,12 @@ DEFAULT_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "
 
 sys.path.insert(0, str(BUILDER_DIR))
 from apk_remote import read_remote_apk_metadata  # noqa: E402
-from download_stats import apply_download_total, normalize_download_count  # noqa: E402
+from download_stats import (  # noqa: E402
+    MIN_DOWNLOADS,
+    app_below_min_downloads,
+    apply_download_total,
+    normalize_download_count,
+)
 from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
@@ -192,24 +197,54 @@ def match_live_release(existing: dict[str, Any], live_releases: list[dict[str, A
     return None
 
 
+def latest_release_published_at(app: dict[str, Any]) -> str | None:
+    """Newest release publish time across the catalog's releases (UTC ISO strings sort lexically)."""
+    stamps: list[str] = []
+    for release in app.get("releases") or []:
+        ts = normalize_timestamp(release.get("publishedAt"))
+        if ts:
+            stamps.append(ts)
+    return max(stamps) if stamps else None
+
+
+def _sort_releases_newest_first(releases: list[dict[str, Any]]) -> None:
+    releases.sort(
+        key=lambda rel: normalize_timestamp(rel.get("publishedAt")) or "",
+        reverse=True,
+    )
+
+
 def refresh_releases_for_app(
     client: httpx.Client,
     repo: str,
     app: dict[str, Any],
-) -> tuple[int, int]:
-    """Replace assets of existing catalog releases with the live release asset lists."""
-    resp = _api_get(client, f"https://api.github.com/repos/{repo}/releases", params={"per_page": 10}, timeout=25.0)
+) -> tuple[int, int, int]:
+    """Refresh existing release assets/downloads and append newly published releases.
+
+    Incremental: releases already present in the catalog are updated in place (assets, sizes,
+    SHA-256 and download counts), while only releases published *after* the newest known
+    release are appended. Older releases are history: backfilling them on every first refresh
+    would multiply assets and variant probes without adding useful versions.
+    """
+    resp = _api_get(client, f"https://api.github.com/repos/{repo}/releases", params={"per_page": 30}, timeout=25.0)
     if resp is None or resp.status_code != 200:
-        return 0, 0
+        return 0, 0, 0
     try:
         live_releases = resp.json()
     except ValueError:
-        return 0, 0
+        return 0, 0, 0
     if not isinstance(live_releases, list):
-        return 0, 0
+        return 0, 0, 0
+    releases = app.setdefault("releases", [])
+    known_stamps: list[str] = []
+    for rel in releases:
+        ts = normalize_timestamp(rel.get("publishedAt"))
+        if ts:
+            known_stamps.append(ts)
     refreshed_releases = 0
     refreshed_assets = 0
-    for existing in app.get("releases") or []:
+    added_releases = 0
+    for existing in releases:
         # Only GitHub-backed releases are replaced; leave F-Droid assets untouched.
         assets = existing.get("assets") or []
         if any(a.get("sourceType") == "fdroid" for a in assets):
@@ -221,13 +256,60 @@ def refresh_releases_for_app(
         if not new_assets:
             continue
         existing["assets"] = new_assets
-        if not existing.get("publishedAt"):
-            existing["publishedAt"] = live.get("published_at")
+        live_published = normalize_timestamp(live.get("published_at"))
+        if live_published:
+            existing["publishedAt"] = live_published
+            known_stamps.append(live_published)
         refreshed_releases += 1
         refreshed_assets += len(new_assets)
-    if refreshed_releases:
+
+    newest_known = max(known_stamps) if known_stamps else None
+
+    known_urls = {
+        str(rel.get("releaseUrl") or "").rstrip("/")
+        for rel in releases
+        if rel.get("releaseUrl")
+    }
+    known_tags: set[str] = set()
+    for rel in releases:
+        url = str(rel.get("releaseUrl") or "")
+        if "/tag/" in url:
+            known_tags.add(url.rsplit("/tag/", 1)[-1])
+    for live in live_releases:
+        if not isinstance(live, dict) or live.get("draft"):
+            continue
+        html_url = str(live.get("html_url") or "").rstrip("/")
+        tag = str(live.get("tag_name") or "")
+        if (html_url and html_url in known_urls) or (tag and tag in known_tags):
+            continue
+        live_published = normalize_timestamp(live.get("published_at"))
+        if newest_known is not None and (not live_published or live_published <= newest_known):
+            # Historical release older than what the catalog already has: skip.
+            continue
+        new_assets = build_release_assets(live, [])
+        if not new_assets:
+            continue
+        body = (live.get("body") or "").strip()
+        releases.append({
+            "versionName": tag.lstrip("vV") or tag or "release",
+            "versionCode": None,
+            "publishedAt": live_published,
+            "changelog": body[:1200] if body else None,
+            "prerelease": bool(live.get("prerelease")),
+            "releaseUrl": live.get("html_url"),
+            "assets": new_assets,
+        })
+        if html_url:
+            known_urls.add(html_url)
+        if tag:
+            known_tags.add(tag)
+        added_releases += 1
+        refreshed_assets += len(new_assets)
+
+    if refreshed_releases or added_releases:
+        _sort_releases_newest_first(releases)
         apply_download_total(app)
-    return refreshed_releases, refreshed_assets
+    return refreshed_releases, refreshed_assets, added_releases
 
 
 def task_refresh_app(
@@ -242,6 +324,7 @@ def task_refresh_app(
         "error": None,
         "releases": 0,
         "assets": 0,
+        "addedReleases": 0,
     }
     repo = github_repo_from_app(app)
     if repo:
@@ -251,11 +334,24 @@ def task_refresh_app(
                 pushed_at = normalize_timestamp(resp.json().get("pushed_at"))
             except ValueError:
                 pushed_at = None
-            if pushed_at:
+            if refresh_releases:
+                (
+                    result["releases"],
+                    result["assets"],
+                    result["addedReleases"],
+                ) = refresh_releases_for_app(api_client, repo, app)
+                # updatedAt is the publish time of the newest release package; the repo's
+                # pushed_at is only a fallback for repositories without any release.
+                release_ts = latest_release_published_at(app)
+                if release_ts:
+                    app["updatedAt"] = release_ts
+                    result["updated"] = True
+                elif pushed_at:
+                    app["updatedAt"] = pushed_at
+                    result["updated"] = True
+            elif pushed_at:
                 app["updatedAt"] = pushed_at
                 result["updated"] = True
-            if refresh_releases:
-                result["releases"], result["assets"] = refresh_releases_for_app(api_client, repo, app)
         else:
             status = resp.status_code if resp is not None else "network"
             result["error"] = f"{repo}: {status}"
@@ -413,6 +509,17 @@ def main(argv: list[str] | None = None) -> int:
         print("[refresh] dry-run: nothing written", flush=True)
         return 0
 
+    # Prune using fresh live download counts only after a full (non-debug) refresh.
+    if not only_ids:
+        pruned = [app for app in apps if app_below_min_downloads(app)]
+        if pruned:
+            apps = [app for app in apps if not app_below_min_downloads(app)]
+            catalog["apps"] = apps
+            print(
+                f"[refresh] pruned {len(pruned)} apps below {MIN_DOWNLOADS} downloads",
+                flush=True,
+            )
+
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
@@ -429,6 +536,7 @@ def main(argv: list[str] | None = None) -> int:
         f"[done] catalogVersion={catalog['catalogVersion']} apps={len(apps)} "
         f"updatedAtChanged={sum(1 for r in results if r.get('updated'))} "
         f"releasesRefreshed={sum(r.get('releases', 0) for r in results)} "
+        f"releasesAdded={sum(r.get('addedReleases', 0) for r in results)} "
         f"assetsProbed={assets_probed} "
         f"assetsEnriched={assets_enriched} errors={len(errors)}",
         flush=True,

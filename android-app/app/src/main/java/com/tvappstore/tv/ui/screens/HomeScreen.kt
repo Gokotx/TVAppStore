@@ -1,10 +1,12 @@
 package com.tvappstore.tv.ui.screens
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -57,17 +59,23 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -84,8 +92,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.tv.material3.Text
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
@@ -105,10 +117,12 @@ import com.tvappstore.tv.ui.components.TvTopNavBarHeight
 
 import com.tvappstore.tv.ui.components.backdropBlurIfSupported
 import com.tvappstore.tv.ui.components.trackedFocusRequester
+import com.tvappstore.tv.ui.components.tvLightFocusHalo
 import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.localizedName
 import com.tvappstore.tv.ui.i18n.localizedSummary
+import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -143,9 +157,33 @@ fun HomeScreen(
     val cardFocusRequesters = remember { mutableMapOf<String, FocusRequester>() }
     fun requesterFor(key: String): FocusRequester =
         cardFocusRequesters.getOrPut(key) { FocusRequester() }
+    // Set while a card click is navigating away. Updating the hoisted restore key would
+    // otherwise re-run the restore effect on the still-composed home screen and make the
+    // owning LazyRow jump before the detail page opens.
+    var openingFocusKey by remember { mutableStateOf<String?>(null) }
+    // True between a card click and the next ON_RESUME of this composable. Usually the
+    // screen is disposed while a detail page is open and the restore effect runs fresh
+    // on re-entry; this flag covers a fast Back press that returns to the same instance
+    // while the screen is still composed.
+    var awaitingReturn by remember { mutableStateOf(false) }
+    var resumeRestoreTick by remember { mutableIntStateOf(0) }
     fun openWithFocusKey(key: String, appId: String) {
+        openingFocusKey = key
+        awaitingReturn = true
         onRememberFocusKey(key, heroIndex)
         onAppClick(appId)
+    }
+    val heroFocusRequester = heroFocusRequesterOverride ?: requesterFor("hero")
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME && awaitingReturn) {
+                awaitingReturn = false
+                resumeRestoreTick++
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     val lastFocusedKeyByShelf = remember { mutableMapOf<String, String>() }
     fun shelfEnterRequester(shelfId: String, defaultKey: String?): FocusRequester {
@@ -162,7 +200,7 @@ fun HomeScreen(
     var heroSlideDirection by remember { mutableIntStateOf(1) }
     val activeHero = featured.getOrNull(heroIndex % featured.size.coerceAtLeast(1))
     val heroPalette = remember(activeHero?.id, language) { activeHero?.let { TvArtwork.paletteFor(it, language) } }
-    val targetAmbientGlow = heroPalette?.accentGlow ?: Color(0xFF0A84FF)
+    val targetAmbientGlow = heroPalette?.accentGlow ?: TvColors.Primary
     LaunchedEffect(targetAmbientGlow) {
         onAmbientTintChange(targetAmbientGlow)
     }
@@ -184,15 +222,17 @@ fun HomeScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(460.dp)
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                ambientGlow.copy(alpha = 0.28f),
-                                ambientGlow.copy(alpha = 0.08f),
-                                Color.Transparent,
+                    .drawBehind {
+                        drawRect(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    ambientGlow.copy(alpha = 0.28f),
+                                    ambientGlow.copy(alpha = 0.08f),
+                                    Color.Transparent,
+                                ),
                             ),
-                        ),
-                    ),
+                        )
+                    },
             )
         }
 
@@ -204,13 +244,47 @@ fun HomeScreen(
         val toolRowState = rememberLazyListState()
         val allIconsRowState = rememberLazyListState()
 
+        // Pause the always-on Hero animations while the banner is scrolled off screen.
+        val heroVisible by remember(columnListState) {
+            derivedStateOf {
+                columnListState.layoutInfo.visibleItemsInfo.any { it.key == "hero" }
+            }
+        }
+
+        // Warm the next Hero artwork in the background so switching slides never shows
+        // a decode gap or stutter.
+        val context = LocalContext.current
+        LaunchedEffect(activeHero?.id, heroIndex, featured) {
+            if (featured.size > 1 && activeHero != null) {
+                val next = featured[(heroIndex + 1) % featured.size]
+                val nextUrl = next.media.hero ?: next.media.banner ?: next.media.screenshots.firstOrNull()?.url
+                if (!nextUrl.isNullOrBlank()) {
+                    SingletonImageLoader.get(context).enqueue(
+                        ImageRequest.Builder(context)
+                            .data(nextUrl)
+                            .size(1920, 1080)
+                            .build(),
+                    )
+                }
+            }
+        }
+
         // Returning from a detail page must land on the exact card that was opened.
-        // Lazily laid out shelves restart at their first item on re-entry, so an
-        // off-screen card has no focus node yet: scroll the owning shelf to the
-        // card first, then focus it once it has been composed.
-        LaunchedEffect(restoreFocusKey) {
+        // The shelf's own LazyListState is restored from the saved back-stack state, so
+        // the card is usually already laid out at its previous position: only scroll
+        // when it truly is not composed, otherwise the row visibly jumps to the left
+        // edge before focus brings it back. Then focus once the card exists.
+        LaunchedEffect(restoreFocusKey, resumeRestoreTick) {
             val targetKey = restoreFocusKey ?: return@LaunchedEffect
+            if (targetKey == openingFocusKey && resumeRestoreTick == 0) {
+                onFocusRestored()
+                return@LaunchedEffect
+            }
             val shelfTarget = when {
+                targetKey.startsWith("feat_") -> {
+                    val index = editorialApps.indexOfFirst { "feat_" + it.id == targetKey }
+                    if (index >= 0) Triple("editorial", editorialRowState, index) else null
+                }
                 targetKey.startsWith("chart_") -> {
                     val index = chartApps.indexOfFirst { "chart_" + it.id == targetKey }
                     if (index >= 0) Triple("chart", chartRowState, index / 2) else null
@@ -231,25 +305,53 @@ fun HomeScreen(
             }
             if (shelfTarget != null) {
                 lastFocusedKeyByShelf[shelfTarget.first] = targetKey
-                runCatching { shelfTarget.second.scrollToItem(shelfTarget.third) }
+                val rowState = shelfTarget.second
+                val targetIndex = shelfTarget.third
+                val alreadyVisible = rowState.layoutInfo.visibleItemsInfo.any { it.index == targetIndex }
+                if (!alreadyVisible) {
+                    runCatching { rowState.scrollToItem(targetIndex) }
+                }
             }
-            val req = requesterFor(targetKey)
-            val attempts = if (shelfTarget != null) 12 else 2
+            // The Hero uses the shared Home/Hero focus requester injected from MainActivity,
+            // not the local "hero" map entry; requesting the map entry silently fails and
+            // lets focus fall back to the top tab bar.
+            val req = if (targetKey == "hero") heroFocusRequester else requesterFor(targetKey)
+            val attempts = if (shelfTarget != null) 30 else 6
+            var restored = false
             for (attempt in 0 until attempts) {
                 withFrameNanos { }
-                if (runCatching { req.requestFocus() }.isSuccess) break
-                delay(40)
+                if (runCatching { req.requestFocus() }.isSuccess) {
+                    restored = true
+                    break
+                }
+                delay(16)
+            }
+            if (!restored && targetKey != "hero") {
+                // The remembered card no longer exists (catalog changed); keep focus in
+                // the feed rather than letting it fall through to the top tab bar.
+                runCatching { heroFocusRequester.requestFocus() }
             }
             onFocusRestored()
         }
 
         val internalHomeTabFocus = remember { FocusRequester() }
         val homeTabFocus = topTabFocusRequester ?: internalHomeTabFocus
-        val heroFocusRequester = heroFocusRequesterOverride ?: requesterFor("hero")
         var didAutoFocusTopNav by remember { mutableStateOf(false) }
 
-        LaunchedEffect(ambientGlow) {
-            onAmbientTintChange(ambientGlow)
+        // Back on a scrolled home feed first returns to the top (and focuses the Hero)
+        // instead of leaving the app; only at the top does the system back apply.
+        val homeListAtTop by remember(columnListState) {
+            derivedStateOf {
+                columnListState.firstVisibleItemIndex == 0 &&
+                    columnListState.firstVisibleItemScrollOffset == 0
+            }
+        }
+        val homeScope = rememberCoroutineScope()
+        BackHandler(enabled = !homeListAtTop) {
+            homeScope.launch {
+                columnListState.animateScrollToItem(0)
+                runCatching { heroFocusRequester.requestFocus() }
+            }
         }
 
         LazyColumn(
@@ -284,12 +386,13 @@ fun HomeScreen(
             }
 
             if (activeHero != null && heroPalette != null) {
-                item {
+                item(key = "hero") {
                     HeroShowcaseBanner(
                         app = activeHero,
                         featuredCount = featured.size,
                         activeIndex = heroIndex % featured.size.coerceAtLeast(1),
                         slideDirection = heroSlideDirection,
+                        animationsActive = heroVisible,
                         onOpenDetail = { openWithFocusKey("hero", activeHero.id) },
                         onPrevHero = {
                             if (featured.size > 1) {
@@ -499,25 +602,35 @@ private fun HeroShowcaseBanner(
     onOpenDetail: () -> Unit,
     onPrevHero: () -> Unit,
     onNextHero: () -> Unit,
+    animationsActive: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
     val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
+    val darkTheme = LocalIsDarkTheme.current
     var cardFocused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(24.dp)
+    val heroScale by animateFloatAsState(
+        targetValue = if (cardFocused && !darkTheme) 1.012f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "heroCardScale",
+    )
+    val cardShape = shape
 
-    val bgStart by animateColorAsState(
+    // Read the animated gradient in the draw phase so the 520ms palette crossfade
+    // repaints the banner without recomposing the whole Hero subtree every frame.
+    val bgStartState = animateColorAsState(
         targetValue = palette.start,
         animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
         label = "heroBgStart",
     )
-    val bgMid by animateColorAsState(
+    val bgMidState = animateColorAsState(
         targetValue = palette.mid,
         animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
         label = "heroBgMid",
     )
-    val bgEnd by animateColorAsState(
+    val bgEndState = animateColorAsState(
         targetValue = palette.end,
         animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing),
         label = "heroBgEnd",
@@ -527,15 +640,42 @@ private fun HeroShowcaseBanner(
         modifier = modifier
             .fillMaxWidth()
             .height(292.dp)
-            .clip(shape)
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(bgEnd, bgMid, bgStart),
-                ),
+            .graphicsLayer {
+                scaleX = heroScale
+                scaleY = heroScale
+                val elevationPx = if (cardFocused && !darkTheme) 22.dp.toPx() else 0f
+                if (elevationPx > 0.5f) {
+                    shadowElevation = elevationPx
+                    this.shape = cardShape
+                    ambientShadowColor = Color.Black
+                    spotShadowColor = Color.Black
+                } else {
+                    shadowElevation = 0f
+                }
+            }
+            .tvLightFocusHalo(
+                focused = cardFocused,
+                cornerRadius = 24.dp,
+                ringColor = TvColors.SolidFocusBg,
+                enabled = !darkTheme,
+                gap = 3.dp,
+                strokeWidth = 3.5.dp,
             )
+            .clip(shape)
+            .drawBehind {
+                drawRect(
+                    Brush.linearGradient(
+                        colors = listOf(bgEndState.value, bgMidState.value, bgStartState.value),
+                    ),
+                )
+            }
             .border(
                 border = if (cardFocused) {
-                    BorderStroke(2.2.dp, TvColors.FocusRing.copy(alpha = 0.85f))
+                    if (darkTheme) {
+                        BorderStroke(2.2.dp, TvColors.ArtworkFocusRing.copy(alpha = 0.85f))
+                    } else {
+                        BorderStroke(1.5.dp, Color.White.copy(alpha = 0.88f))
+                    }
                 } else {
                     BorderStroke(0.75.dp, Color.White.copy(alpha = 0.10f))
                 },
@@ -620,6 +760,7 @@ private fun HeroShowcaseBanner(
                         model = remember(heroUrl) {
                             ImageRequest.Builder(context)
                                 .data(heroUrl)
+                                .size(1920, 1080)
                                 .crossfade(true)
                                 .build()
                         },
@@ -633,64 +774,72 @@ private fun HeroShowcaseBanner(
             }
         }
 
-        // Left-to-right scrim for crisp Apple TV text legibility
+        // Left-to-right scrim + bottom vignette drawn by a single full-size node.
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            Color.Black.copy(alpha = 0.88f),
-                            Color.Black.copy(alpha = 0.62f),
-                            Color.Black.copy(alpha = 0.16f),
+                .drawBehind {
+                    drawRect(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.88f),
+                                Color.Black.copy(alpha = 0.62f),
+                                Color.Black.copy(alpha = 0.16f),
+                            ),
                         ),
-                    ),
-                ),
-        )
-        // Bottom vignette
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            Color.Black.copy(alpha = 0.45f),
+                    )
+                    drawRect(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.Black.copy(alpha = 0.45f),
+                            ),
                         ),
-                    ),
-                ),
+                    )
+                },
         )
 
         // Right-side 3D tilted floating app icon (tech showcase feel)
         // Stored as State<Float> (NOT delegated with `by`) so animation frames NEVER trigger recomposition!
-        val floatTransition = rememberInfiniteTransition(label = "heroIconFloat")
-        val floatOffsetYState = floatTransition.animateFloat(
-            initialValue = -7f,
-            targetValue = 7f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 3400, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "heroIconFloatY",
-        )
-        val floatTiltShiftState = floatTransition.animateFloat(
-            initialValue = -2.2f,
-            targetValue = 2.2f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 4200, easing = LinearEasing),
-                repeatMode = RepeatMode.Reverse,
-            ),
-            label = "heroIconTiltShift",
-        )
-        val particleProgressState = floatTransition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 7200, easing = LinearEasing),
-                repeatMode = RepeatMode.Restart,
-            ),
-            label = "heroMistDiffuseProgress",
-        )
+        // While the Hero is scrolled off screen the transition leaves composition entirely, so the
+        // TV stops scheduling animation frames for an invisible banner.
+        val floatOffsetYState: State<Float>?
+        val floatTiltShiftState: State<Float>?
+        val particleProgressState: State<Float>?
+        if (animationsActive) {
+            val floatTransition = rememberInfiniteTransition(label = "heroIconFloat")
+            floatOffsetYState = floatTransition.animateFloat(
+                initialValue = -7f,
+                targetValue = 7f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 3400, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "heroIconFloatY",
+            )
+            floatTiltShiftState = floatTransition.animateFloat(
+                initialValue = -2.2f,
+                targetValue = 2.2f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 4200, easing = LinearEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "heroIconTiltShift",
+            )
+            particleProgressState = floatTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 7200, easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart,
+                ),
+                label = "heroMistDiffuseProgress",
+            )
+        } else {
+            floatOffsetYState = null
+            floatTiltShiftState = null
+            particleProgressState = null
+        }
         AnimatedContent(
             targetState = app,
             transitionSpec = {
@@ -759,9 +908,11 @@ private fun HeroShowcaseBanner(
                             .size(240.dp)
                             .background(auraBrush),
                     )
-                    // Soft diffused bokeh/mist particles via GPU-cached ImageBitmap stamps (60fps zero-alloc)
-                    Canvas(modifier = Modifier.fillMaxSize()) {
-                        val progress = particleProgressState.value
+                    // Soft diffused bokeh/mist particles via GPU-cached ImageBitmap stamps (60fps zero-alloc).
+                    // Own graphics layer: its per-frame invalidation stays inside this 260dp box and
+                    // never forces the rest of the Hero (artwork, scrims, text) to re-record its display list.
+                    Canvas(modifier = Modifier.fillMaxSize().graphicsLayer()) {
+                        val progress = particleProgressState?.value ?: 0.6f
                         val cx = size.width / 2f
                         val cy = size.height / 2f
                         val maxSpan = size.minDimension * 0.50f
@@ -796,8 +947,8 @@ private fun HeroShowcaseBanner(
                     Box(
                         modifier = Modifier
                             .graphicsLayer {
-                                val tilt = floatTiltShiftState.value
-                                translationY = floatOffsetYState.value
+                                val tilt = floatTiltShiftState?.value ?: 0f
+                                translationY = floatOffsetYState?.value ?: 0f
                                 rotationX = baseRotX + tilt * 0.5f
                                 rotationY = baseRotY + tilt
                                 rotationZ = baseRotZ
@@ -868,7 +1019,7 @@ private fun HeroShowcaseBanner(
                         )
                         Text(
                             text = "${strings.heroEditorialPrefix} · ${targetPalette.categoryLabel}",
-                            color = TvColors.OnSurfaceSecondary,
+                            color = Color.White.copy(alpha = 0.86f),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.6.sp,

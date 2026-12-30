@@ -58,6 +58,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -84,6 +85,7 @@ import coil3.request.crossfade
 import coil3.toBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -107,13 +109,16 @@ import com.tvappstore.tv.ui.components.TvInfoIconButton
 import com.tvappstore.tv.ui.components.TvQrCodeModal
 import com.tvappstore.tv.ui.components.TvPillButton
 import com.tvappstore.tv.ui.components.backdropBlurIfSupported
-import com.tvappstore.tv.ui.components.haloGlassPlate
+import com.tvappstore.tv.ui.components.tvGlassPlate
+import com.tvappstore.tv.ui.components.tvLightFocusHalo
+import com.tvappstore.tv.ui.components.trackedFocusRequester
 import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.localizedDescription
 import com.tvappstore.tv.ui.i18n.localizedName
 import com.tvappstore.tv.ui.i18n.localizedSecondaryName
 import com.tvappstore.tv.ui.i18n.localizedSummary
+import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
 import java.util.Locale
 
@@ -233,8 +238,10 @@ fun AppDetailScreen(
     val sha256Label = remember(firstAsset?.sha256, language) {
         if (firstAsset?.sha256.isNullOrBlank()) strings.detailShaMissing else strings.detailShaProvided
     }
-    val updatedDate = remember(app.updatedAt) {
-        app.updatedAt?.take(10) ?: "—"
+    // "最近更新" is the publish time of the latest release package, not the repo's push time.
+    val latestReleasePublishedAt = latestRelease?.publishedAt ?: app.updatedAt
+    val updatedDate = remember(latestReleasePublishedAt) {
+        latestReleasePublishedAt?.take(10) ?: "—"
     }
     var viewerIndex by remember { mutableStateOf<Int?>(null) }
     var viewerDirection by remember { mutableIntStateOf(1) }
@@ -253,8 +260,8 @@ fun AppDetailScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    LaunchedEffect(app.id, effectivePackage) {
-        installController?.refreshInstalled(effectivePackage)
+    LaunchedEffect(app.id, app.packageName, effectivePackage) {
+        installController?.refreshInstalledForApp(app)
     }
 
     val downloadStatus = downloadTask?.status
@@ -545,7 +552,7 @@ fun AppDetailScreen(
                     }
                     Text(
                         text = app.localizedName(language),
-                        color = Color.White,
+                        color = TvColors.OnSurface,
                         fontSize = 40.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = (-0.8).sp,
@@ -680,7 +687,7 @@ fun AppDetailScreen(
                     StatRibbonItem(
                         label = strings.statLastUpdated,
                         value = updatedDate,
-                        sub = if (app.updatedAt != null) strings.statUpdatedSub else strings.statNoRecord,
+                        sub = if (latestReleasePublishedAt != null) strings.statUpdatedSub else strings.statNoRecord,
                         valueFontSize = 18.sp,
                         modifier = Modifier.weight(1f),
                     )
@@ -708,11 +715,11 @@ fun AppDetailScreen(
                             .fillMaxWidth()
                             .padding(horizontal = 56.dp)
                             .height(110.dp)
-                            .haloGlassPlate(
+                            .tvGlassPlate(
                                 shape = RoundedCornerShape(16.dp),
                                 ambientTint = palette.accentGlow,
-                                baseDarkColor = Color(0xFF14161B),
-                                baseAlpha = 0.62f,
+                                baseColor = TvColors.GlassCardBase,
+                                baseAlpha = TvColors.GlassCardAlpha,
                                 tintStrength = 0.06f,
                                 borderWidth = 0.75.dp,
                             ),
@@ -732,6 +739,7 @@ fun AppDetailScreen(
                         contentPadding = PaddingValues(horizontal = 56.dp, vertical = 12.dp),
                     ) {
                         itemsIndexed(app.media.screenshots, key = { _, it -> it.url }) { index, shot ->
+                            val darkTheme = LocalIsDarkTheme.current
                             var shotFocused by remember { mutableStateOf(false) }
                             val shotShape = RoundedCornerShape(16.dp)
                             Box(
@@ -739,10 +747,27 @@ fun AppDetailScreen(
                                     .width(340.dp)
                                     .height(192.dp)
                                     .graphicsLayer {
-                                        val s = if (shotFocused) 1.04f else 1f
+                                        val s = if (shotFocused) (if (darkTheme) 1.04f else 1.055f) else 1f
                                         scaleX = s
                                         scaleY = s
+                                        val elevationPx = if (shotFocused && !darkTheme) 20.dp.toPx() else 0f
+                                        if (elevationPx > 0.5f) {
+                                            shadowElevation = elevationPx
+                                            shape = shotShape
+                                            ambientShadowColor = Color.Black
+                                            spotShadowColor = Color.Black
+                                        } else {
+                                            shadowElevation = 0f
+                                        }
                                     }
+                                    .tvLightFocusHalo(
+                                        focused = shotFocused,
+                                        cornerRadius = 16.dp,
+                                        ringColor = TvColors.SolidFocusBg,
+                                        enabled = !darkTheme,
+                                        gap = 3.dp,
+                                        strokeWidth = 3.5.dp,
+                                    )
                                     .clip(shotShape)
                                     .background(Color(0xFF16181F))
                                     .border(
@@ -826,11 +851,11 @@ fun AppDetailScreen(
                 Column(
                     modifier = Modifier
                         .weight(1f)
-                        .haloGlassPlate(
+                        .tvGlassPlate(
                             shape = RoundedCornerShape(18.dp),
                             ambientTint = palette.accentGlow,
-                            baseDarkColor = Color(0xFF14161B),
-                            baseAlpha = 0.72f,
+                            baseColor = TvColors.GlassCardBase,
+                            baseAlpha = TvColors.GlassCardAlpha,
                             tintStrength = 0.08f,
                             borderWidth = 0.75.dp,
                         )
@@ -918,12 +943,47 @@ fun AppDetailScreen(
             if (relatedApps.isNotEmpty()) {
                 val relatedItems = remember(relatedApps) { relatedApps.take(8) }
                 val relatedListState = rememberLazyListState()
-                val firstRelatedFocus = remember { FocusRequester() }
+                val relatedFocusRequesters = remember(relatedItems) { relatedItems.map { FocusRequester() } }
                 val relatedScope = rememberCoroutineScope()
+                // The card opened from this shelf is saved so that returning from the next
+                // detail page focuses it again instead of bouncing to the first card.
+                var openedRelatedId by rememberSaveable(app.id) { mutableStateOf<String?>(null) }
+                var relatedNavigatingAway by remember(app.id) { mutableStateOf(false) }
                 // -1 means focus is outside the shelf; otherwise it is the focused card index.
                 var relatedFocusedIndex by remember(app.id) { mutableIntStateOf(-1) }
-                var relatedRedirecting by remember(app.id) { mutableStateOf(false) }
+                var relatedRedirecting by remember(app.id) { mutableStateOf(openedRelatedId != null) }
                 var relatedFocusLeaveJob by remember(app.id) { mutableStateOf<Job?>(null) }
+                LaunchedEffect(openedRelatedId, relatedItems) {
+                    if (relatedNavigatingAway) return@LaunchedEffect
+                    val targetId = openedRelatedId ?: return@LaunchedEffect
+                    val index = relatedItems.indexOfFirst { it.id == targetId }
+                    if (index < 0) {
+                        openedRelatedId = null
+                        return@LaunchedEffect
+                    }
+                    relatedRedirecting = true
+                    relatedFocusedIndex = index
+                    // The shelf state is restored from the back stack, so the card is
+                    // normally already on screen. Only scroll when it is not composed;
+                    // scrolling a visible card to the left edge makes the row jump.
+                    val visible = relatedListState.layoutInfo.visibleItemsInfo.any { it.index == index }
+                    if (!visible) {
+                        runCatching { relatedListState.scrollToItem(index) }
+                    }
+                    var restored = false
+                    val req = relatedFocusRequesters[index]
+                    for (attempt in 0 until 30) {
+                        withFrameNanos { }
+                        if (runCatching { req.requestFocus() }.isSuccess) {
+                            restored = true
+                            break
+                        }
+                        delay(16)
+                    }
+                    if (!restored) relatedFocusedIndex = -1
+                    relatedRedirecting = false
+                    openedRelatedId = null
+                }
                 Spacer(modifier = Modifier.height(34.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(
@@ -941,11 +1001,14 @@ fun AppDetailScreen(
                         itemsIndexed(relatedItems, key = { _, rel -> "rel_${rel.id}" }) { index, rel ->
                             TvIconShelfCard(
                                 app = rel,
-                                onClick = { onRelatedAppClick(rel.id) },
+                                onClick = {
+                                    relatedNavigatingAway = true
+                                    openedRelatedId = rel.id
+                                    relatedFocusedIndex = index
+                                    onRelatedAppClick(rel.id)
+                                },
                                 modifier = Modifier
-                                    .then(
-                                        if (index == 0) Modifier.focusRequester(firstRelatedFocus) else Modifier,
-                                    )
+                                    .trackedFocusRequester(relatedFocusRequesters[index])
                                     .onFocusChanged { state ->
                                         if (state.isFocused) {
                                             val previous = relatedFocusedIndex
@@ -954,7 +1017,10 @@ fun AppDetailScreen(
                                             relatedFocusedIndex = index
                                             if (index == 0) {
                                                 relatedRedirecting = false
-                                            } else if (previous == -1 && !relatedRedirecting) {
+                                            } else if (
+                                                previous == -1 && !relatedRedirecting &&
+                                                openedRelatedId == null
+                                            ) {
                                                 // Entering the shelf from outside: geometric D-pad search picks
                                                 // the card nearest the previous focus (often a middle card).
                                                 // Always land on the first card instead.
@@ -976,7 +1042,7 @@ fun AppDetailScreen(
                                                         relatedRedirecting = false
                                                         return@launch
                                                     }
-                                                    if (runCatching { firstRelatedFocus.requestFocus() }.isFailure) {
+                                                    if (runCatching { relatedFocusRequesters[0].requestFocus() }.isFailure) {
                                                         relatedRedirecting = false
                                                     }
                                                 }
@@ -1277,7 +1343,7 @@ private fun StatRibbonItem(
                 scaleY = s
             }
             .clip(RoundedCornerShape(14.dp))
-            .background(if (focused) Color.White.copy(alpha = 0.12f) else Color.Transparent)
+            .background(if (focused) TvColors.FocusFill else Color.Transparent)
             .border(
                 width = if (focused) 1.5.dp else 0.dp,
                 color = if (focused) TvColors.FocusRing.copy(alpha = 0.88f) else Color.Transparent,
@@ -1436,7 +1502,7 @@ private fun TvPermissionListModal(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.78f))
+            .background(TvColors.Scrim)
             .focusRequester(focusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
@@ -1470,12 +1536,12 @@ private fun TvPermissionListModal(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .haloGlassPlate(
+                .tvGlassPlate(
                     shape = RoundedCornerShape(24.dp),
                     ambientTint = accentTint,
-                    baseDarkColor = Color(0xFF141720),
-                    baseAlpha = 0.94f,
-                    tintStrength = 0.10f,
+                    baseColor = TvColors.GlassModalBase,
+                    baseAlpha = TvColors.GlassModalAlpha,
+                    tintStrength = 0.05f,
                     borderWidth = 1.dp,
                     elevation = 24.dp,
                 )
@@ -1490,7 +1556,7 @@ private fun TvPermissionListModal(
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
                         text = strings.permissionTitle,
-                        color = Color.White,
+                        color = TvColors.OnSurface,
                         fontSize = 21.sp,
                         fontWeight = FontWeight.Bold,
                     )

@@ -15,6 +15,7 @@ import httpx
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from apk_remote import read_remote_apk_metadata  # noqa: E402
+from expand_github_catalog import fetch_github_releases  # noqa: E402
 from refresh_catalog import (  # noqa: E402
     apply_variant_metadata,
     assets_needing_variant_metadata,
@@ -149,6 +150,29 @@ class TestRemoteApkMetadata(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_include_manifest_returns_declarations_via_range_requests(self) -> None:
+        _RangeHandler.payload = build_apk(min_sdk=26, target_sdk=35, abis=("arm64-v8a",))
+        _RangeHandler.range_requests = 0
+        server = ThreadingHTTPServer(("127.0.0.1", 0), _RangeHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/app.apk"
+            with httpx.Client(trust_env=False, timeout=10.0) as client:
+                meta = read_remote_apk_metadata(url, client, include_manifest=True)
+            self.assertEqual(meta["packageName"], "com.example.tv")
+            self.assertEqual(meta["minSdk"], 26)
+            self.assertEqual(meta["targetSdk"], 35)
+            self.assertEqual(meta["abis"], ["arm64-v8a"])
+            self.assertEqual(meta["permissions"], [])
+            self.assertEqual(meta["features"], [])
+            self.assertEqual(meta["categories"], [])
+            self.assertFalse(meta["hasBanner"])
+            self.assertGreaterEqual(_RangeHandler.range_requests, 2)
+        finally:
+            server.shutdown()
+            server.server_close()
+
 
 def _app(**overrides: object) -> dict:
     app = {
@@ -163,6 +187,38 @@ def _app(**overrides: object) -> dict:
 
 
 class TestRefreshCatalogHelpers(unittest.TestCase):
+    def test_fetch_github_releases_sorts_newest_first_and_limits_to_ten(self) -> None:
+        seen_params: list[dict[str, str]] = []
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            seen_params.append(dict(request.url.params))
+            items = []
+            for day in range(1, 13):
+                items.append({
+                    "tag_name": f"v{day}",
+                    "html_url": f"https://github.com/example/demo/releases/tag/v{day}",
+                    "published_at": f"2026-12-{day:02d}T00:00:00Z",
+                    "draft": False,
+                    "assets": [
+                        {"name": f"app-{day}.apk", "browser_download_url": f"https://dl/app-{day}.apk", "size": day, "download_count": day}
+                    ],
+                })
+            items.append({
+                "tag_name": "v13-draft",
+                "html_url": "https://github.com/example/demo/releases/tag/v13-draft",
+                "published_at": "2026-12-13T00:00:00Z",
+                "draft": True,
+                "assets": [{"name": "app-13.apk", "browser_download_url": "https://dl/app-13.apk", "size": 13}],
+            })
+            return httpx.Response(200, json=items)
+
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            releases = fetch_github_releases(client, "example/demo")
+        self.assertEqual(seen_params[0].get("per_page"), "30")
+        self.assertEqual(len(releases), 10)
+        self.assertEqual([r["versionName"] for r in releases], [str(day) for day in range(12, 2, -1)])
+        self.assertEqual(releases[0]["publishedAt"], "2026-12-12T00:00:00Z")
+
     def test_github_repo_resolution_prefers_github_source_then_repository(self) -> None:
         self.assertEqual(github_repo_from_app(_app()), "example/demo")
         no_source = _app(
@@ -276,15 +332,24 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         with httpx.Client(transport=httpx.MockTransport(api_handler)) as client:
             self.assertEqual(gitlab_latest_commit_timestamp(client, "proninyaroslav/libretorrent"), "2026-12-27T15:33:19Z")
 
-    def test_task_refresh_app_uses_repo_pushed_at_and_live_release_variants(self) -> None:
+    def test_task_refresh_app_uses_latest_release_time_adds_new_releases_and_downloads(self) -> None:
         def handler(request: httpx.Request) -> httpx.Response:
             path = request.url.path
             if path == "/repos/example/demo":
-                return httpx.Response(200, json={"pushed_at": "2026-12-19T23:24:42Z", "updated_at": "2026-12-28T14:00:00Z"})
+                return httpx.Response(200, json={"pushed_at": "2026-12-28T14:00:00Z", "updated_at": "2026-12-28T14:00:00Z"})
             if path == "/repos/example/demo/releases":
                 return httpx.Response(
                     200,
                     json=[
+                        {
+                            "tag_name": "v3",
+                            "html_url": "https://github.com/example/demo/releases/tag/v3",
+                            "published_at": "2026-12-20T10:00:00Z",
+                            "prerelease": False,
+                            "assets": [
+                                {"name": "demo-universal.apk", "browser_download_url": "https://dl/demo-universal.apk", "size": 6, "download_count": 10},
+                            ],
+                        },
                         {
                             "tag_name": "v2",
                             "html_url": "https://github.com/example/demo/releases/tag/v2",
@@ -293,7 +358,15 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
                                 {"name": "demo-arm64-v8a.apk", "browser_download_url": "https://dl/demo-arm64-v8a.apk", "size": 5, "download_count": 120},
                                 {"name": "demo-armeabi-v7a.apk", "browser_download_url": "https://dl/demo-armeabi-v7a.apk", "size": 4, "download_count": 30},
                             ],
-                        }
+                        },
+                        {
+                            "tag_name": "v1",
+                            "html_url": "https://github.com/example/demo/releases/tag/v1",
+                            "published_at": "2026-12-10T08:00:00Z",
+                            "assets": [
+                                {"name": "demo-old.apk", "browser_download_url": "https://dl/demo-old.apk", "size": 3, "download_count": 5},
+                            ],
+                        },
                     ],
                 )
             return httpx.Response(404)
@@ -304,6 +377,7 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
                 {
                     "versionName": "2.0",
                     "releaseUrl": "https://github.com/example/demo/releases/tag/v2",
+                    "publishedAt": "2026-12-19T23:24:42Z",
                     "assets": [
                         {"url": "https://dl/demo-arm64-v8a.apk", "fileName": "demo-arm64-v8a.apk", "abis": ["arm64-v8a"], "sourceType": "github_release"}
                     ],
@@ -314,12 +388,16 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
             result = task_refresh_app(app, client, refresh_releases=True)
         self.assertIsNone(result["error"])
         self.assertTrue(result["updated"])
-        # Repository push time, never GitHub search metadata updated_at or fetch time.
-        self.assertEqual(app["updatedAt"], "2026-12-19T23:24:42Z")
-        self.assertEqual(len(app["releases"][0]["assets"]), 2)
+        # Latest release publish time, never repo pushed_at or fetch time.
+        self.assertEqual(app["updatedAt"], "2026-12-20T10:00:00Z")
         self.assertEqual(result["releases"], 1)
-        self.assertEqual([a["downloadCount"] for a in app["releases"][0]["assets"]], [120, 30])
-        self.assertEqual(app["popularity"]["downloads"], 150)
+        self.assertEqual(result["addedReleases"], 1)
+        # v1 is older than the newest known release and must not be backfilled.
+        self.assertEqual([r["versionName"] for r in app["releases"]], ["3", "2.0"])
+        self.assertEqual(app["releases"][0]["publishedAt"], "2026-12-20T10:00:00Z")
+        self.assertEqual(len(app["releases"][0]["assets"]), 1)
+        self.assertEqual([a["downloadCount"] for a in app["releases"][1]["assets"]], [120, 30])
+        self.assertEqual(app["popularity"]["downloads"], 160)
 
 
 if __name__ == "__main__":

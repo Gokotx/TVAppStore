@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import zipfile
 from datetime import datetime, timezone
@@ -32,6 +33,7 @@ BUILDER_DIR = Path(__file__).resolve().parent
 OUT_DIR = BUILDER_DIR / "output"
 CATALOG_PATH = OUT_DIR / "catalog.json"
 CANDIDATES_PATH = OUT_DIR / "discovered_candidates.json"
+CHECKPOINT_PATH = OUT_DIR / "expand_checkpoint.jsonl"
 FDROID_CACHE = OUT_DIR / "fdroid_index_v2.json"
 ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
 
@@ -48,9 +50,16 @@ from bilingual import (  # noqa: E402
     fetch_github_readme_texts,
     github_readme_intros,
 )
-from download_stats import app_download_total, normalize_download_count  # noqa: E402
+from download_stats import (  # noqa: E402
+    MIN_DOWNLOADS,
+    app_below_min_downloads,
+    app_download_total,
+    meets_min_downloads,
+    normalize_download_count,
+)
 from fetch_real_catalog import analyze_manifest_text, detect_abis, parse_digest  # noqa: E402
 from apk_manifest import read_apk_manifest, tv_evidence  # noqa: E402
+from apk_remote import read_remote_apk_metadata  # noqa: E402
 from media import ImageProbe, check_image, fetch_tree_paths, find_media, is_avatar_url  # noqa: E402
 from permissions import PermissionCollector, api_headers, merge_permissions  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
@@ -147,6 +156,7 @@ def probe_manifest(
     repo: str,
     branch: str,
     api_client: httpx.Client | None = None,
+    skip_standard_paths: bool = False,
 ) -> tuple[str, str] | None:
     """Return the best AndroidManifest.xml for a repo, preferring one with TV flags."""
     seen: set[str] = set()
@@ -164,22 +174,24 @@ def probe_manifest(
             return None
         return None
 
-    for path in MANIFEST_PATHS:
-        res = try_path(path)
-        if not res:
-            continue
-        if has_tv_flags(res[0]):
-            return res
-        fallback = fallback or res
+    if not skip_standard_paths:
+        for path in MANIFEST_PATHS:
+            res = try_path(path)
+            if not res:
+                continue
+            if has_tv_flags(res[0]):
+                return res
+            fallback = fallback or res
 
     # Fixed paths missed or had no TV module: enumerate every manifest in the repo tree.
-    for path in discover_manifest_paths(api_client, repo, branch):
-        res = try_path(path)
-        if not res:
-            continue
-        if has_tv_flags(res[0]):
-            return res
-        fallback = fallback or res
+    if api_client is not None:
+        for path in discover_manifest_paths(api_client, repo, branch):
+            res = try_path(path)
+            if not res:
+                continue
+            if has_tv_flags(res[0]):
+                return res
+            fallback = fallback or res
     return fallback
 
 
@@ -300,7 +312,8 @@ TV_HINT_RE = re.compile(
     r"(android[\s-]?tv|google[\s-]?tv|fire[\s-]?tv|leanback|androidtv|电视|机顶盒|大屏|tv版|tv 版|tv端|遥控器|智慧屏)",
     re.IGNORECASE,
 )
-MAX_APK_BYTES = 96 * 1024 * 1024
+# Only used as a fallback when a release server does not support HTTP Range requests.
+MAX_APK_BYTES = 256 * 1024 * 1024
 
 
 def apk_evidence_xml(parsed: dict[str, Any], package_name: str) -> str:
@@ -348,6 +361,20 @@ def release_apk_url(releases: list[dict[str, Any]]) -> tuple[str, str] | None:
     return None
 
 
+def read_release_manifest(client: httpx.Client, apk_url: str) -> dict[str, Any] | None:
+    """Read a release APK's manifest via Range requests, falling back to a full download."""
+    remote = read_remote_apk_metadata(apk_url, client=client, include_manifest=True)
+    if remote and remote.get("packageName"):
+        return remote
+    blob = download_apk_bytes(client, apk_url)
+    if not blob:
+        return None
+    try:
+        return read_apk_manifest(blob)
+    except (KeyError, ValueError, zipfile.BadZipFile):
+        return None
+
+
 def release_apk_package(
     client: httpx.Client, api_client: httpx.Client | None, repo: str
 ) -> tuple[str, list[str]] | None:
@@ -358,12 +385,8 @@ def release_apk_package(
     apk = release_apk_url(releases) if releases else None
     if not apk:
         return None
-    blob = download_apk_bytes(client, apk[0])
-    if not blob:
-        return None
-    try:
-        parsed = read_apk_manifest(blob)
-    except (KeyError, ValueError, zipfile.BadZipFile):
+    parsed = read_release_manifest(client, apk[0])
+    if not parsed:
         return None
     pkg = normalize_package(str(parsed.get("packageName") or ""))
     if not pkg:
@@ -371,11 +394,23 @@ def release_apk_package(
     return pkg, list(parsed.get("permissions") or [])
 
 
+def has_tv_hint_text(cand: dict[str, Any], readme: str = "") -> bool:
+    """Cheap TV-keyword gate based on metadata + README (no GitHub API needed)."""
+    hint_text = " ".join([
+        str(cand.get("summary") or ""),
+        str(cand.get("name") or ""),
+        " ".join(str(t) for t in (cand.get("topics") or [])),
+        (readme or "")[:8000],
+    ])
+    return bool(TV_HINT_RE.search(hint_text))
+
+
 def probe_release_only(
     client: httpx.Client,
     api_client: httpx.Client | None,
     cand: dict[str, Any],
     branch: str,
+    readmes: dict[str, str | None] | None = None,
 ) -> dict[str, Any] | None:
     """Release-only repositories (docs + APK releases, no manifest in the source tree).
 
@@ -386,6 +421,12 @@ def probe_release_only(
     repo = cand["repoFullName"]
     if api_client is None:
         return None
+    if readmes is None:
+        readmes = find_readmes(client, repo, branch)
+    readme = readmes.get("en") or readmes.get("zh") or ""
+    # Do not spend GitHub API calls (or download APKs) of repos with no TV hint anywhere.
+    if not has_tv_hint_text(cand, readme):
+        return None
     releases = fetch_github_releases(api_client, repo)
     if not releases:
         return None
@@ -393,23 +434,8 @@ def probe_release_only(
     if not apk:
         return None
     apk_url, release_page = apk
-    readmes = find_readmes(client, repo, branch)
-    readme = readmes.get("en") or readmes.get("zh") or ""
-    # Do not download APKs of repos with no TV hint anywhere (saves bandwidth and seconds).
-    hint_text = " ".join([
-        str(cand.get("summary") or ""),
-        str(cand.get("name") or ""),
-        " ".join(str(t) for t in (cand.get("topics") or [])),
-        readme[:8000],
-    ])
-    if not TV_HINT_RE.search(hint_text):
-        return None
-    blob = download_apk_bytes(client, apk_url)
-    if not blob:
-        return None
-    try:
-        parsed = read_apk_manifest(blob)
-    except (KeyError, ValueError, zipfile.BadZipFile):
+    parsed = read_release_manifest(client, apk_url)
+    if not parsed:
         return None
     package_name = normalize_package(str(parsed.get("packageName") or ""))
     if not package_name:
@@ -448,21 +474,38 @@ def probe_candidate(
         return None
     if NON_APP_RE.search(summary) or NON_APP_RE.search(cand.get("name") or ""):
         return None
-    if cand.get("forks", 0) == 0 and cand.get("stars", 0) < 5:
-        return None
 
-    manifest_res = probe_manifest(client, repo, branch, api_client)
-    if not manifest_res:
-        # Repos that only publish docs + release APKs: verify the APK's own manifest instead.
-        return probe_release_only(client, api_client, cand, branch)
+    # Standard manifest paths first (raw.githubusercontent.com, no GitHub API quota).
+    manifest_res = probe_manifest(client, repo, branch, None)
+    readmes_cache: dict[str, str | None] | None = None
+    manifest_has_tv = bool(manifest_res and has_tv_flags(manifest_res[0]))
+    if not manifest_has_tv:
+        # Before spending any GitHub API call on the tree/releases endpoints, require a
+        # cheap TV hint in the candidate metadata or README. Repos without one cannot
+        # reasonably be TV apps (the standard manifests are already known not to be TV).
+        readmes_cache = find_readmes(client, repo, branch)
+        readme_hint = readmes_cache.get("en") or readmes_cache.get("zh") or ""
+        if not has_tv_hint_text(cand, readme_hint):
+            return None
+        manifest_res = probe_manifest(
+            client, repo, branch, api_client, skip_standard_paths=True
+        )
+        if not manifest_res:
+            # Repos that only publish docs + release APKs: verify the APK's own manifest instead.
+            return probe_release_only(client, api_client, cand, branch, readmes=readmes_cache)
+        manifest_has_tv = has_tv_flags(manifest_res[0])
+        if not manifest_has_tv:
+            # The source manifest may be a phone/default flavor while the published APK is the TV
+            # build (or the real manifest lives in a release asset). Verify the APK itself before
+            # rejecting the repository.
+            return probe_release_only(client, api_client, cand, branch, readmes=readmes_cache)
     manifest_text, manifest_url = manifest_res
 
-    # Strict TV evidence check
+    # Strict TV evidence check in source manifests. Accept a TV banner too: some
+    # TV-targeted apps ship a leanback-less manifest with android:banner.
     has_leanback_launcher = "LEANBACK_LAUNCHER" in manifest_text
     has_leanback_feature = "android.software.leanback" in manifest_text
     has_banner = "android:banner=" in manifest_text
-    if not (has_leanback_launcher or has_leanback_feature):
-        return None
 
     prefix = raw_url(repo, branch, "")
     manifest_path = manifest_url[len(prefix):] if manifest_url.startswith(prefix) else ""
@@ -481,7 +524,7 @@ def probe_candidate(
     # Real permissions: this manifest + the module's main manifest + library modules it depends on.
     perms = PermissionCollector(client, api_client, repo, branch, raw_url).collect(manifest_path, manifest_text)
     perms = merge_permissions(perms, apk_perms)
-    readmes = find_readmes(client, repo, branch)
+    readmes = readmes_cache or find_readmes(client, repo, branch)
     return {
         "candidate": cand,
         "manifestText": manifest_text,
@@ -510,18 +553,44 @@ def fetch_repo_pushed_at(client: httpx.Client, repo: str) -> str | None:
     return None
 
 
-def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any]]:
+def _iso_timestamp(value: Any) -> str:
+    if not isinstance(value, str) or not value.strip():
+        return ""
     try:
-        r = client.get(f"https://api.github.com/repos/{repo}/releases", params={"per_page": 8})
+        parsed = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any]]:
+    """Fetch the newest APK-bearing releases (up to 10), newest first.
+
+    GitHub returns releases in creation order, which is not always the publish order (a
+    backport release can be created later with an older published_at). Sort explicitly so the
+    catalog always records the real latest release date and download total.
+    """
+    try:
+        r = client.get(f"https://api.github.com/repos/{repo}/releases", params={"per_page": 30})
         if r.status_code != 200:
             return []
         raw_releases = r.json()
     except httpx.HTTPError:
         return []
+    if not isinstance(raw_releases, list):
+        return []
+    raw_releases.sort(
+        key=lambda rel: _iso_timestamp(rel.get("published_at") or rel.get("created_at"))
+        if isinstance(rel, dict)
+        else "",
+        reverse=True,
+    )
 
     releases: list[dict[str, Any]] = []
     for rel in raw_releases:
-        if rel.get("draft"):
+        if not isinstance(rel, dict) or rel.get("draft"):
             continue
         apk_assets: list[dict[str, Any]] = []
         for a in rel.get("assets") or []:
@@ -553,37 +622,146 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
         releases.append({
             "versionName": tag.lstrip("vV") or tag or "1.0",
             "versionCode": None,
-            "publishedAt": rel.get("published_at"),
+            "publishedAt": _iso_timestamp(rel.get("published_at")) or rel.get("published_at"),
             "changelog": body[:1200] if body else None,
             "prerelease": bool(rel.get("prerelease")),
             "releaseUrl": rel.get("html_url"),
             "assets": apk_assets[:24],
         })
-        if len(releases) >= 2:
+        if len(releases) >= 10:
             break
     return releases
 
 
+class ApiRateGate:
+    """Process-wide gate for GitHub API core rate limits.
+
+    Every API response reports X-RateLimit-Remaining/Reset. When the budget reaches
+    zero, requests block until the window resets instead of silently failing (which
+    would make the expansion miss TV apps). Threads share one gate.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._remaining: int | None = None
+        self._reset_at = 0.0
+        self._warned_reset = 0.0
+
+    def wait(self) -> None:
+        while True:
+            with self._lock:
+                if self._remaining is None or self._remaining > 0:
+                    return
+                now = time.time()
+                if now >= self._reset_at + 1.0:
+                    # Window should have reset; let requests refresh the headers.
+                    self._remaining = None
+                    return
+                wait = self._reset_at + 1.0 - now
+                announce = self._warned_reset != self._reset_at
+                if announce:
+                    self._warned_reset = self._reset_at
+            if announce:
+                print(f"[expand] GitHub API rate limit reached; waiting {wait:.0f}s for reset", flush=True)
+            time.sleep(min(wait, 10.0))
+
+    def observe(self, response: httpx.Response) -> None:
+        headers = response.headers
+        rem = headers.get("x-ratelimit-remaining")
+        reset = headers.get("x-ratelimit-reset")
+        retry_after = headers.get("retry-after")
+        with self._lock:
+            if reset:
+                try:
+                    reset_f = float(reset)
+                    if reset_f > self._reset_at:
+                        self._reset_at = reset_f
+                        self._remaining = None
+                except ValueError:
+                    pass
+            if rem is not None:
+                try:
+                    rem_i = int(rem)
+                    self._remaining = rem_i if self._remaining is None else min(self._remaining, rem_i)
+                except ValueError:
+                    pass
+            if response.status_code == 429 or retry_after:
+                try:
+                    delay = float(retry_after) if retry_after else 60.0
+                except ValueError:
+                    delay = 60.0
+                self._reset_at = max(self._reset_at, time.time() + delay)
+                self._remaining = 0
+            if response.status_code == 403 and rem == "0":
+                self._remaining = 0
+
+    @staticmethod
+    def is_rate_limited(response: httpx.Response) -> bool:
+        if response.status_code == 429:
+            return True
+        if response.headers.get("retry-after"):
+            return True
+        return response.status_code == 403 and response.headers.get("x-ratelimit-remaining") == "0"
+
+
+API_RATE_GATE = ApiRateGate()
+
+
+class GatedApiClient(httpx.Client):
+    """httpx client that waits for / retries across GitHub API rate-limit windows."""
+
+    def send(self, request: httpx.Request, **kwargs: Any) -> httpx.Response:
+        response: httpx.Response | None = None
+        for _ in range(8):
+            API_RATE_GATE.wait()
+            response = super().send(request, **kwargs)
+            API_RATE_GATE.observe(response)
+            if not ApiRateGate.is_rate_limited(response):
+                return response
+            response.close()
+            API_RATE_GATE.wait()
+        assert response is not None
+        return response
+
+
 def new_clients() -> tuple[httpx.Client, httpx.Client]:
-    """Short-lived raw + API clients for one task (closed when the task ends)."""
+    """Raw + rate-limit-aware API clients for one task."""
     limits = httpx.Limits(max_connections=8, max_keepalive_connections=4)
     raw = httpx.Client(headers=RAW_HEADERS, timeout=10.0, follow_redirects=True, limits=limits)
-    api = httpx.Client(headers=api_headers(), timeout=20.0, follow_redirects=True, limits=limits)
+    api = GatedApiClient(headers=api_headers(), timeout=20.0, follow_redirects=True, limits=limits)
     return raw, api
 
 
+_WORKER_CLIENTS = threading.local()
+
+
+def _worker_clients() -> tuple[httpx.Client, httpx.Client]:
+    pair = getattr(_WORKER_CLIENTS, "pair", None)
+    if pair is None:
+        pair = new_clients()
+        _WORKER_CLIENTS.pair = pair
+    return pair
+
+
 def _probe_task(cand: dict[str, Any]) -> dict[str, Any] | None:
-    raw, api = new_clients()
+    raw, api = _worker_clients()
     try:
         return probe_candidate(raw, cand, api)
-    finally:
-        raw.close()
-        api.close()
+    except Exception:
+        # Recycle stalled connections so one bad request does not poison the worker.
+        try:
+            raw.close()
+            api.close()
+        except Exception:
+            pass
+        _WORKER_CLIENTS.pair = None
+        return None
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Expand catalog.json with discovered GitHub TV apps")
     parser.add_argument("--only-repos", default="", help="comma-separated owner/name repos to probe (default: all)")
+    parser.add_argument("--workers", type=int, default=32, help="concurrent probe workers (default: 32)")
     args = parser.parse_args()
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
@@ -619,26 +797,79 @@ def main() -> int:
     only_repos = {r.strip().lower() for r in args.only_repos.split(",") if r.strip()}
     if only_repos:
         gh_candidates = [c for c in gh_candidates if c["repoFullName"].lower() in only_repos]
+    selected_candidates = list(gh_candidates)
+
+    # Resume support: every probed repo (hit or miss) is appended to a JSONL
+    # checkpoint, so a long scan can be interrupted and continued without redoing
+    # raw/API work.
+    checkpoint: dict[str, dict[str, Any] | None] = {}
+    if CHECKPOINT_PATH.exists():
+        try:
+            with CHECKPOINT_PATH.open("r", encoding="utf-8") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        rec = json.loads(line)
+                    except ValueError:
+                        continue
+                    repo_key = str(rec.get("repo") or "").lower()
+                    if repo_key:
+                        checkpoint[repo_key] = rec.get("result")
+        except OSError:
+            checkpoint = {}
+    if only_repos:
+        remaining_candidates = selected_candidates
+    else:
+        remaining_candidates = [
+            c for c in selected_candidates if c["repoFullName"].lower() not in checkpoint
+        ]
     print(
-        f"[expand] github candidates to probe: {len(gh_candidates)} "
+        f"[expand] github candidates: {len(selected_candidates)} selected, "
+        f"{len(checkpoint)} already checkpointed, {len(remaining_candidates)} left to probe "
         f"(already in catalog: {len(existing_repos)}, skipped not updated in {MAX_STALE_YEARS}y: {skipped_stale})",
         flush=True,
     )
 
     raw_client, api_client = new_clients()
-    probed: list[dict[str, Any]] = []
     t0 = time.time()
-    with concurrent.futures.ThreadPoolExecutor(max_workers=16) as pool:
-        futures = [pool.submit(_probe_task, c) for c in gh_candidates]
-        for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
-            try:
-                res = fut.result()
-            except Exception:
-                res = None
-            if res:
-                probed.append(res)
-            if idx % 200 == 0:
-                print(f"[expand] probed {idx}/{len(gh_candidates)}, TV-evidence hits={len(probed)}, elapsed={time.time()-t0:.0f}s", flush=True)
+    checkpoint_fp = CHECKPOINT_PATH.open("a", encoding="utf-8")
+    try:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            futures = {pool.submit(_probe_task, c): c for c in remaining_candidates}
+            for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                cand = futures[fut]
+                try:
+                    res = fut.result()
+                except Exception:
+                    res = None
+                checkpoint[cand["repoFullName"].lower()] = res
+                try:
+                    checkpoint_fp.write(
+                        json.dumps({"repo": cand["repoFullName"], "result": res}, ensure_ascii=False) + "\n"
+                    )
+                    checkpoint_fp.flush()
+                except OSError:
+                    pass
+                if idx % 200 == 0:
+                    hits_so_far = sum(
+                        1 for c in selected_candidates if checkpoint.get(c["repoFullName"].lower())
+                    )
+                    print(
+                        f"[expand] probed {idx}/{len(remaining_candidates)}, TV-evidence hits={hits_so_far}, "
+                        f"elapsed={time.time()-t0:.0f}s",
+                        flush=True,
+                    )
+    finally:
+        checkpoint_fp.close()
+
+    probed: list[dict[str, Any]] = [
+        res
+        for c in selected_candidates
+        for res in [checkpoint.get(c["repoFullName"].lower())]
+        if res
+    ]
     print(f"[expand] probe done: {len(probed)} repos with real TV manifest evidence", flush=True)
 
     # Cached F-Droid metadata (bilingual name/summary/description fallback) and icon map
@@ -659,6 +890,7 @@ def main() -> int:
 
     added: list[dict[str, Any]] = []
     skipped_no_apk = 0
+    skipped_low_downloads = 0
     skipped_dup = 0
     seen_pkgs = set(existing_pkgs)
     seen_ids = {a["id"] for a in apps}
@@ -681,7 +913,15 @@ def main() -> int:
         if not releases:
             skipped_no_apk += 1
             continue
+        downloads = app_download_total(releases)
+        if not meets_min_downloads(downloads):
+            skipped_low_downloads += 1
+            continue
         repo_updated_at = fetch_repo_pushed_at(api_client, repo) or cand.get("pushedAt")
+        release_published_at = max(
+            (rel.get("publishedAt") for rel in releases if rel.get("publishedAt")),
+            default=None,
+        )
 
         branch = cand.get("defaultBranch") or "main"
         manifest_text = res["manifestText"]
@@ -760,7 +1000,8 @@ def main() -> int:
             "media": media,
             "featured": False,
             "reviewStatus": "approved",
-            "updatedAt": repo_updated_at,
+            # Publish time of the newest release package; repo push time only as fallback.
+            "updatedAt": release_published_at or repo_updated_at,
         }
         # Bilingual fields: real Chinese + English README intros, F-Droid zh/en metadata fallback.
         apply_bilingual_sources(app, fd_meta=fdroid_meta.get(pkg_lower), zh_readme=zh_intro, en_readme=en_intro)
@@ -779,6 +1020,13 @@ def main() -> int:
     raw_client.close()
     api_client.close()
 
+    pruned = [a for a in apps if app_below_min_downloads(a)]
+    if pruned:
+        apps = [a for a in apps if not app_below_min_downloads(a)]
+        print(
+            f"[expand] pruned {len(pruned)} existing apps below {MIN_DOWNLOADS} downloads",
+            flush=True,
+        )
     apps.extend(added)
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
@@ -794,7 +1042,7 @@ def main() -> int:
     out_text = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
     CATALOG_PATH.write_text(out_text, encoding="utf-8")
     ANDROID_BOOTSTRAP.write_text(out_text, encoding="utf-8")
-    print(f"[done] catalogVersion={catalog['catalogVersion']} totalApps={len(apps)} added={len(added)} skippedDup={skipped_dup} skippedNoApk={skipped_no_apk}")
+    print(f"[done] catalogVersion={catalog['catalogVersion']} totalApps={len(apps)} added={len(added)} skippedDup={skipped_dup} skippedNoApk={skipped_no_apk} skippedLowDownloads={skipped_low_downloads}")
     return 0
 
 

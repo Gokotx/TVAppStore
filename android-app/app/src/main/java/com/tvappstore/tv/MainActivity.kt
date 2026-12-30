@@ -8,7 +8,10 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -47,8 +50,11 @@ import com.tvappstore.tv.ui.screens.HomeScreen
 import com.tvappstore.tv.ui.screens.SearchScreen
 import com.tvappstore.tv.ui.screens.SettingsScreen
 import com.tvappstore.tv.ui.screens.UpdateScreen
+import com.tvappstore.tv.ui.theme.AppThemeMode
 import com.tvappstore.tv.ui.theme.TvAppStoreTheme
 import com.tvappstore.tv.ui.theme.TvColors
+import com.tvappstore.tv.ui.theme.loadSavedThemeMode
+import com.tvappstore.tv.ui.theme.saveThemeMode
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -82,13 +88,20 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             var currentLanguage by remember { mutableStateOf(loadSavedLanguage(this)) }
+            var currentThemeMode by remember { mutableStateOf(loadSavedThemeMode(this)) }
+            val systemInDark = isSystemInDarkTheme()
+            val useDarkTheme = when (currentThemeMode) {
+                AppThemeMode.DARK -> true
+                AppThemeMode.LIGHT -> false
+                AppThemeMode.AUTO -> systemInDark
+            }
             val appStrings = remember(currentLanguage) { stringsFor(currentLanguage) }
 
             CompositionLocalProvider(
                 LocalAppStrings provides appStrings,
                 LocalAppLanguage provides currentLanguage,
             ) {
-                TvAppStoreTheme(darkTheme = true) {
+                TvAppStoreTheme(darkTheme = useDarkTheme) {
                     val navController = rememberNavController()
                     val scope = rememberCoroutineScope()
                     val apps by repository.observeApps().collectAsState(initial = emptyList())
@@ -173,7 +186,33 @@ class MainActivity : ComponentActivity() {
                             popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            composable("home") {
+                            composable(
+                                route = "home",
+                                enterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                                exitTransition = {
+                                    if (targetState.destination.route?.startsWith("detail/") == true) {
+                                        fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                            scaleOut(
+                                                targetScale = 1.035f,
+                                                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeOut(tween(80, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popEnterTransition = {
+                                    if (initialState.destination.route?.startsWith("detail/") == true) {
+                                        fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                            scaleIn(
+                                                initialScale = 1.035f,
+                                                animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeIn(tween(110, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            ) {
                                 HomeScreen(
                                     apps = apps,
                                     restoreFocusKey = lastHomeFocusKey,
@@ -203,7 +242,33 @@ class MainActivity : ComponentActivity() {
                                     onRefresh = { scope.launch { repository.syncRemoteCatalog() } },
                                 )
                             }
-                            composable("categories") {
+                            composable(
+                                route = "categories",
+                                enterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                                exitTransition = {
+                                    if (targetState.destination.route?.startsWith("detail/") == true) {
+                                        fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                            scaleOut(
+                                                targetScale = 1.035f,
+                                                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeOut(tween(80, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popEnterTransition = {
+                                    if (initialState.destination.route?.startsWith("detail/") == true) {
+                                        fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                            scaleIn(
+                                                initialScale = 1.035f,
+                                                animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeIn(tween(110, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            ) {
                                 CategoryScreen(
                                     apps = apps,
                                     onAppClick = { id -> navController.navigate("detail/$id") },
@@ -227,7 +292,33 @@ class MainActivity : ComponentActivity() {
                                     onBack = { navController.popBackStack() },
                                 )
                             }
-                            composable("search") {
+                            composable(
+                                route = "search",
+                                enterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                                exitTransition = {
+                                    if (targetState.destination.route?.startsWith("detail/") == true) {
+                                        fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                            scaleOut(
+                                                targetScale = 1.035f,
+                                                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeOut(tween(80, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popEnterTransition = {
+                                    if (initialState.destination.route?.startsWith("detail/") == true) {
+                                        fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                            scaleIn(
+                                                initialScale = 1.035f,
+                                                animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeIn(tween(110, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            ) {
                                 SearchScreen(
                                     apps = searchResults,
                                     onQueryChange = { searchQuery = it },
@@ -255,6 +346,11 @@ class MainActivity : ComponentActivity() {
                                     currentLanguage = lang
                                     saveLanguage(this@MainActivity, lang)
                                 },
+                                currentThemeMode = currentThemeMode,
+                                onSelectThemeMode = { mode: AppThemeMode ->
+                                    currentThemeMode = mode
+                                    saveThemeMode(this@MainActivity, mode)
+                                },
                                 onOpenUpdate = {
                                     navController.navigate("update") { launchSingleTop = true }
                                 },
@@ -272,12 +368,40 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                             )
                         }
+                        // Apple TV App Store style push/pop: the detail page scales up from
+                        // the card on enter and scales back down on Back while the list behind
+                        // returns to its resting scale. Only GPU-layer scale and alpha are
+                        // animated with short curves so it stays smooth on low-end TV boxes.
                         composable(
                             route = "detail/{appId}",
-                            enterTransition = { fadeIn(tween(180, easing = FastOutSlowInEasing)) },
-                            exitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
-                            popEnterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
-                            popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                            enterTransition = {
+                                fadeIn(tween(170, easing = FastOutSlowInEasing), initialAlpha = 0.8f) +
+                                    scaleIn(
+                                        initialScale = 0.94f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            exitTransition = {
+                                fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                    scaleOut(
+                                        targetScale = 1.035f,
+                                        animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            popEnterTransition = {
+                                fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                    scaleIn(
+                                        initialScale = 1.035f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            popExitTransition = {
+                                fadeOut(tween(170, easing = FastOutSlowInEasing), targetAlpha = 0.8f) +
+                                    scaleOut(
+                                        targetScale = 0.94f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
                         ) { entry ->
                             val appId = entry.arguments?.getString("appId") ?: return@composable
                             val app = apps.firstOrNull { it.id == appId } ?: return@composable
@@ -297,7 +421,14 @@ class MainActivity : ComponentActivity() {
                         TvTopNavBar(
                             activeTab = activeTopTab,
                             ambientTint = if (activeTopTab == TopNavTab.HOME) homeAmbientTint else Color(0xFF0A84FF),
-                            autoFocusActiveTab = lastHomeFocusKey == null,
+                            // Never steal focus from a restored detail-return card: only
+                            // auto-focus the active tab when this top-level screen has no
+                            // remembered card focus to restore.
+                            autoFocusActiveTab = when (activeTopTab) {
+                                TopNavTab.HOME -> lastHomeFocusKey == null
+                                TopNavTab.CATEGORIES -> lastCategoryFocusKey == null
+                                TopNavTab.SEARCH -> true
+                            },
                             activeTabFocusRequester = sharedActiveTabFocus,
                             downFocusRequester = activeDownFocus,
                             onSelectHome = {

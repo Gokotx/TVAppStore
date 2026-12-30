@@ -10,6 +10,9 @@ from __future__ import annotations
 
 from typing import Any
 
+# Apps whose known download count is below this are not included in the catalog.
+MIN_DOWNLOADS = 100
+
 
 def normalize_download_count(value: Any) -> int | None:
     """Return a valid non-negative download count, or None when unavailable."""
@@ -36,6 +39,25 @@ def app_download_total(releases: list[dict[str, Any]] | None) -> int | None:
             total += count
             known = True
     return total if known else None
+
+
+def meets_min_downloads(downloads: Any) -> bool:
+    """True when a known aggregated download count meets the inclusion threshold."""
+    if isinstance(downloads, bool) or not isinstance(downloads, int):
+        return False
+    return downloads >= MIN_DOWNLOADS
+
+
+def app_below_min_downloads(app: dict[str, Any]) -> bool:
+    """True when an app's known download count is below MIN_DOWNLOADS.
+
+    Apps without download data (e.g. F-Droid-only apps) are not treated as zero
+    and are not removed by this check.
+    """
+    downloads = (app.get("popularity") or {}).get("downloads")
+    if isinstance(downloads, bool) or not isinstance(downloads, int):
+        return False
+    return downloads < MIN_DOWNLOADS
 
 
 def apply_download_total(app: dict[str, Any]) -> int | None:

@@ -89,6 +89,8 @@ class AppInstallController(
         /** Delay before re-checking the installed package after returning from the installer. */
         const val RECONCILE_DELAY_MS = 900L
 
+        private const val KEY_RESOLVED_PACKAGES = "resolved_packages"
+
         fun taskId(appId: String): String = TASK_PREFIX + appId
 
         /**
@@ -137,12 +139,30 @@ class AppInstallController(
     val sessions: StateFlow<Map<String, InstallSessionState>> = _sessions.asStateFlow()
 
     /**
-     * appId -> package name read from the downloaded APK itself. Usually identical to the catalog
-     * packageName, but some GitHub releases ship companion APKs whose manifest declares another
-     * package; tracking the real one keeps installed-state detection accurate.
+     * appId -> package name read from the downloaded APK itself or matched from the TV's installed
+     * packages. Usually identical to the catalog packageName, but some releases ship APKs whose
+     * manifest declares another package; tracking the real one keeps installed-state detection
+     * accurate across app restarts (persisted in SharedPreferences).
      */
-    private val _resolvedPackages = MutableStateFlow<Map<String, String>>(emptyMap())
+    private val installPrefs = context.getSharedPreferences("install_state", Context.MODE_PRIVATE)
+    private val _resolvedPackages = MutableStateFlow(loadResolvedPackages())
     val resolvedPackages: StateFlow<Map<String, String>> = _resolvedPackages.asStateFlow()
+
+    private fun loadResolvedPackages(): Map<String, String> =
+        installPrefs.getStringSet(KEY_RESOLVED_PACKAGES, emptySet()).orEmpty()
+            .mapNotNull { entry ->
+                val idx = entry.indexOf('=')
+                if (idx <= 0 || idx == entry.lastIndex) null
+                else entry.substring(0, idx) to entry.substring(idx + 1)
+            }
+            .toMap()
+
+    private fun setResolvedPackage(appId: String, packageName: String) {
+        if (_resolvedPackages.value[appId] == packageName) return
+        _resolvedPackages.update { it + (appId to packageName) }
+        val entries = _resolvedPackages.value.map { (id, pkg) -> "$id=$pkg" }.toSet()
+        installPrefs.edit().putStringSet(KEY_RESOLVED_PACKAGES, entries).apply()
+    }
 
     fun effectivePackage(app: AppEntry): String = _resolvedPackages.value[app.id] ?: app.packageName
 
@@ -241,6 +261,7 @@ class AppInstallController(
     fun register() {
         if (receiverRegistered) return
         receiverRegistered = true
+        refreshAllInstalled()
         ContextCompat.registerReceiver(
             context,
             resultReceiver,
@@ -257,6 +278,66 @@ class AppInstallController(
         val info = installManager.getInstalledInfo(packageName)
         _installed.update { it + (packageName to info) }
     }
+
+    /** Seeds the installed map from a full PackageManager scan of the TV. */
+    fun refreshAllInstalled() {
+        val snapshot = installManager.getAllInstalledPackages()
+        if (snapshot.isEmpty()) return
+        _installed.update { current ->
+            current + snapshot.associate { rec ->
+                rec.packageName to InstalledAppInfo(rec.versionCode, rec.versionName)
+            }
+        }
+    }
+
+    /**
+     * Refreshes installed state for [app]. Checks the catalog packageName, the persisted real
+     * package (from a downloaded APK or a previous match), and finally the TV's full installed
+     * package list for the same app distributed under another applicationId.
+     */
+    fun refreshInstalledForApp(app: AppEntry) {
+        refreshInstalled(app.packageName)
+        val resolved = _resolvedPackages.value[app.id]
+        if (resolved != null && resolved != app.packageName) refreshInstalled(resolved)
+        val installedNow = _installed.value
+        val knownInstalled = (!resolved.isNullOrBlank() && installedNow[resolved] != null) ||
+            installedNow[app.packageName] != null
+        if (knownInstalled) return
+        val match = matchInstalledPackage(app) ?: return
+        setResolvedPackage(app.id, match.packageName)
+        _installed.update {
+            it + (match.packageName to InstalledAppInfo(match.versionCode, match.versionName))
+        }
+    }
+
+    private fun matchInstalledPackage(app: AppEntry): InstalledPackageRecord? {
+        val records = runCatching {
+            installManager.getAllInstalledPackages().filter { it.packageName != context.packageName }
+        }.getOrDefault(emptyList())
+        if (records.isEmpty()) return null
+        // 1) Same last two package segments, e.g. com.halotv.launcher <-> app.halotv.launcher.
+        val suffix = packageSuffix(app.packageName)
+        if (suffix.isNotEmpty()) {
+            val suffixMatches = records.filter { packageSuffix(it.packageName) == suffix }
+            if (suffixMatches.size == 1) return suffixMatches.first()
+        }
+        // 2) Unique application label equal to the catalog name / nameEn.
+        val names = listOfNotNull(app.name, app.nameEn)
+            .map { normalizeLabel(it) }
+            .filter { it.isNotBlank() }
+            .toSet()
+        if (names.isNotEmpty()) {
+            val labelMatches = records.filter { normalizeLabel(it.label ?: "") in names }
+            if (labelMatches.size == 1) return labelMatches.first()
+        }
+        return null
+    }
+
+    private fun packageSuffix(packageName: String): String =
+        packageName.lowercase().split('.').takeLast(2).joinToString(".")
+
+    private fun normalizeLabel(value: String): String =
+        value.lowercase().filter { it.isLetterOrDigit() }
 
     /** Download the best APK of [app]'s target release; installation starts automatically when done. */
     fun startInstall(app: AppEntry) {
@@ -312,8 +393,7 @@ class AppInstallController(
 
     /** Call from ON_RESUME of a screen showing [app]: refreshes installed state and continues pending installs. */
     fun onAppResumed(app: AppEntry) {
-        refreshInstalled(app.packageName)
-        _resolvedPackages.value[app.id]?.let { refreshInstalled(it) }
+        refreshInstalledForApp(app)
         val session = _sessions.value[app.id] ?: return
         when (session.phase) {
             InstallSessionPhase.AWAITING_PERMISSION -> {
@@ -351,8 +431,7 @@ class AppInstallController(
                     if (checkSystemInstallCompleted(app.id)) return@launch
                     systemAttempts.remove(app.id)
                     _sessions.update { it - app.id }
-                    refreshInstalled(app.packageName)
-                    _resolvedPackages.value[app.id]?.let { refreshInstalled(it) }
+                    refreshInstalledForApp(app)
                 }
             }
             else -> Unit
@@ -724,8 +803,8 @@ class AppInstallController(
             packageName = archivePackage,
             targetSdk = info.applicationInfo?.targetSdkVersion,
         )
-        if (archivePackage != null && _resolvedPackages.value[appId] != archivePackage) {
-            _resolvedPackages.update { it + (appId to archivePackage) }
+        if (archivePackage != null) {
+            setResolvedPackage(appId, archivePackage)
         }
     }
 }

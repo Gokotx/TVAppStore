@@ -81,6 +81,7 @@ import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.i18n.localizedName
 import com.tvappstore.tv.ui.i18n.localizedSecondaryName
+import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
 
 
@@ -212,6 +213,13 @@ fun TvTopNavBar(
     val strings = LocalAppStrings.current
     val internalActiveTabFocus = remember { FocusRequester() }
     val resolvedActiveTabFocus = activeTabFocusRequester ?: internalActiveTabFocus
+    // Animate the ambient tint here instead of having the parent emit a frame-by-frame
+    // color callback that would recompose the whole activity for 320ms.
+    val animatedTint by animateColorAsState(
+        targetValue = ambientTint,
+        animationSpec = tween(durationMillis = 320),
+        label = "navAmbientTint",
+    )
 
     // Only auto-focus the active tab on initial screen entry, NEVER steal focus back
     // when LazyColumn scrolls up and recomposes the top bar.
@@ -261,7 +269,7 @@ fun TvTopNavBar(
                     TopNavTab.SEARCH -> onSelectSearch()
                 }
             },
-            ambientTint = ambientTint,
+            ambientTint = animatedTint,
             autoSelectOnFocus = true,
             activeFocusRequester = if (autoFocusActiveTab || activeTabFocusRequester != null) resolvedActiveTabFocus else null,
             downFocusRequester = downFocusRequester,
@@ -273,7 +281,7 @@ fun TvTopNavBar(
                 label = LocalAppStrings.current.refresh,
                 primary = false,
                 compact = true,
-                ambientTint = ambientTint,
+                ambientTint = animatedTint,
                 onClick = onRefresh,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
@@ -297,6 +305,7 @@ fun <T> TvJellyTabBar(
     autoSelectOnFocus: Boolean = true,
     compact: Boolean = false,
     activeFocusRequester: FocusRequester? = null,
+    upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
 ) {
     val density = LocalDensity.current
@@ -307,8 +316,12 @@ fun <T> TvJellyTabBar(
     val hasMeasurements = targetBounds != null
     var snappedOnce by remember { mutableStateOf(false) }
     var barHasFocus by remember { mutableStateOf(false) }
+    var focusedIndex by remember { mutableStateOf(-1) }
+    val isDarkTheme = LocalIsDarkTheme.current
+    // Dark mode keeps the original subtle dimmed indicator until focused; light mode uses
+    // the contrast-inverted dark capsule at full strength so selected tabs stay legible.
     val activePillAlphaState = animateFloatAsState(
-        targetValue = if (barHasFocus) 1f else 0.16f,
+        targetValue = if (isDarkTheme && !barHasFocus) 0.24f else 1f,
         animationSpec = tween(durationMillis = 140),
         label = "jellyTabPillAlpha",
     )
@@ -353,11 +366,11 @@ fun <T> TvJellyTabBar(
         modifier = modifier
             .onFocusChanged { barHasFocus = it.hasFocus }
             .height(containerHeight)
-            .haloGlassPlate(
+            .tvGlassPlate(
                 shape = RoundedCornerShape(50),
                 ambientTint = ambientTint,
-                baseDarkColor = Color(0xFF0E1117),
-                baseAlpha = 0.28f,
+                baseColor = TvColors.GlassBarBase,
+                baseAlpha = TvColors.GlassBarAlpha,
                 tintStrength = 0.16f,
                 borderWidth = 0.75.dp,
                 elevation = 0.dp,
@@ -378,7 +391,7 @@ fun <T> TvJellyTabBar(
                         scaleY = lift
                         alpha = activePillAlphaState.value
                     }
-                    .liquidGlassActivePill(
+                    .tvActivePill(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
                         elevation = 0.dp,
@@ -392,12 +405,15 @@ fun <T> TvJellyTabBar(
         ) {
             options.forEachIndexed { idx, (value, label) ->
                 val isSelected = idx == selectedIndex
+                val isFocused = idx == focusedIndex
                 val textColor by animateColorAsState(
                     targetValue = when {
-                        isSelected && barHasFocus -> Color(0xFF0A0A0C)
-                        isSelected -> Color.White.copy(alpha = 0.94f)
-                        barHasFocus -> Color.White.copy(alpha = 0.68f)
-                        else -> Color.White.copy(alpha = 0.48f)
+                        // Dark mode: white liquid-glass pill only while focused; light mode:
+                        // the inverted dark capsule is always shown for the selected tab.
+                        isSelected && (barHasFocus || !isDarkTheme) -> TvColors.ActivePillInk
+                        isSelected -> TvColors.OnSurface
+                        isFocused -> TvColors.OnSurface
+                        else -> TvColors.TabUnselectedText
                     },
                     animationSpec = tween(durationMillis = 180),
                     label = "jellyTabText",
@@ -416,8 +432,15 @@ fun <T> TvJellyTabBar(
                             },
                         )
                         .then(
-                            if (downFocusRequester != null) {
-                                Modifier.focusProperties { down = FocusAttachment.orDefault(downFocusRequester) }
+                            if (upFocusRequester != null || downFocusRequester != null) {
+                                Modifier.focusProperties {
+                                    if (upFocusRequester != null) {
+                                        up = FocusAttachment.orDefault(upFocusRequester)
+                                    }
+                                    if (downFocusRequester != null) {
+                                        down = FocusAttachment.orDefault(downFocusRequester)
+                                    }
+                                }
                             } else {
                                 Modifier
                             },
@@ -426,12 +449,26 @@ fun <T> TvJellyTabBar(
                             tabBounds[idx] = coords.positionInParent().x to coords.size.width.toFloat()
                         }
                         .clip(RoundedCornerShape(50))
+                        .background(if (isFocused && !isSelected) TvColors.FocusFill else Color.Transparent)
+                        .then(
+                            when {
+                                isFocused && !isSelected ->
+                                    Modifier.border(2.dp, TvColors.FocusRing, RoundedCornerShape(50))
+                                isFocused && isSelected && !isDarkTheme ->
+                                    Modifier.border(2.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(50))
+                                else -> Modifier
+                            },
+                        )
                         .onFocusChanged {
+                            focusedIndex = when {
+                                it.isFocused -> idx
+                                focusedIndex == idx -> -1
+                                else -> focusedIndex
+                            }
                             if (it.isFocused && autoSelectOnFocus && !isSelected) {
                                 onSelect(value)
                             }
                         }
-                        .focusable()
                         .clickable { onSelect(value) },
                     contentAlignment = Alignment.Center,
                 ) {
@@ -451,6 +488,7 @@ fun <T> TvJellyTabBar(
 fun TvPillButton(
     label: String,
     primary: Boolean = false,
+    selected: Boolean = false,
     enabled: Boolean = true,
     compact: Boolean = false,
     ambientTint: Color = Color(0xFF0A84FF),
@@ -459,6 +497,8 @@ fun TvPillButton(
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val darkTheme = LocalIsDarkTheme.current
+    val filled = focused || (selected && !darkTheme)
     val scale by animateFloatAsState(
         targetValue = if (focused && enabled) 1.05f else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -466,9 +506,10 @@ fun TvPillButton(
     )
     val fg = when {
         !enabled -> TvColors.OnSurfaceSubtle
-        focused -> Color(0xFF0A0A0C)
-        primary -> Color.White.copy(alpha = 0.94f)
-        else -> Color(0xFFF5F5F7)
+        filled -> TvColors.ActivePillInk
+        !darkTheme -> TvColors.OnSurface
+        primary -> TvColors.PrimaryButtonText
+        else -> TvColors.OnSurface
     }
     val hPad = if (compact) 16.dp else 24.dp
     val vPad = if (compact) 8.dp else 11.dp
@@ -484,27 +525,36 @@ fun TvPillButton(
                 when {
                     !enabled -> Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.08f))
-                    focused -> Modifier.liquidGlassActivePill(
+                        .background(TvColors.DisabledFill)
+                    filled -> Modifier.tvActivePill(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
                         elevation = 0.dp,
                     )
-                    primary -> Modifier.haloGlassPlate(
+                    !darkTheme -> Modifier.tvGlassPlate(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
-                        baseDarkColor = Color.White,
-                        baseAlpha = 0.18f,
-                        tintStrength = 0.08f,
+                        baseColor = TvColors.GlassBackBase,
+                        baseAlpha = TvColors.GlassBackAlpha,
+                        tintStrength = 0.14f,
+                        borderWidth = 0.85.dp,
+                        elevation = 0.dp,
+                    )
+                    primary -> Modifier.tvGlassPlate(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = ambientTint,
+                        baseColor = TvColors.GlassPrimaryButtonBase,
+                        baseAlpha = TvColors.GlassPrimaryButtonAlpha,
+                        tintStrength = 0.06f,
                         borderWidth = 0.75.dp,
                         elevation = 0.dp,
                     )
-                    else -> Modifier.haloGlassPlate(
+                    else -> Modifier.tvGlassPlate(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
-                        baseDarkColor = Color(0xFF10141C),
-                        baseAlpha = 0.30f,
-                        tintStrength = 0.15f,
+                        baseColor = TvColors.GlassButtonBase,
+                        baseAlpha = TvColors.GlassButtonAlpha,
+                        tintStrength = 0.12f,
                         borderWidth = 0.75.dp,
                         elevation = 0.dp,
                     )
@@ -554,6 +604,7 @@ fun TvActionPillButton(
     modifier: Modifier = Modifier,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val darkTheme = LocalIsDarkTheme.current
     val scale by animateFloatAsState(
         targetValue = if (focused && enabled) 1.05f else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -561,9 +612,10 @@ fun TvActionPillButton(
     )
     val fg = when {
         !enabled -> TvColors.OnSurfaceSubtle
-        focused -> Color(0xFF0A0A0C)
-        primary -> Color.White.copy(alpha = 0.94f)
-        else -> Color(0xFFF5F5F7)
+        focused -> TvColors.ActivePillInk
+        !darkTheme -> TvColors.OnSurface
+        primary -> TvColors.PrimaryButtonText
+        else -> TvColors.OnSurface
     }
     val hPad = if (compact) 16.dp else 24.dp
     val vPad = if (compact) 8.dp else 11.dp
@@ -585,27 +637,36 @@ fun TvActionPillButton(
                 when {
                     !enabled -> Modifier
                         .clip(RoundedCornerShape(50))
-                        .background(Color.White.copy(alpha = 0.08f))
-                    focused -> Modifier.liquidGlassActivePill(
+                        .background(TvColors.DisabledFill)
+                    focused -> Modifier.tvActivePill(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
                         elevation = 0.dp,
                     )
-                    primary -> Modifier.haloGlassPlate(
+                    !darkTheme -> Modifier.tvGlassPlate(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
-                        baseDarkColor = Color.White,
-                        baseAlpha = 0.18f,
-                        tintStrength = 0.08f,
+                        baseColor = TvColors.GlassBackBase,
+                        baseAlpha = TvColors.GlassBackAlpha,
+                        tintStrength = 0.14f,
+                        borderWidth = 0.85.dp,
+                        elevation = 0.dp,
+                    )
+                    primary -> Modifier.tvGlassPlate(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = ambientTint,
+                        baseColor = TvColors.GlassPrimaryButtonBase,
+                        baseAlpha = TvColors.GlassPrimaryButtonAlpha,
+                        tintStrength = 0.06f,
                         borderWidth = 0.75.dp,
                         elevation = 0.dp,
                     )
-                    else -> Modifier.haloGlassPlate(
+                    else -> Modifier.tvGlassPlate(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
-                        baseDarkColor = Color(0xFF10141C),
-                        baseAlpha = 0.30f,
-                        tintStrength = 0.15f,
+                        baseColor = TvColors.GlassButtonBase,
+                        baseAlpha = TvColors.GlassButtonAlpha,
+                        tintStrength = 0.12f,
                         borderWidth = 0.75.dp,
                         elevation = 0.dp,
                     )
@@ -793,9 +854,10 @@ fun TvEditorialCard(
     val cardBgBrush = remember(palette.start, palette.mid, palette.end) {
         Brush.linearGradient(colors = listOf(palette.start, palette.mid, palette.end))
     }
+    val darkTheme = LocalIsDarkTheme.current
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.055f else 1f,
+        targetValue = if (focused) (if (darkTheme) 1.055f else 1.062f) else 1f,
         animationSpec = spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMedium),
         label = "editorialCardScale",
     )
@@ -819,19 +881,35 @@ fun TvEditorialCard(
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                }
-                .then(
-                    if (focused) {
-                        Modifier.shadow(18.dp, artShape, ambientColor = Color.Black, spotColor = Color.Black)
+                    // Stable layer: elevation jumps on focus so the shadow animates on the GPU
+                    // without recreating layout/modifier nodes or recomposing per frame.
+                    val elevationPx = if (focused) (if (darkTheme) 18.dp else 24.dp).toPx() else 0f
+                    if (elevationPx > 0.5f) {
+                        shadowElevation = elevationPx
+                        shape = artShape
+                        ambientShadowColor = Color.Black
+                        spotShadowColor = Color.Black
                     } else {
-                        Modifier
-                    },
+                        shadowElevation = 0f
+                    }
+                }
+                .tvLightFocusHalo(
+                    focused = focused,
+                    cornerRadius = 16.dp,
+                    ringColor = TvColors.SolidFocusBg,
+                    enabled = !darkTheme,
+                    gap = 3.dp,
+                    strokeWidth = 3.5.dp,
                 )
                 .clip(artShape)
                 .background(cardBgBrush)
                 .border(
                     border = if (focused) {
-                        BorderStroke(2.2.dp, TvColors.FocusRing.copy(alpha = 0.88f))
+                        if (darkTheme) {
+                            BorderStroke(2.2.dp, TvColors.ArtworkFocusRing.copy(alpha = 0.88f))
+                        } else {
+                            BorderStroke(1.2.dp, Color.White.copy(alpha = 0.88f))
+                        }
                     } else {
                         BorderStroke(0.75.dp, Color.White.copy(alpha = 0.08f))
                     },
@@ -977,13 +1055,14 @@ fun TvChartRow(
 ) {
     val language = LocalAppLanguage.current
     val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
+    val darkTheme = LocalIsDarkTheme.current
     var focused by remember { mutableStateOf(false) }
+    val rowShape = RoundedCornerShape(16.dp)
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.03f else 1f,
+        targetValue = if (focused) (if (darkTheme) 1.03f else 1.045f) else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "chartRowScale",
     )
-    val rowShape = RoundedCornerShape(16.dp)
 
     Row(
         modifier = modifier
@@ -992,11 +1071,19 @@ fun TvChartRow(
                 scaleX = scale
                 scaleY = scale
             }
-            .haloGlassPlate(
+            .tvLightFocusHalo(
+                focused = focused,
+                cornerRadius = 16.dp,
+                ringColor = TvColors.SolidFocusBg,
+                enabled = !darkTheme,
+                gap = 3.dp,
+                strokeWidth = 3.dp,
+            )
+            .tvGlassPlate(
                 shape = rowShape,
                 ambientTint = palette.accentGlow,
-                baseDarkColor = Color(0xFF15171C),
-                baseAlpha = 0.72f,
+                baseColor = TvColors.GlassCardBase,
+                baseAlpha = TvColors.GlassCardAlpha,
                 tintStrength = 0.08f,
                 focused = focused,
                 borderWidth = 0.75.dp,
@@ -1010,7 +1097,7 @@ fun TvChartRow(
     ) {
         Text(
             text = "$rank",
-            color = if (focused) Color.White else Color.White.copy(alpha = 0.72f),
+            color = if (focused) TvColors.OnSurface else TvColors.OnSurfaceMuted,
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.width(24.dp),
@@ -1026,7 +1113,7 @@ fun TvChartRow(
         ) {
             Text(
                 text = app.localizedName(language),
-                color = Color(0xFFF5F5F7),
+                color = TvColors.OnSurface,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -1034,20 +1121,36 @@ fun TvChartRow(
             )
             Text(
                 text = palette.categoryLabel,
-                color = Color(0xFFD1D1D6),
+                color = TvColors.OnSurfaceSecondary,
                 fontSize = 12.sp,
                 maxLines = 1,
             )
         }
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(50))
-                .background(if (focused) Color(0xFFF5F5F7) else Color.White.copy(alpha = 0.12f))
+                .then(
+                    when {
+                        focused -> Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(TvColors.SolidFocusBg)
+                        !darkTheme -> Modifier.tvGlassPlate(
+                            shape = RoundedCornerShape(50),
+                            ambientTint = palette.accentGlow,
+                            baseColor = TvColors.GlassBackBase,
+                            baseAlpha = TvColors.GlassBackAlpha,
+                            tintStrength = 0.14f,
+                            borderWidth = 0.85.dp,
+                        )
+                        else -> Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(TvColors.ChipFill)
+                    },
+                )
                 .padding(horizontal = 14.dp, vertical = 6.dp),
         ) {
             Text(
                 text = LocalAppStrings.current.getButton,
-                color = if (focused) Color(0xFF0A0A0C) else Color(0xFFF5F5F7),
+                color = if (focused) TvColors.SolidFocusInk else TvColors.ChipInk,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1063,13 +1166,14 @@ fun TvIconShelfCard(
 ) {
     val language = LocalAppLanguage.current
     val palette = remember(app.id, language) { TvArtwork.paletteFor(app, language) }
+    val darkTheme = LocalIsDarkTheme.current
     var focused by remember { mutableStateOf(false) }
     val scale by animateFloatAsState(
-        targetValue = if (focused) 1.07f else 1f,
+        targetValue = if (focused) (if (darkTheme) 1.07f else 1.085f) else 1f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "iconShelfScale",
     )
-    val iconShape = RoundedCornerShape(26.dp)
+    val iconShape = remember { RoundedCornerShape(26.dp) }
 
     Column(
         modifier = modifier
@@ -1085,15 +1189,32 @@ fun TvIconShelfCard(
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
-                }
-                .then(
-                    if (focused) {
-                        Modifier
-                            .border(2.dp, TvColors.FocusRing.copy(alpha = 0.88f), iconShape)
-                            .shadow(16.dp, iconShape, ambientColor = Color.Black, spotColor = Color.Black)
+                    val elevationPx = if (focused) (if (darkTheme) 16.dp else 22.dp).toPx() else 0f
+                    if (elevationPx > 0.5f) {
+                        shadowElevation = elevationPx
+                        shape = iconShape
+                        ambientShadowColor = Color.Black
+                        spotShadowColor = Color.Black
                     } else {
-                        Modifier
+                        shadowElevation = 0f
+                    }
+                }
+                .tvLightFocusHalo(
+                    focused = focused,
+                    cornerRadius = 26.dp,
+                    ringColor = TvColors.SolidFocusBg,
+                    enabled = !darkTheme,
+                    gap = 3.dp,
+                    strokeWidth = 3.dp,
+                )
+                .border(
+                    width = if (focused) (if (darkTheme) 2.dp else 1.5.dp) else 0.dp,
+                    color = if (focused) {
+                        if (darkTheme) TvColors.ArtworkFocusRing.copy(alpha = 0.88f) else Color.White.copy(alpha = 0.88f)
+                    } else {
+                        Color.Transparent
                     },
+                    shape = iconShape,
                 ),
         ) {
             TvAppIconTile(app = app, size = 136.dp, cornerRadius = 26.dp)
@@ -1101,7 +1222,7 @@ fun TvIconShelfCard(
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = app.localizedName(language),
-                color = if (focused) Color.White else TvColors.OnSurface,
+                color = TvColors.OnSurface,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
@@ -1158,7 +1279,7 @@ fun TvBackButton(
         label = "backBtnScale",
     )
     val contentColor by animateColorAsState(
-        targetValue = if (focused) Color(0xFF0A0A0C) else Color.White,
+        targetValue = if (focused) TvColors.SolidFocusInk else TvColors.OnSurface,
         animationSpec = tween(durationMillis = 150),
         label = "backBtnContent",
     )
@@ -1172,15 +1293,15 @@ fun TvBackButton(
             .then(
                 if (focused) {
                     Modifier
-                        .shadow(12.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.6f))
+                        .shadow(12.dp, RoundedCornerShape(50), ambientColor = Color.Black.copy(alpha = 0.45f))
                         .clip(RoundedCornerShape(50))
-                        .background(Color(0xFFF5F5F7))
+                        .background(TvColors.SolidFocusBg)
                 } else {
-                    Modifier.haloGlassPlate(
+                    Modifier.tvGlassPlate(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
-                        baseDarkColor = Color(0xFF1C1E24),
-                        baseAlpha = 0.72f,
+                        baseColor = TvColors.GlassBackBase,
+                        baseAlpha = TvColors.GlassBackAlpha,
                         tintStrength = 0.14f,
                         borderWidth = 0.85.dp,
                     )

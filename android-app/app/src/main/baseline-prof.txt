@@ -1,0 +1,17 @@
+# Startup + home scroll baseline profile for TVAppStore (hand-authored initial profile;
+# regenerate with Macrobenchmark later). Rules are class-level for app entry points.
+Lcom/tvappstore/tv/TvAppStoreApp;
+Lcom/tvappstore/tv/MainActivity;
+Lcom/tvappstore/tv/data/repository/CatalogRepository;
+Lcom/tvappstore/tv/data/recommend/HomeFeedRanker;
+Lcom/tvappstore/tv/ui/TvArtwork;
+Lcom/tvappstore/tv/ui/theme/TvThemeKt;
+Lcom/tvappstore/tv/ui/i18n/AppLanguageKt;
+Lcom/tvappstore/tv/ui/i18n/LocalizedContentKt;
+Lcom/tvappstore/tv/ui/components/TvComponentsKt;
+Lcom/tvappstore/tv/ui/components/LiquidGlassKt;
+Lcom/tvappstore/tv/ui/screens/HomeScreenKt;
+Lcom/tvappstore/tv/ui/screens/CategoryScreenKt;
+Lcom/tvappstore/tv/ui/screens/SearchScreenKt;
+Lcom/tvappstore/tv/ui/screens/AppDetailScreenKt;
+Lcom/tvappstore/tv/ui/screens/SettingsScreenKt;

@@ -43,7 +43,24 @@ extra_queries:
   - 大屏 in:name,description,readme
   - TV版 in:name,description,readme
   - 影视 in:name,description,readme
+  - 电视应用 in:name,description,readme
+  - 电视软件 in:name,description,readme
+  - 电视端 in:name,description,readme
+  - TV端 in:name,description,readme
 
+# High-precision queries: repositories that explicitly document Android TV support
+# (LEANBACK_LAUNCHER / android.software.leanback / tv banner) or name themselves TV apps.
+high_signal_queries:
+  - LEANBACK_LAUNCHER in:readme
+  - '"android.software.leanback" in:readme'
+  - '"android:banner" in:readme'
+  - '"leanback launcher" in:readme'
+  - androidtv in:name,description
+  - googletv in:name,description
+  - firetv in:name,description
+
+# TV-specific topics only: generic topics such as "android" or "video-player" are dominated
+# by phone apps/libraries and waste the 1000-result search window.
 topics:
   - android-tv
   - androidtv
@@ -53,15 +70,16 @@ topics:
   - fire-tv
   - firetv
   - leanback
-  - android
-  - media-player
   - iptv
-  - tv
   - tv-app
   - tvbox
   - android-tv-box
-  - video-player
   - tv-launcher
-  - launcher
-  - jellyfin
-  - kodi
+  - android-tv-launcher
+  - android-tv-player
+  - tv-player
+  - android-tv-browser
+  - google-tv-app
+  # Opt-in topic: projects add this to their GitHub repo About to request inclusion.
+  # Crawled with full pagination, independent of stars or keyword ranking.
+  - tvappstore

@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
@@ -47,6 +48,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
 
 @Composable
@@ -56,6 +58,7 @@ fun TvInfoIconButton(
     size: androidx.compose.ui.unit.Dp = 24.dp,
 ) {
     var focused by remember { mutableStateOf(false) }
+    val darkTheme = LocalIsDarkTheme.current
     Box(
         modifier = modifier
             .size(size)
@@ -64,12 +67,25 @@ fun TvInfoIconButton(
                 scaleX = s
                 scaleY = s
             }
-            .clip(CircleShape)
-            .background(if (focused) Color.White else Color.White.copy(alpha = 0.14f))
-            .border(
-                width = if (focused) 1.5.dp else 0.75.dp,
-                color = if (focused) Color.White else Color.White.copy(alpha = 0.30f),
-                shape = CircleShape,
+            .then(
+                when {
+                    focused -> Modifier
+                        .shadow(12.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.45f))
+                        .clip(CircleShape)
+                        .background(TvColors.SolidFocusBg)
+                    !darkTheme -> Modifier.tvGlassPlate(
+                        shape = CircleShape,
+                        ambientTint = Color(0xFF0A84FF),
+                        baseColor = TvColors.GlassBackBase,
+                        baseAlpha = TvColors.GlassBackAlpha,
+                        tintStrength = 0.14f,
+                        borderWidth = 0.85.dp,
+                    )
+                    else -> Modifier
+                        .clip(CircleShape)
+                        .background(TvColors.ChipFill)
+                        .border(0.75.dp, TvColors.GlassBorder, CircleShape)
+                },
             )
             .onFocusChanged { focused = it.isFocused }
             .focusable()
@@ -78,7 +94,7 @@ fun TvInfoIconButton(
     ) {
         Text(
             text = "i",
-            color = if (focused) Color(0xFF0A0A0C) else Color.White.copy(alpha = 0.90f),
+            color = if (focused) TvColors.SolidFocusInk else TvColors.ChipInk,
             fontSize = (size.value * 0.54f).sp,
             fontWeight = FontWeight.Bold,
         )
@@ -105,7 +121,7 @@ fun TvQrCodeModal(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.78f))
+            .background(TvColors.Scrim)
             .focusRequester(focusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
@@ -124,12 +140,12 @@ fun TvQrCodeModal(
         Column(
             modifier = Modifier
                 .widthIn(max = 380.dp)
-                .haloGlassPlate(
+                .tvGlassPlate(
                     shape = RoundedCornerShape(24.dp),
                     ambientTint = accentTint,
-                    baseDarkColor = Color(0xFF141720),
-                    baseAlpha = 0.92f,
-                    tintStrength = 0.10f,
+                    baseColor = TvColors.GlassModalBase,
+                    baseAlpha = TvColors.GlassModalAlpha,
+                    tintStrength = 0.05f,
                     borderWidth = 1.dp,
                     elevation = 24.dp,
                 )
@@ -139,7 +155,7 @@ fun TvQrCodeModal(
         ) {
             Text(
                 text = title,
-                color = Color.White,
+                color = TvColors.OnSurface,
                 fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,

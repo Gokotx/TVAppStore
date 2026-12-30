@@ -17,6 +17,14 @@ data class InstalledAppInfo(
     val versionName: String?,
 )
 
+/** One entry from the device-wide installed package scan. */
+data class InstalledPackageRecord(
+    val packageName: String,
+    val label: String?,
+    val versionCode: Long,
+    val versionName: String?,
+)
+
 class InstallManager(private val context: Context) {
     private companion object {
         const val APK_MIME_TYPE = "application/vnd.android.package-archive"
@@ -177,6 +185,27 @@ class InstallManager(private val context: Context) {
         else @Suppress("DEPRECATION") info.versionCode.toLong()
         InstalledAppInfo(versionCode = code, versionName = info.versionName)
     }.getOrNull()
+
+    /**
+     * Snapshot of every package currently installed for this user. Used to recognise catalog
+     * apps whose installed package differs from the catalog's packageName (for example a build
+     * distributed under another applicationId).
+     */
+    fun getAllInstalledPackages(): List<InstalledPackageRecord> = runCatching {
+        val pm = context.packageManager
+        pm.getInstalledPackages(0).mapNotNull { info ->
+            val appInfo = info.applicationInfo ?: return@mapNotNull null
+            val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+            else @Suppress("DEPRECATION") info.versionCode.toLong()
+            val label = runCatching { pm.getApplicationLabel(appInfo)?.toString() }.getOrNull()
+            InstalledPackageRecord(
+                packageName = info.packageName,
+                label = label,
+                versionCode = code,
+                versionName = info.versionName,
+            )
+        }
+    }.getOrDefault(emptyList())
 
     /** Launcher intent for an installed app (leanback launcher first, then the regular one). */
     fun createLaunchIntent(packageName: String): Intent? {

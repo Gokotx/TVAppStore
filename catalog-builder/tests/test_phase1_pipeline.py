@@ -59,6 +59,16 @@ class TestPhase1Pipeline(unittest.TestCase):
                             "html_url": "https://github.com/org/old-app",
                             "archived": True,
                         },
+                        {
+                            "id": 103,
+                            "full_name": "org/tiny-app",
+                            "name": "tiny-app",
+                            "html_url": "https://github.com/org/tiny-app",
+                            "description": "Android TV app with few stars",
+                            "topics": ["android-tv"],
+                            "stargazers_count": 49,
+                            "archived": False,
+                        },
                     ],
                 },
             )
@@ -66,8 +76,8 @@ class TestPhase1Pipeline(unittest.TestCase):
         client = GitHubClient(transport=httpx.MockTransport(handler))
         adapter = GitHubSearchAdapter(client, per_page=30)
         candidates, next_cursor = asyncio.run(adapter.discover("android tv"))
-        self.assertEqual(len(candidates), 1)
-        self.assertEqual(candidates[0].source_id, "101")
+        self.assertEqual(len(candidates), 2)
+        self.assertEqual([c.source_id for c in candidates], ["101", "103"])
         self.assertEqual(next_cursor, "2")
 
     def test_github_rate_limit_raises(self) -> None:

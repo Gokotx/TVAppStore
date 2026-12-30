@@ -7,14 +7,34 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from download_stats import (  # noqa: E402
+    MIN_DOWNLOADS,
+    app_below_min_downloads,
     app_download_total,
     apply_asset_download_counts,
     apply_download_total,
+    meets_min_downloads,
     normalize_download_count,
 )
 
 
 class TestDownloadStats(unittest.TestCase):
+    def test_min_downloads_threshold_helpers(self) -> None:
+        self.assertEqual(MIN_DOWNLOADS, 100)
+        self.assertFalse(meets_min_downloads(99))
+        self.assertTrue(meets_min_downloads(100))
+        self.assertTrue(meets_min_downloads(101))
+        self.assertFalse(meets_min_downloads(None))
+        self.assertFalse(meets_min_downloads(True))
+        self.assertFalse(meets_min_downloads("100"))
+        self.assertFalse(meets_min_downloads(100.5))
+        self.assertTrue(app_below_min_downloads({"popularity": {"downloads": 0}}))
+        self.assertTrue(app_below_min_downloads({"popularity": {"downloads": 99}}))
+        self.assertFalse(app_below_min_downloads({"popularity": {"downloads": 100}}))
+        # Unknown counts (e.g. F-Droid-only apps) are not treated as zero.
+        self.assertFalse(app_below_min_downloads({"popularity": {"downloads": None}}))
+        self.assertFalse(app_below_min_downloads({"popularity": {}}))
+        self.assertFalse(app_below_min_downloads({}))
+
     def test_normalize_rejects_missing_and_malformed_values(self) -> None:
         self.assertEqual(normalize_download_count(0), 0)
         self.assertEqual(normalize_download_count(1234), 1234)

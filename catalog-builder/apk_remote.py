@@ -93,8 +93,15 @@ def _read_central_directory(
 def read_remote_apk_metadata(
     url: str,
     client: httpx.Client | None = None,
+    *,
+    include_manifest: bool = False,
 ) -> dict[str, Any] | None:
-    """Return {minSdk, targetSdk, abis} read from a remote APK, or None."""
+    """Return {minSdk, targetSdk, abis} read from a remote APK, or None.
+
+    With include_manifest=True the parsed declarations (packageName, permissions, features,
+    categories, hasBanner) are included as well, so callers can verify TV flags without
+    downloading the whole APK (important for 100 MB+ release assets).
+    """
     owns_client = client is None
     if client is None:
         client = httpx.Client(
@@ -167,11 +174,20 @@ def read_remote_apk_metadata(
         if len(raw) > MAX_MANIFEST_BYTES:
             return None
         parsed = parse_axml(raw)
-        return {
+        result: dict[str, Any] = {
             "minSdk": parsed.get("minSdkVersion"),
             "targetSdk": parsed.get("targetSdkVersion"),
             "abis": abis,
         }
+        if include_manifest:
+            result.update({
+                "packageName": parsed.get("packageName"),
+                "permissions": parsed.get("permissions"),
+                "features": parsed.get("features"),
+                "categories": parsed.get("categories"),
+                "hasBanner": parsed.get("hasBanner"),
+            })
+        return result
     except (httpx.HTTPError, KeyError, ValueError, struct.error):
         return None
     finally:
