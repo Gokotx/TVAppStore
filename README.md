@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.1.0-0969da?style=flat" alt="版本 0.1.0"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-0969da?style=flat" alt="MIT 许可"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="GPL-3.0 许可"></a>
   <a href="android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="支持 Android 8.0 及以上"></a>
 </p>
 
@@ -13,7 +13,7 @@
 
 <p align="center"><strong><a href="#下载">下载</a></strong> &nbsp;·&nbsp; <a href="#功能">功能</a> &nbsp;·&nbsp; <a href="#截图">截图</a> &nbsp;·&nbsp; <a href="#安装与使用">安装与使用</a> &nbsp;·&nbsp; <a href="#开发">开发</a></p>
 
-> **免责声明**：本项目仅供学习与交流使用，不得用于任何其他用途。通过本项目下载的所有应用，请在下载后 24 小时内删除。
+> **免责声明**：本项目代码以 [GPL-3.0](LICENSE) 授权。目录中展示和下载的第三方应用版权归各自作者所有，本项目仅提供索引；请于下载后 24 小时内删除通过本项目下载的应用。
 
 <a name="下载"></a>
 
@@ -27,7 +27,7 @@
 | 自己构建 APK | 见下方 [开发](#开发)：`gradle :app:assembleDebug` |
 | 安装到电视 | [安装与使用](#安装与使用) · U 盘安装 · ADB 安装 |
 | 新增/修正应用条目 | [主动收录与信息规范](#submit) · GitHub Issues |
-| 查阅源码与许可 | [android-app](android-app) · [catalog-builder](catalog-builder) · [MIT](LICENSE) |
+| 查阅源码与许可 | [android-app](android-app) · [catalog-builder](catalog-builder) · [GPL-3.0](LICENSE) |
 
 <a name="功能"></a>
 

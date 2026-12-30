@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/version-0.1.0-0969da?style=flat" alt="バージョン 0.1.0"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-0969da?style=flat" alt="MIT ライセンス"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="GPL-3.0 ライセンス"></a>
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Android 8.0 以上対応"></a>
 </p>
 
@@ -13,7 +13,7 @@
 
 <p align="center"><strong><a href="#ダウンロード">ダウンロード</a></strong> &nbsp;·&nbsp; <a href="#機能">機能</a> &nbsp;·&nbsp; <a href="#スクリーンショット">スクリーンショット</a> &nbsp;·&nbsp; <a href="#インストールと使い方">インストールと使い方</a> &nbsp;·&nbsp; <a href="#開発">開発</a></p>
 
-> **免責事項**：本プロジェクトは学習・研究目的のみに提供されており、それ以外の用途には使用できません。本プロジェクトを通じてダウンロードしたアプリは、ダウンロード後 24 時間以内に削除してください。
+> **免責事項**：本プロジェクトのコードは [GPL-3.0](../LICENSE) でライセンスされています。本プロジェクトで紹介・ダウンロードされるサードパーティ製アプリの著作権は各作者に帰属し、本プロジェクトは索引のみを提供します。本プロジェクトを通じてダウンロードしたアプリは、ダウンロード後 24 時間以内に削除してください。
 
 <a name="ダウンロード"></a>
 
@@ -27,7 +27,7 @@
 | 自分でビルド | 下記 [開発](#開発) を参照：`gradle :app:assembleDebug` |
 | TV にインストール | [インストールと使い方](#インストールと使い方) · USB メモリ · ADB |
 | アプリ情報の追加・修正 | [掲載申請と情報ガイドライン](#submit) · GitHub Issues |
-| ソースとライセンスを確認 | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [MIT](../LICENSE) |
+| ソースとライセンスを確認 | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [GPL-3.0](../LICENSE) |
 
 <a name="機能"></a>
 

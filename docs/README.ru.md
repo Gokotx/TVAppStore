@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/version-0.1.0-0969da?style=flat" alt="Версия 0.1.0"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-0969da?style=flat" alt="Лицензия MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="Лицензия GPL-3.0"></a>
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Поддержка Android 8.0+"></a>
 </p>
 
@@ -13,7 +13,7 @@
 
 <p align="center"><strong><a href="#download">Скачать</a></strong> &nbsp;·&nbsp; <a href="#features">Возможности</a> &nbsp;·&nbsp; <a href="#screenshots">Скриншоты</a> &nbsp;·&nbsp; <a href="#install-and-use">Установка и использование</a> &nbsp;·&nbsp; <a href="#development">Разработка</a></p>
 
-> **Отказ от ответственности**: Проект предназначен исключительно для обучения и изучения и не может использоваться для иных целей. Удалите любое приложение, загруженное через этот проект, в течение 24 часов.
+> **Отказ от ответственности**: Код этого проекта распространяется по лицензии [GPL-3.0](../LICENSE). Сторонние приложения, представленные или загружаемые через этот проект, принадлежат их авторам; проект лишь предоставляет каталог. Удалите любое приложение, загруженное через этот проект, в течение 24 часов.
 
 <a name="download"></a>
 
@@ -27,7 +27,7 @@
 | Собрать самому | См. [Разработка](#development): `gradle :app:assembleDebug` |
 | Установить на ТВ | [Установка и использование](#install-and-use) · USB-накопитель · ADB |
 | Добавить или исправить приложение | [Добавить приложение и требования к информации](#submit) · GitHub Issues |
-| Исходный код и лицензия | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [MIT](../LICENSE) |
+| Исходный код и лицензия | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [GPL-3.0](../LICENSE) |
 
 <a name="features"></a>
 

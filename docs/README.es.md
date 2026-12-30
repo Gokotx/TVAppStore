@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/versión-0.1.0-0969da?style=flat" alt="Versión 0.1.0"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-0969da?style=flat" alt="Licencia MIT"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="Licencia GPL-3.0"></a>
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Compatible con Android 8.0+"></a>
 </p>
 
@@ -13,7 +13,7 @@
 
 <p align="center"><strong><a href="#download">Descargar</a></strong> &nbsp;·&nbsp; <a href="#features">Funciones</a> &nbsp;·&nbsp; <a href="#screenshots">Capturas</a> &nbsp;·&nbsp; <a href="#install-and-use">Instalación y uso</a> &nbsp;·&nbsp; <a href="#development">Desarrollo</a></p>
 
-> **Aviso legal**: Este proyecto es solo para fines de aprendizaje y estudio y no debe usarse para ningún otro propósito. Elimina cualquier app descargada a través de este proyecto en un plazo de 24 horas.
+> **Aviso legal**: El código de este proyecto se distribuye bajo [GPL-3.0](../LICENSE). Las apps de terceros mostradas o descargadas a través de este proyecto son propiedad de sus respectivos autores; este proyecto solo ofrece un índice. Elimina cualquier app descargada a través de este proyecto en un plazo de 24 horas.
 
 <a name="download"></a>
 
@@ -27,7 +27,7 @@ Compatible con **Android TV / Google TV (Android 8.0+)**.
 | Compilarlo yo mismo | Consulta [Desarrollo](#development): `gradle :app:assembleDebug` |
 | Instalarlo en mi TV | [Instalación y uso](#install-and-use) · USB · ADB |
 | Añadir o corregir una app | [Incluye tu app y guía de información](#submit) · GitHub Issues |
-| Ver el código y la licencia | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [MIT](../LICENSE) |
+| Ver el código y la licencia | [android-app](../android-app) · [catalog-builder](../catalog-builder) · [GPL-3.0](../LICENSE) |
 
 <a name="features"></a>
 
