@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
 import android.os.Build
+import android.os.Looper
 import androidx.core.content.ContextCompat
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.data.model.ReleaseInfo
@@ -296,6 +297,12 @@ class AppInstallController(
      * package list for the same app distributed under another applicationId.
      */
     fun refreshInstalledForApp(app: AppEntry) {
+        // Package-manager scans can take tens of milliseconds on TV boxes; never run them
+        // on the main thread while a screen transition is animating.
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            scope.launch { refreshInstalledForApp(app) }
+            return
+        }
         refreshInstalled(app.packageName)
         val resolved = _resolvedPackages.value[app.id]
         if (resolved != null && resolved != app.packageName) refreshInstalled(resolved)

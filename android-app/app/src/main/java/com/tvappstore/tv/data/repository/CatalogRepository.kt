@@ -10,6 +10,7 @@ import com.tvappstore.tv.data.model.Catalog
 import com.tvappstore.tv.data.network.NetworkSourceHealthManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
@@ -17,6 +18,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.SocketTimeoutException
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 class CatalogRepository(
@@ -31,16 +33,25 @@ class CatalogRepository(
         .readTimeout(20, TimeUnit.SECONDS)
         .build()
 
+    private data class DecodedApp(val rawJson: String, val app: AppEntry)
+    private val decodedCache = ConcurrentHashMap<String, DecodedApp>()
+
     fun observeApps(): Flow<List<AppEntry>> =
-        dao.observeAllApps().map { rows -> rows.mapNotNull { decodeApp(it.rawJson) } }
+        dao.observeAllApps()
+            .map { rows -> decodeRows(rows) }
+            .flowOn(Dispatchers.Default)
 
     fun observeApp(id: String): Flow<AppEntry?> =
-        dao.observeAppById(id).map { row -> row?.let { decodeApp(it.rawJson) } }
+        dao.observeAppById(id)
+            .map { row -> row?.let { decodeCached(it.id, it.rawJson) } }
+            .flowOn(Dispatchers.Default)
 
     fun searchApps(query: String): Flow<List<AppEntry>> {
         val trimmed = query.trim()
         return if (trimmed.isEmpty()) observeApps()
-        else dao.searchAppsLocal(trimmed).map { rows -> rows.mapNotNull { decodeApp(it.rawJson) } }
+        else dao.searchAppsLocal(trimmed)
+            .map { rows -> decodeRows(rows) }
+            .flowOn(Dispatchers.Default)
     }
 
     fun observeFavoriteIds(): Flow<Set<String>> = dao.observeFavoriteIds().map { it.toSet() }
@@ -120,6 +131,17 @@ class CatalogRepository(
             }
         }
         Result.success(false)
+    }
+
+    private fun decodeRows(rows: List<AppEntity>): List<AppEntry> =
+        rows.mapNotNull { row -> decodeCached(row.id, row.rawJson) }
+
+    private fun decodeCached(id: String, rawJson: String): AppEntry? {
+        val cached = decodedCache[id]
+        if (cached != null && cached.rawJson == rawJson) return cached.app
+        val decoded = decodeApp(rawJson) ?: return null
+        decodedCache[id] = DecodedApp(rawJson, decoded)
+        return decoded
     }
 
     private fun decodeApp(raw: String): AppEntry? =

@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.input.key.Key
@@ -177,9 +178,11 @@ fun CategoryScreen(
                 items(categories, key = { it.first }) { (id, label) ->
                     TvPillButton(
                         label = label,
-                        primary = selected == id,
+                        primary = false,
                         selected = selected == id,
+                        neutralGlass = true,
                         compact = true,
+                        ambientTint = Color.White,
                         onFocused = { if (selected != id) onSelectCategory(id) },
                         onClick = { onSelectCategory(id) },
                         modifier = Modifier

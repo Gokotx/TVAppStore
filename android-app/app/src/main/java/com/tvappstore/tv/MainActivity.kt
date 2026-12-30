@@ -11,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
@@ -21,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 
@@ -31,10 +31,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.data.recommend.HomeFeedRanker
 import com.tvappstore.tv.data.recommend.RelatedAppsRecommender
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvTopNavBar
@@ -53,9 +56,13 @@ import com.tvappstore.tv.ui.screens.UpdateScreen
 import com.tvappstore.tv.ui.theme.AppThemeMode
 import com.tvappstore.tv.ui.theme.TvAppStoreTheme
 import com.tvappstore.tv.ui.theme.TvColors
+import com.tvappstore.tv.ui.theme.isAutoThemeDark
 import com.tvappstore.tv.ui.theme.loadSavedThemeMode
 import com.tvappstore.tv.ui.theme.saveThemeMode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     private var onMenuKeyToggleSettings: ((isFromKeyboardM: Boolean) -> Unit)? = null
@@ -89,11 +96,18 @@ class MainActivity : ComponentActivity() {
         setContent {
             var currentLanguage by remember { mutableStateOf(loadSavedLanguage(this)) }
             var currentThemeMode by remember { mutableStateOf(loadSavedThemeMode(this)) }
-            val systemInDark = isSystemInDarkTheme()
+            var autoDark by remember { mutableStateOf(isAutoThemeDark()) }
+            LaunchedEffect(currentThemeMode) {
+                if (currentThemeMode != AppThemeMode.AUTO) return@LaunchedEffect
+                while (true) {
+                    autoDark = isAutoThemeDark()
+                    delay(60_000L)
+                }
+            }
             val useDarkTheme = when (currentThemeMode) {
                 AppThemeMode.DARK -> true
                 AppThemeMode.LIGHT -> false
-                AppThemeMode.AUTO -> systemInDark
+                AppThemeMode.AUTO -> autoDark
             }
             val appStrings = remember(currentLanguage) { stringsFor(currentLanguage) }
 
@@ -104,9 +118,21 @@ class MainActivity : ComponentActivity() {
                 TvAppStoreTheme(darkTheme = useDarkTheme) {
                     val navController = rememberNavController()
                     val scope = rememberCoroutineScope()
-                    val apps by repository.observeApps().collectAsState(initial = emptyList())
+                    // Keep the flows alive across recompositions: creating a new Flow in
+                    // composition restarted the Room query and re-decoded the whole catalog
+                    // on the main thread every time the route changed.
+                    val appsFlow = remember(repository) { repository.observeApps() }
+                    val apps by appsFlow.collectAsState(initial = emptyList())
                     var searchQuery by remember { mutableStateOf("") }
-                    val searchResults by repository.searchApps(searchQuery).collectAsState(initial = apps)
+                    val searchResults = if (searchQuery.isBlank()) {
+                        apps
+                    } else {
+                        val searchFlow = remember(repository, searchQuery) {
+                            repository.searchApps(searchQuery)
+                        }
+                        val results by searchFlow.collectAsState(initial = apps)
+                        results
+                    }
                     var lastHomeFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
                     var lastHomeHeroIndex by rememberSaveable { mutableIntStateOf(0) }
                     var categoriesSelectedId by rememberSaveable { mutableStateOf("all") }
@@ -136,6 +162,19 @@ class MainActivity : ComponentActivity() {
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = navBackStackEntry?.destination?.route ?: "home"
                     val isTopLevelRoute = currentRoute == "home" || currentRoute == "categories" || currentRoute == "search"
+                    // Ranking the whole catalog is too heavy to redo whenever Home comes back
+                    // into composition after a detail page closes, so keep it across navigation.
+                    val homeFeed = remember(apps) { HomeFeedRanker.build(apps) }
+                    // Hero's per-frame effects stay idle until the push/pop transition settles.
+                    var homeAnimationsActive by remember { mutableStateOf(false) }
+                    LaunchedEffect(currentRoute) {
+                        if (currentRoute == "home") {
+                            delay(280)
+                            homeAnimationsActive = true
+                        } else {
+                            homeAnimationsActive = false
+                        }
+                    }
                     val activeTopTab = when (currentRoute) {
                         "categories" -> TopNavTab.CATEGORIES
                         "search" -> TopNavTab.SEARCH
@@ -144,7 +183,6 @@ class MainActivity : ComponentActivity() {
 
                     // Single persistent top bar state across Home / Categories / Search:
                     // eliminates top-bar fade/recreation flicker and focus bounce bugs permanently.
-                    var homeAmbientTint by remember { mutableStateOf(Color(0xFF0A84FF)) }
                     val homeListState = rememberLazyListState()
                     val categoriesListState = rememberLazyListState()
                     val searchListState = rememberLazyListState()
@@ -175,7 +213,13 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(TvColors.Background),
+                            .background(TvColors.Background)
+                            // No accessibility semantics: on TV hardware (with an always-on
+                            // accessibility service such as HaloTV's launcher guard) Compose's
+                            // accessibility bridge rebuilt and re-sorted the whole semantics tree
+                            // on every page change and animation frame, which was the main source
+                            // of detail push/pop jank. Clearing the root subtree removes that work.
+                            .clearAndSetSemantics { },
                     ) {
                         NavHost(
                             navController = navController,
@@ -215,6 +259,8 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 HomeScreen(
                                     apps = apps,
+                                    feed = homeFeed,
+                                    animationsEnabled = homeAnimationsActive,
                                     restoreFocusKey = lastHomeFocusKey,
                                     initialHeroIndex = lastHomeHeroIndex,
                                     onRememberFocusKey = { key, heroIdx ->
@@ -238,7 +284,7 @@ class MainActivity : ComponentActivity() {
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     heroFocusRequesterOverride = homeHeroFocus,
                                     listStateOverride = homeListState,
-                                    onAmbientTintChange = { homeAmbientTint = it },
+                                    onAmbientTintChange = {},
                                     onRefresh = { scope.launch { repository.syncRemoteCatalog() } },
                                 )
                             }
@@ -371,7 +417,8 @@ class MainActivity : ComponentActivity() {
                         // Apple TV App Store style push/pop: the detail page scales up from
                         // the card on enter and scales back down on Back while the list behind
                         // returns to its resting scale. Only GPU-layer scale and alpha are
-                        // animated with short curves so it stays smooth on low-end TV boxes.
+                        // animated with short curves; first-frame work (ranking, related apps)
+                        // is kept off the main thread so the scale stays smooth on TV.
                         composable(
                             route = "detail/{appId}",
                             enterTransition = {
@@ -405,8 +452,14 @@ class MainActivity : ComponentActivity() {
                         ) { entry ->
                             val appId = entry.arguments?.getString("appId") ?: return@composable
                             val app = apps.firstOrNull { it.id == appId } ?: return@composable
-                            val related = remember(app.id, apps) {
-                                RelatedAppsRecommender.recommend(app, apps)
+                            val related by produceState<List<AppEntry>>(
+                                initialValue = emptyList(),
+                                app.id,
+                                apps,
+                            ) {
+                                value = withContext(Dispatchers.Default) {
+                                    RelatedAppsRecommender.recommend(app, apps)
+                                }
                             }
                             AppDetailScreen(
                                 app = app,
@@ -420,7 +473,7 @@ class MainActivity : ComponentActivity() {
                     if (isTopLevelRoute) {
                         TvTopNavBar(
                             activeTab = activeTopTab,
-                            ambientTint = if (activeTopTab == TopNavTab.HOME) homeAmbientTint else Color(0xFF0A84FF),
+                            ambientTint = Color.White,
                             // Never steal focus from a restored detail-return card: only
                             // auto-focus the active tab when this top-level screen has no
                             // remembered card focus to restore.

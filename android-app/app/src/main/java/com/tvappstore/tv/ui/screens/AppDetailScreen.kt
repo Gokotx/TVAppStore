@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -494,13 +495,16 @@ fun AppDetailScreen(
                 ),
         )
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(bottom = 56.dp),
+        // Compose only what is on screen: the detail page has several heavy below-the-fold
+        // sections (description, permissions, spec table, related shelf), and composing all of
+        // them eagerly on entry made the push transition janky on TV hardware.
+        LazyColumn(
+            state = rememberLazyListState(),
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 56.dp),
         ) {
             // Minimal top bar: only Back pill on left, category label on right
+            item(key = "detail_topbar") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -519,8 +523,10 @@ fun AppDetailScreen(
                     fontWeight = FontWeight.Medium,
                 )
             }
+            }
 
             // 1. Apple TV App Store split hero lockup (no favorite button)
+            item(key = "detail_hero") {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -639,8 +645,10 @@ fun AppDetailScreen(
                     )
                 }
             }
+            }
 
             // 2. Apple TV App Store horizontal stats ribbon (hairline dividers, real fields only)
+            item(key = "detail_stats") {
             Column(modifier = Modifier.padding(horizontal = 56.dp)) {
                 HairlineDivider()
                 Row(
@@ -694,21 +702,23 @@ fun AppDetailScreen(
                 }
                 HairlineDivider()
             }
-
-            Spacer(modifier = Modifier.height(28.dp))
+            }
 
             // 3. Preview / Screenshots section (edge-to-edge LazyRow with focus breathing room)
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Text(
-                    text = strings.previewTitle,
-                    color = TvColors.OnSurface,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 56.dp),
-                )
+            // The title and the actual screenshot row are separate lazy items so the row and
+            // its Coil image requests stay deferred while only the heading is near the fold.
+            item(key = "detail_preview_title") {
+            Spacer(modifier = Modifier.height(28.dp))
+            Text(
+                text = strings.previewTitle,
+                color = TvColors.OnSurface,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(horizontal = 56.dp),
+            )
+            }
+            item(key = "detail_preview_content") {
+            Spacer(modifier = Modifier.height(12.dp))
                 if (app.media.screenshots.isEmpty()) {
                     Box(
                         modifier = Modifier
@@ -800,9 +810,9 @@ fun AppDetailScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
-
             // 4. Two-column Description & Compatibility Evidence (Apple TV reading layout)
+            item(key = "detail_about") {
+            Spacer(modifier = Modifier.height(28.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -907,9 +917,11 @@ fun AppDetailScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(30.dp))
+            }
 
             // 5. Apple TV App Store information specification table (strictly acquirable catalog fields)
+            item(key = "detail_specs") {
+            Spacer(modifier = Modifier.height(30.dp))
             Column(
                 modifier = Modifier.padding(horizontal = 56.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -938,9 +950,11 @@ fun AppDetailScreen(
                     }
                 }
             }
+            }
 
             // 6. Related apps shelf
             if (relatedApps.isNotEmpty()) {
+                item(key = "detail_related") {
                 val relatedItems = remember(relatedApps) { relatedApps.take(8) }
                 val relatedListState = rememberLazyListState()
                 val relatedFocusRequesters = remember(relatedItems) { relatedItems.map { FocusRequester() } }
@@ -1063,6 +1077,7 @@ fun AppDetailScreen(
                             )
                         }
                     }
+                }
                 }
             }
         }

@@ -102,6 +102,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.tvappstore.tv.data.model.AppEntry
+import com.tvappstore.tv.data.recommend.HomeFeed
 import com.tvappstore.tv.data.recommend.HomeFeedRanker
 import com.tvappstore.tv.ui.TvArtwork
 import com.tvappstore.tv.ui.components.FocusAttachment
@@ -129,6 +130,8 @@ import com.tvappstore.tv.ui.theme.TvColors
 @Composable
 fun HomeScreen(
     apps: List<AppEntry>,
+    feed: HomeFeed? = null,
+    animationsEnabled: Boolean = true,
     restoreFocusKey: String? = null,
     initialHeroIndex: Int = 0,
     onRememberFocusKey: (String, Int) -> Unit = { _, _ -> },
@@ -146,7 +149,10 @@ fun HomeScreen(
 ) {
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
-    val homeFeed = remember(apps) { HomeFeedRanker.build(apps) }
+    val fallbackFeed = remember(apps, feed == null) {
+        if (feed == null) HomeFeedRanker.build(apps) else null
+    }
+    val homeFeed = feed ?: fallbackFeed!!
     val featured = homeFeed.hero
     val editorialApps = homeFeed.editorial
     val chartApps = homeFeed.charts
@@ -392,7 +398,7 @@ fun HomeScreen(
                         featuredCount = featured.size,
                         activeIndex = heroIndex % featured.size.coerceAtLeast(1),
                         slideDirection = heroSlideDirection,
-                        animationsActive = heroVisible,
+                        animationsActive = heroVisible && animationsEnabled,
                         onOpenDetail = { openWithFocusKey("hero", activeHero.id) },
                         onPrevHero = {
                             if (featured.size > 1) {

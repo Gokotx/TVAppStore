@@ -213,13 +213,8 @@ fun TvTopNavBar(
     val strings = LocalAppStrings.current
     val internalActiveTabFocus = remember { FocusRequester() }
     val resolvedActiveTabFocus = activeTabFocusRequester ?: internalActiveTabFocus
-    // Animate the ambient tint here instead of having the parent emit a frame-by-frame
-    // color callback that would recompose the whole activity for 320ms.
-    val animatedTint by animateColorAsState(
-        targetValue = ambientTint,
-        animationSpec = tween(durationMillis = 320),
-        label = "navAmbientTint",
-    )
+    // Neutral glass: tab chrome never shifts color with the content scrolling underneath.
+    val neutralTint = Color.White
 
     // Only auto-focus the active tab on initial screen entry, NEVER steal focus back
     // when LazyColumn scrolls up and recomposes the top bar.
@@ -269,7 +264,7 @@ fun TvTopNavBar(
                     TopNavTab.SEARCH -> onSelectSearch()
                 }
             },
-            ambientTint = animatedTint,
+            ambientTint = neutralTint,
             autoSelectOnFocus = true,
             activeFocusRequester = if (autoFocusActiveTab || activeTabFocusRequester != null) resolvedActiveTabFocus else null,
             downFocusRequester = downFocusRequester,
@@ -281,7 +276,7 @@ fun TvTopNavBar(
                 label = LocalAppStrings.current.refresh,
                 primary = false,
                 compact = true,
-                ambientTint = animatedTint,
+                ambientTint = neutralTint,
                 onClick = onRefresh,
                 modifier = Modifier.align(Alignment.CenterEnd),
             )
@@ -368,10 +363,10 @@ fun <T> TvJellyTabBar(
             .height(containerHeight)
             .tvGlassPlate(
                 shape = RoundedCornerShape(50),
-                ambientTint = ambientTint,
+                ambientTint = Color.White,
                 baseColor = TvColors.GlassBarBase,
                 baseAlpha = TvColors.GlassBarAlpha,
-                tintStrength = 0.16f,
+                tintStrength = 0f,
                 borderWidth = 0.75.dp,
                 elevation = 0.dp,
             )
@@ -393,7 +388,7 @@ fun <T> TvJellyTabBar(
                     }
                     .tvActivePill(
                         shape = RoundedCornerShape(50),
-                        ambientTint = ambientTint,
+                        ambientTint = Color.White,
                         elevation = 0.dp,
                     ),
             )
@@ -492,6 +487,7 @@ fun TvPillButton(
     enabled: Boolean = true,
     compact: Boolean = false,
     ambientTint: Color = Color(0xFF0A84FF),
+    neutralGlass: Boolean = false,
     onFocused: (() -> Unit)? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -508,6 +504,7 @@ fun TvPillButton(
         !enabled -> TvColors.OnSurfaceSubtle
         filled -> TvColors.ActivePillInk
         !darkTheme -> TvColors.OnSurface
+        neutralGlass -> if (selected) TvColors.OnSurface else TvColors.TabUnselectedText
         primary -> TvColors.PrimaryButtonText
         else -> TvColors.OnSurface
     }
@@ -529,6 +526,23 @@ fun TvPillButton(
                     filled -> Modifier.tvActivePill(
                         shape = RoundedCornerShape(50),
                         ambientTint = ambientTint,
+                        elevation = 0.dp,
+                    )
+                    neutralGlass -> Modifier.tvGlassPlate(
+                        shape = RoundedCornerShape(50),
+                        ambientTint = Color.White,
+                        baseColor = when {
+                            !darkTheme -> TvColors.GlassBackBase
+                            selected -> TvColors.GlassPrimaryButtonBase
+                            else -> TvColors.GlassButtonBase
+                        },
+                        baseAlpha = when {
+                            !darkTheme -> TvColors.GlassBackAlpha
+                            selected -> TvColors.GlassPrimaryButtonAlpha
+                            else -> TvColors.GlassButtonAlpha
+                        },
+                        tintStrength = 0f,
+                        borderWidth = if (darkTheme) 0.75.dp else 0.85.dp,
                         elevation = 0.dp,
                     )
                     !darkTheme -> Modifier.tvGlassPlate(
@@ -1081,10 +1095,10 @@ fun TvChartRow(
             )
             .tvGlassPlate(
                 shape = rowShape,
-                ambientTint = palette.accentGlow,
+                ambientTint = Color.White,
                 baseColor = TvColors.GlassCardBase,
                 baseAlpha = TvColors.GlassCardAlpha,
-                tintStrength = 0.08f,
+                tintStrength = 0f,
                 focused = focused,
                 borderWidth = 0.75.dp,
             )
