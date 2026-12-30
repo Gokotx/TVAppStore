@@ -118,7 +118,7 @@ GitHub と F-Droid は中国本土で制限されたり接続できなかった�
 <details>
 <summary>ダウンロードは安全ですか？検証されますか？</summary>
 
-ダウンロード後にファイルサイズと SHA-256（カタログに値がある場合）を検証し、検証に失敗した APK はインストールされません。収録しているのはオープンソースアプリのみで、詳細ページでデータソース（GitHub / F-Droid）、ライセンス、ソースリポジトリの QR コードを確認できます。
+ダウンロード後にファイルサイズと SHA-256（カタログに値がある場合）を検証し、検証に失敗した APK はインストールされません。オープンソースアプリに加え、公式サイトで Android TV 版を配布している公式アプリも収録し、詳細ページでデータソース（GitHub / F-Droid / 公式サイト）、ライセンス、ソースの QR コードを確認できます。
 </details>
 
 <details>
@@ -137,7 +137,18 @@ GitHub と F-Droid は中国本土で制限されたり接続できなかった�
 
 ## 掲載申請と情報ガイドライン
 
-TVAppStore は公開されたオープンソースの Android アプリのうち、Android TV / Google TV で実際に動作するものだけを収録します。自動探索に加えて、リポジトリの作者が掲載申請できます。
+TVAppStore は公開されたオープンソースの Android アプリに加え、公式サイトで Android TV 版を配布している公式アプリも収録します。いずれも Android TV / Google TV で実際に動作する必要があります。自動探索に加えて、リポジトリの作者が掲載申請できます。
+
+### 公式サイトの Android TV アプリ
+
+公式 TV アプリストアにないものの、ベンダーが公式サイトで Android TV 版 APK を配布しているアプリは、`catalog-builder/config/official_sites.yaml` で精査して収録します。ビルドは公式ページから実際の APK リンクを抽出し、HTTP Range で APK Manifest を検証します。
+
+- パッケージ名は設定と一致し、Manifest に `LEANBACK_LAUNCHER` と `android.software.leanback`、タッチスクリーン不要、TV バナーなどの TV 根拠が必要です；
+- バージョン、minSdk/targetSdk、ABI、権限、ファイルサイズはすべて実際の APK と HTTP 応答から取得し、推測や捏造はしません。公式サイトがチェックサムを公開していない場合は SHA-256 を空にします；
+- ABI 別の分割 APK は同じバージョンの複数ダウンロードとしてまとめます。サイトが提供しないダウンロード数などは 0 にせず空のままにします；
+- カタログは公式ダウンロード URL のみを索引し、APK をホスト・ミラーしません。同じパッケージが GitHub / F-Droid に既にある場合は既存の出典を残します。
+
+公式アプリの詳細ページではデータソースが「公式サイト」と表示されます。
 
 ### 掲載申請（GitHub Topic）
 
@@ -178,6 +189,8 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # 全工程：discover -> analyze -> verify -> collect-assets -> build
+python official_discovery.py  # allowlisted official-site discovery report
+python official_site_apps.py --discover --dry-run  # verify official TV entries (drop --dry-run to write)
 python -m unittest discover -s tests -v
 ```
 

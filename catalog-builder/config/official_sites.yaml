@@ -1,0 +1,334 @@
+# Curated list of official product websites that publish Android TV APKs
+# outside the official TV app stores.
+#
+# Everything technical is verified from the real APK at build time:
+# packageName, versionName/versionCode, minSdk/targetSdk, ABIs, permissions,
+# TV manifest evidence and file size. This file only stores editorial copy,
+# the official download page/APK URL rules and curated media URLs.
+#
+# Rules for adding an app:
+#   - pageUrl must be the vendor's official product/download page;
+#   - apkInclude must match the Android TV APK link(s) on that page;
+#   - the downloaded APK must declare the expected packageName and TV evidence
+#     (LEANBACK_LAUNCHER, or android.hardware.type.television for Chinese TV
+#     clients that rely on the OEM launcher); otherwise the app is rejected;
+#   - never guess version, SDK levels, ABIs, permissions or checksums.
+sites:
+  - id: bilibili-tv
+    packageName: com.xiaodianshi.tv.yst
+    name: 哔哩哔哩TV版
+    nameEn: null
+    summary: 哔哩哔哩官方电视版客户端
+    summaryEn: null
+    description: |
+      哔哩哔哩 TV 版是哔哩哔哩官方发布的 Android 电视客户端，可在电视上浏览并播放视频内容。
+
+      安装包由哔哩哔哩官方下载中心提供；应用内具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 哔哩哔哩
+    website: https://app.bilibili.com/
+    repository: null
+    license: null
+    categories: [video-player, streaming]
+    tags: [bilibili, 哔哩哔哩, android-tv, 番剧, 弹幕]
+    pinyin: bilibili tv ban
+    pinyinInitials: blbltv
+    featured: true
+    pageUrl: https://app.bilibili.com/
+    allowedAssetDomains: [bilibili.com, hdslb.com]
+    apkInclude:
+      - 'android_tv_yst/iBiliTV-master\.apk'
+    apkExclude: []
+    fallbackApkUrls:
+      - https://dl.hdslb.com/mobile/latest/android_tv_yst/iBiliTV-master.apk
+    media:
+      icon: https://static.hdslb.com/mobile/img/512.png
+      banner: https://i0.hdslb.com/bfs/activity-plat/static/20220610/49ddaeaba3a23f61a6d2695de40d45f0/MkAAqz6WRJ.png
+      hero: https://i0.hdslb.com/bfs/activity-plat/static/20220610/49ddaeaba3a23f61a6d2695de40d45f0/MkAAqz6WRJ.png
+      screenshots:
+        - https://i0.hdslb.com/bfs/activity-plat/static/20220610/49ddaeaba3a23f61a6d2695de40d45f0/MkAAqz6WRJ.png
+
+  - id: stremio-android-tv
+    packageName: com.stremio.one
+    name: Stremio for Android TV
+    nameEn: Stremio for Android TV
+    summary: Watch videos, movies, TV series and TV channels instantly.
+    summaryEn: Watch videos, movies, TV series and TV channels instantly.
+    description: |
+      Watch videos, movies, TV series and TV channels instantly.
+
+      For optimal performance, we recommend that you use the latest available version of the Stremio apps.
+    descriptionEn: |
+      Watch videos, movies, TV series and TV channels instantly.
+
+      For optimal performance, we recommend that you use the latest available version of the Stremio apps.
+    developer: Stremio
+    website: https://www.stremio.com/
+    repository: null
+    license: null
+    categories: [streaming, video-player]
+    tags: [stremio, streaming, movies, tv-shows, android-tv]
+    pinyin: stremio
+    pinyinInitials: stremio
+    featured: true
+    pageUrl: https://www.stremio.com/downloads
+    allowedAssetDomains: [stremio.com, strem.io]
+    apkInclude:
+      - 'dl\.strem\.io/android/v[0-9.]+-androidTV/.*\.apk'
+    apkExclude:
+      - '(?i)(?:rc|beta|alpha)'
+    versionGroup: 'dl\.strem\.io/android/(v[0-9.]+-androidTV)/'
+    fallbackApkUrls: []
+    media:
+      icon: https://www.stremio.com/website/stremio-purple-small.png
+      banner: https://www.stremio.com/assets/tv-mockup-C63daBc2.png
+      hero: https://www.stremio.com/assets/tv-mockup-C63daBc2.png
+      screenshots: []
+
+  - id: kodi
+    packageName: org.xbmc.kodi
+    name: Kodi
+    nameEn: Kodi
+    summary: Kodi is a free media player that is designed to look great on your big screen TV but is just as at home on a small screen.
+    summaryEn: Kodi is a free media player that is designed to look great on your big screen TV but is just as at home on a small screen.
+    description: |
+      Kodi is a free and open source media player application developed by the Kodi Foundation, a non-profit technology consortium. Kodi is available for multiple operating-systems and hardware platforms, featuring a 10-foot user interface for use with televisions and remote controls. It allows users to play and view most videos, music, podcasts, and other digital media files from local and network storage media and the internet.
+    descriptionEn: |
+      Kodi is a free and open source media player application developed by the Kodi Foundation, a non-profit technology consortium. Kodi is available for multiple operating-systems and hardware platforms, featuring a 10-foot user interface for use with televisions and remote controls. It allows users to play and view most videos, music, podcasts, and other digital media files from local and network storage media and the internet.
+    developer: Kodi Foundation
+    website: https://kodi.tv/
+    repository: https://github.com/xbmc/xbmc
+    license: GPL-2.0
+    categories: [media-center, video-player]
+    tags: [kodi, media-player, open-source, android-tv]
+    pinyin: kodi
+    pinyinInitials: kd
+    featured: true
+    pageUrl: https://kodi.tv/download/android/
+    allowedAssetDomains: [kodi.tv, mirrors.kodi.tv]
+    apkInclude:
+      - 'mirrors\.kodi\.tv/releases/android/.*\.apk'
+    apkExclude:
+      - '(?i)(?:rc[0-9]*|alpha|beta|nightly)'
+    versionGroup: 'kodi-([0-9.]+)-'
+    fallbackApkUrls:
+      - https://mirrors.kodi.tv/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk?https=1
+      - https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk?https=1
+    media:
+      icon: https://kodi.tv/icons/icon-512x512.png
+      banner: https://kodi.tv/images/kodi_og_default.webp
+      hero: https://kodi.tv/images/kodi_og_default.webp
+      screenshots: []
+
+  - id: emby-android-tv
+    packageName: tv.emby.embyatv
+    name: Emby for Android TV
+    nameEn: Emby for Android TV
+    summary: What you want to watch – right up front
+    summaryEn: What you want to watch – right up front
+    description: |
+      Designed with typical usage in mind, you won't have to go hunting through your library to find the content you are most likely wanting to watch right now. The home screen shows you the items you were watching but hadn't finished, your latest un-watched movies, the next episode of all your current TV shows and what's on Live TV right now. Plus, the home screen is fully-customizable so you can make it your own.
+
+      Emby for Android TV can passthrough HD Audio to your receiver, including DTS-HD MA and TrueHD Atmos (compatible devices required). Emby for Android TV also supports 4K video, HDR, voice-activated search, gamepad control and more.
+    descriptionEn: |
+      Designed with typical usage in mind, you won't have to go hunting through your library to find the content you are most likely wanting to watch right now. The home screen shows you the items you were watching but hadn't finished, your latest un-watched movies, the next episode of all your current TV shows and what's on Live TV right now. Plus, the home screen is fully-customizable so you can make it your own.
+
+      Emby for Android TV can passthrough HD Audio to your receiver, including DTS-HD MA and TrueHD Atmos (compatible devices required). Emby for Android TV also supports 4K video, HDR, voice-activated search, gamepad control and more.
+    developer: Emby
+    website: https://emby.media/emby-for-android-tv.html
+    repository: null
+    license: null
+    categories: [media-center, streaming]
+    tags: [emby, media-server, live-tv, android-tv]
+    pinyin: emby
+    pinyinInitials: em
+    featured: false
+    pageUrl: https://emby.media/emby-for-android-tv.html
+    allowedAssetDomains: [emby.media, github.com, raw.githubusercontent.com]
+    apkInclude:
+      - 'androidtv/app-google-release\.apk'
+    apkExclude: []
+    fallbackApkUrls:
+      - https://github.com/MediaBrowser/Emby.Releases/raw/master/androidtv/app-google-release.apk
+    media:
+      icon: https://emby.media/android-chrome-192x192.png
+      banner: https://emby.media/resources/android-tv-home-2026.webp
+      hero: https://emby.media/resources/android-tv-home-2026.webp
+      screenshots:
+        - https://emby.media/resources/android-tv-browse-1.webp
+        - https://emby.media/resources/android-tv-browse-2.webp
+        - https://emby.media/resources/android-tv-browse-3.webp
+        - https://emby.media/resources/android-tv-browse-4.webp
+
+  - id: iqiyi-tv
+    packageName: com.gitvdemo.video
+    name: 银河奇异果
+    nameEn: null
+    summary: 爱奇艺官方电视版客户端
+    summaryEn: null
+    description: |
+      银河奇异果是爱奇艺面向智能电视推出的官方客户端，可用于在电视端观看爱奇艺提供的视频内容。
+
+      安装包由爱奇艺官方下载页面提供；具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 爱奇艺
+    website: https://www.iqiyi.com/appstore.html
+    repository: null
+    license: null
+    categories: [streaming, video-player]
+    tags: [iqiyi, 爱奇艺, 银河奇异果, android-tv]
+    pinyin: yinhe qiyiguo
+    pinyinInitials: yhqyg
+    featured: false
+    pageUrl: https://www.iqiyi.com/appstore.html
+    allowedAssetDomains: [iqiyi.com]
+    apkInclude:
+      - 'qiyiguo_official[0-9.]+\.apk'
+    apkExclude:
+      - '(?i)(?:beta|alpha|rc[0-9]|nightly)'
+    fallbackApkUrls: []
+    media:
+      icon: null
+      banner: null
+      hero: null
+      screenshots: []
+
+  - id: tencent-video-tv
+    packageName: com.ktcp.svideo
+    name: 云视听极光
+    nameEn: null
+    summary: 腾讯视频官方电视版客户端
+    summaryEn: null
+    description: |
+      云视听极光（极光TV）是腾讯视频面向智能电视与电视盒子推出的官方客户端，可用于在电视端观看腾讯视频提供的视频内容。
+
+      安装包由极光TV官网提供；具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 腾讯视频
+    website: https://tv.qq.com/
+    repository: null
+    license: null
+    categories: [streaming, video-player]
+    tags: [tencent-video, 腾讯视频, 云视听极光, 极光tv, android-tv]
+    pinyin: yunshiting jiguang
+    pinyinInitials: ystjg
+    featured: false
+    pageUrl: https://tv.qq.com/
+    allowedAssetDomains: [qq.com]
+    apkInclude:
+      - 'tv_video_[0-9.]+_android.*\.apk'
+    apkExclude:
+      - '(?i)(?:beta|alpha|rc[0-9]|nightly)'
+    fallbackApkUrls: []
+    media:
+      icon: null
+      banner: null
+      hero: null
+      screenshots: []
+
+  - id: youku-tv
+    packageName: com.cibn.tv
+    name: 酷喵TV
+    nameEn: null
+    summary: 优酷官方电视版客户端
+    summaryEn: null
+    description: |
+      酷喵TV（CIBN酷喵影视）是优酷授权的官方电视端应用，可在智能电视上观看优酷提供的视频内容。
+
+      安装包由酷喵官网提供；具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 优酷
+    website: https://pd.youku.com/cibn
+    repository: null
+    license: null
+    categories: [streaming, video-player]
+    tags: [youku, 优酷, 酷喵, cibn, android-tv]
+    pinyin: kumiao tv
+    pinyinInitials: kmtv
+    featured: false
+    pageUrl: https://pd.youku.com/cibn
+    allowedAssetDomains:
+      - youku.com
+      - alicdn.com
+      - lancet.oss-cn-hangzhou.aliyuncs.com
+    apkInclude:
+      - 'kumiao[0-9.]+\.apk'
+    apkExclude:
+      - '(?i)(?:beta|alpha|rc[0-9]|nightly)'
+    fallbackApkUrls: []
+    media:
+      icon: null
+      banner: null
+      hero: null
+      screenshots: []
+
+  - id: huya-tv
+    packageName: com.huya.nftv
+    name: 云视听虎电竞
+    nameEn: null
+    summary: 虎牙官方电视版客户端
+    summaryEn: null
+    description: |
+      云视听虎电竞是虎牙面向智能电视推出的官方客户端，可用于在电视端观看虎牙提供的直播内容。
+
+      安装包由云视听虎电竞官网提供；具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 虎牙
+    website: https://tv.huya.com/
+    repository: null
+    license: null
+    categories: [streaming, video-player]
+    tags: [huya, 虎牙, 云视听虎电竞, live, android-tv]
+    pinyin: yunshiting hudj
+    pinyinInitials: ysthdj
+    featured: false
+    pageUrl: https://tv.huya.com/
+    allowedAssetDomains: [huya.com, huyacdn.com]
+    apkInclude:
+      - 'rel\.huya\.com/apk/tv\?key=tv0001'
+      - 'huya-nftv-[0-9.]+.*\.apk'
+    downloadUrlPatterns:
+      - 'rel\.huya\.com/apk/tv\?key=tv0001'
+    apkExclude:
+      - '(?i)(?:beta|alpha|rc[0-9]|nightly)'
+    fallbackApkUrls:
+      - https://rel.huya.com/apk/tv?key=tv0001
+    media:
+      icon: null
+      banner: null
+      hero: null
+      screenshots: []
+
+  - id: zspace-tv
+    packageName: com.zentraedi.zspace.tv
+    name: 极空间TV版
+    nameEn: null
+    summary: 极空间官方电视版客户端
+    summaryEn: null
+    description: |
+      极空间TV版是极空间面向智能电视推出的官方客户端，可用于在电视端访问极空间私有云中的影视、相册与文件等内容。
+
+      安装包由极空间官网下载中心提供；具体内容与功能以实际版本为准。
+    descriptionEn: null
+    developer: 极空间
+    website: https://download.zspace.cn/
+    repository: null
+    license: null
+    categories: [file-manager, system-tools]
+    tags: [zspace, 极空间, nas, 私有云, android-tv]
+    pinyin: jikong tv
+    pinyinInitials: jktv
+    featured: false
+    pageUrl: https://download.zspace.cn/
+    allowedAssetDomains: [zspace.cn, zenithspace.net]
+    apkInclude:
+      - 'zspace_tvapp_2\.3\.390.*\.apk'
+    apkExclude:
+      - '(?i)(?:beta|alpha|rc[0-9]|nightly)'
+    fallbackApkUrls:
+      - https://update.zenithspace.net/app/APP_ZSPACE_ANDROID_TV/V2.3.390/zspace/1795577701/zspace_tvapp_2.3.390_release_091019_jiagu_1_zspace_sign.apk
+    media:
+      icon: null
+      banner: null
+      hero: null
+      screenshots: []

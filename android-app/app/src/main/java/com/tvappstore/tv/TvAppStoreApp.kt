@@ -14,9 +14,14 @@ import com.tvappstore.tv.network.MirrorImageInterceptor
 import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.update.AppUpdateChecker
+import com.tvappstore.tv.update.AppUpdateRelease
+import com.tvappstore.tv.update.UpdateCheckResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
@@ -29,11 +34,37 @@ class TvAppStoreApp : Application() {
         CatalogRepository(
             context = this,
             dao = database.appDao(),
-            remoteCatalogUrls = emptyList(), // Configure GitHub Pages / Release URL in Phase 4
+            remoteCatalogUrls = listOf(CATALOG_URL),
+            mirrorResolver = mirrorResolver,
         )
     }
-    val updateChecker by lazy { AppUpdateChecker() }
+    val updateChecker by lazy {
+        AppUpdateChecker(
+            candidateProvider = { mirrorResolver.orderCandidates(it) },
+            onAllFailed = { mirrorResolver.invalidate(it) },
+        )
+    }
     val installManager by lazy { InstallManager(this) }
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var startupUpdateCheckStarted = false
+    private val _availableUpdate = MutableStateFlow<AppUpdateRelease?>(null)
+
+    /** Newer release found by the background startup check; null when up to date or unknown. */
+    val availableUpdate: StateFlow<AppUpdateRelease?> = _availableUpdate.asStateFlow()
+
+    /** Runs the update check once per process, off the main thread, without surfacing failures. */
+    @Synchronized
+    fun checkForUpdateOnStartup() {
+        if (startupUpdateCheckStarted) return
+        startupUpdateCheckStarted = true
+        appScope.launch {
+            val result = runCatching { updateChecker.checkForUpdate(BuildConfig.VERSION_NAME) }.getOrNull()
+            if (result is UpdateCheckResult.UpdateAvailable) {
+                _availableUpdate.value = result.release
+            }
+        }
+    }
 
     /** Chooses the fastest mirror for GitHub/F-Droid media and APK downloads in mainland China. */
     val mirrorResolver by lazy { MirrorResolver(this) }
@@ -104,11 +135,21 @@ class TvAppStoreApp : Application() {
         // Probe media mirrors in the background so the first detail page does not
         // pay for latency probes on top of image downloads.
         mirrorResolver.warmUp()
+        // Check GitHub Releases in the background right after startup; the UI shows
+        // a prompt only when a newer version is actually available.
+        checkForUpdateOnStartup()
     }
 
     private companion object {
         const val CACHE_PREFS = "app_cache"
         const val KEY_IMAGE_CACHE_VERSION = "image_cache_version"
         const val IMAGE_CACHE_VERSION = 2
+
+        // The repository copy of the generated catalog (contains server-side homeFeed).
+        // GitHub raw mirrors are applied automatically in mainland China; a newer
+        // catalogVersion updates apps + home feed on startup or manual refresh.
+        const val CATALOG_URL =
+            "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/" +
+                "android-app/app/src/main/assets/bootstrap_catalog.json"
     }
 }

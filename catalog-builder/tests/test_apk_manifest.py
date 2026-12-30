@@ -26,10 +26,13 @@ def _pool(strings: list[str]) -> bytes:
     return head + struct.pack(f"<{len(strings)}I", *offsets) + data
 
 
-def _start(index: dict[str, int], tag: str, attrs: dict[str, str]) -> bytes:
+def _start(index: dict[str, int], tag: str, attrs: dict[str, str | int]) -> bytes:
     body = struct.pack("<IIHHHHHH", 0xFFFFFFFF, index[tag], 20, 20, len(attrs), 0, 0, 0)
     for name, value in attrs.items():
-        body += struct.pack("<IIIHBBI", 0xFFFFFFFF, index[name], index[value], 8, 0, 0x03, index[value])
+        if isinstance(value, int):
+            body += struct.pack("<IIIHBBI", 0xFFFFFFFF, index[name], 0xFFFFFFFF, 8, 0, 0x10, value)
+        else:
+            body += struct.pack("<IIIHBBI", 0xFFFFFFFF, index[name], index[value], 8, 0, 0x03, index[value])
     return struct.pack("<HHIII", 0x0102, 16, 16 + len(body), 1, 0xFFFFFFFF) + body
 
 
@@ -39,7 +42,7 @@ def _end(index: dict[str, int], tag: str) -> bytes:
 
 def build_axml() -> bytes:
     tags = [
-        ("manifest", {"package": "com.example.tv"}),
+        ("manifest", {"package": "com.example.tv", "versionCode": 42, "versionName": "1.2.3"}),
         ("uses-permission", {"name": "android.permission.INTERNET"}),
         ("uses-permission", {"name": "android.permission.RECORD_AUDIO"}),
         ("application", {"banner": "@drawable/banner"}),
@@ -50,11 +53,13 @@ def build_axml() -> bytes:
     strings: list[str] = []
     for tag, attrs in tags:
         for s in [tag, *attrs.keys(), *attrs.values()]:
+            if isinstance(s, int):
+                continue
             if s not in strings:
                 strings.append(s)
     index = {s: i for i, s in enumerate(strings)}
     chunks = _pool(strings)
-    chunks += _start(index, "manifest", {"package": "com.example.tv"})
+    chunks += _start(index, "manifest", {"package": "com.example.tv", "versionCode": 42, "versionName": "1.2.3"})
     chunks += _start(index, "uses-permission", {"name": "android.permission.INTERNET"})
     chunks += _start(index, "uses-permission", {"name": "android.permission.RECORD_AUDIO"})
     chunks += _end(index, "uses-permission")
@@ -74,6 +79,8 @@ class TestAxml(unittest.TestCase):
     def test_parse_manifest_declarations(self) -> None:
         parsed = parse_axml(build_axml())
         self.assertEqual(parsed["packageName"], "com.example.tv")
+        self.assertEqual(parsed["versionName"], "1.2.3")
+        self.assertEqual(parsed["versionCode"], 42)
         self.assertEqual(parsed["permissions"], ["android.permission.INTERNET", "android.permission.RECORD_AUDIO"])
         self.assertTrue(parsed["hasBanner"])
         ev = tv_evidence(parsed)

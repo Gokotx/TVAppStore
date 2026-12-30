@@ -209,6 +209,7 @@ fun AppDetailScreen(
             when (source.type.lowercase(Locale.US)) {
                 "github" -> "GitHub"
                 "fdroid", "f-droid" -> "F-Droid"
+                "official_website" -> if (language.code == "zh") "官网" else "Official Site"
                 else -> source.type
             }
         }

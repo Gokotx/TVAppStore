@@ -22,7 +22,9 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from download_stats import app_download_total, normalize_download_count  # noqa: E402
+from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
+from home_feed import apply_home_feed  # noqa: E402
 
 OUT_CATALOG = Path(__file__).resolve().parent / "output" / "catalog.json"
 ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
@@ -554,8 +556,8 @@ def main() -> int:
         "apps": apps,
     }
 
-    canonical = json.dumps(payload["apps"], sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-    payload["contentHash"] = "sha256:" + hashlib.sha256(canonical).hexdigest()
+    apply_home_feed(payload, int(datetime.now(timezone.utc).timestamp() * 1000))
+    payload["contentHash"] = compute_content_hash(payload)
 
     validator = CatalogValidator()
     validator.validate(payload)

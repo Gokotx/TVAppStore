@@ -47,7 +47,9 @@ from bilingual import (  # noqa: E402
     fetch_github_readme_texts,
     github_readme_intros,
 )
+from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
+from home_feed import apply_home_feed  # noqa: E402
 
 FDROID_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
 FDROID_REPO_BASE = "https://f-droid.org/repo"
@@ -525,6 +527,8 @@ def main() -> int:
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
     catalog["apps"] = apps
+    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
+    catalog["contentHash"] = compute_content_hash(catalog)
 
     # Validate against schema/catalog.schema.json
     validator = CatalogValidator(ROOT / "schema" / "catalog.schema.json")

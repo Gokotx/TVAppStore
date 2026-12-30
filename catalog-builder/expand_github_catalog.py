@@ -62,7 +62,9 @@ from apk_manifest import read_apk_manifest, tv_evidence  # noqa: E402
 from apk_remote import read_remote_apk_metadata  # noqa: E402
 from media import ImageProbe, check_image, fetch_tree_paths, find_media, is_avatar_url  # noqa: E402
 from permissions import PermissionCollector, api_headers, merge_permissions  # noqa: E402
+from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
+from home_feed import apply_home_feed  # noqa: E402
 
 MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
@@ -1031,6 +1033,8 @@ def main() -> int:
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
     catalog["apps"] = apps
+    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
+    catalog["contentHash"] = compute_content_hash(catalog)
 
     validator = CatalogValidator(ROOT / "schema" / "catalog.schema.json")
     try:

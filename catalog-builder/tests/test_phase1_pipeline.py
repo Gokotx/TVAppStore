@@ -24,9 +24,12 @@ from metadata.readme_parser import parse_readme
 from metadata.release_parser import parse_github_release
 from scoring.compatibility_scorer import CompatibilityScorer
 from storage.models import (
+    ApkAsset,
     AppEntry,
+    AssetSourceType,
     BlockingReason,
     CompatibilityLevel,
+    ReleaseInfo,
     SourceRef,
     SourceType,
     TrustLevel,
@@ -248,6 +251,18 @@ An open-source video player built for Android TV with full D-pad remote control 
                     url="https://github.com/org/shared",
                     trust_level=TrustLevel.VERIFIED_REPO,
                     last_fetched_at=datetime(2026, 12, 28, tzinfo=timezone.utc),
+                )
+            ],
+            releases=[
+                ReleaseInfo(
+                    version_name="1.0",
+                    assets=[
+                        ApkAsset(
+                            url="https://example.com/app-gh.apk",
+                            file_name="app-gh.apk",
+                            source_type=AssetSourceType.GITHUB_RELEASE,
+                        )
+                    ],
                 )
             ],
         )

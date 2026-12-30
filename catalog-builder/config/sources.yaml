@@ -13,6 +13,14 @@ sources:
     timeout_seconds: 30
     max_retries: 3
     trust_level: official
+  official_website:
+    enabled: true
+    config_path: "config/official_sites.yaml"
+    # Curated official product download pages only; APK package name, version,
+    # SDK levels, ABIs, permissions and TV evidence are verified from the real APK.
+    timeout_seconds: 30
+    max_retries: 3
+    trust_level: official
 
 mirrors:
   # 镜像仅作传输加速，不可作为可信校验来源

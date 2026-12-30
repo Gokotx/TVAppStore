@@ -1,11 +1,18 @@
 package com.tvappstore.tv.update
 
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 
 class AppUpdateCheckerTest {
 
@@ -131,5 +138,96 @@ class AppUpdateCheckerTest {
         assertEquals("evil.apk", sanitizeUpdateApkFileName("../../evil", "0.2.0"))
         assertEquals("app_build.apk", sanitizeUpdateApkFileName("app build", "0.2.0"))
         assertEquals("TVAppStore-0.2.0.apk", sanitizeUpdateApkFileName("   ", "0.2.0"))
+    }
+
+    @Test
+    fun updateCheckFallsBackFromBrokenMirrorToNextCandidate() = runBlocking {
+        val requested = mutableListOf<String>()
+        val validBody = """
+            {
+              "tag_name": "v0.2.0",
+              "html_url": "https://github.com/Gokotx/TVAppStore/releases/tag/v0.2.0",
+              "assets": []
+            }
+        """.trimIndent()
+        val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                requested += request.url.toString()
+                val body = if (request.url.host == "gh-proxy.org") {
+                    "<html>mirror gateway error</html>".toResponseBody("text/html".toMediaType())
+                } else {
+                    validBody.toResponseBody("application/json".toMediaType())
+                }
+                Response.Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(body)
+                    .build()
+            }
+            .build()
+        val checker = AppUpdateChecker(
+            client = client,
+            supportedAbisProvider = { listOf("arm64-v8a") },
+            candidateProvider = { listOf("https://gh-proxy.org/$it", it) },
+        )
+
+        val result = checker.checkForUpdate("0.1.0")
+
+        assertTrue(result is UpdateCheckResult.UpdateAvailable)
+        assertEquals("0.2.0", (result as UpdateCheckResult.UpdateAvailable).release.versionName)
+        assertEquals(
+            listOf("gh-proxy.org", "api.github.com"),
+            requested.map { it.substringAfter("://").substringBefore("/") },
+        )
+    }
+
+    @Test
+    fun updateCheckStopsAtFirstHealthyMirror() = runBlocking {
+        val requested = mutableListOf<String>()
+        val validBody = """{"tag_name":"v0.1.0","html_url":"https://github.com/Gokotx/TVAppStore/releases/tag/v0.1.0","assets":[]}"""
+        val client = OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val request = chain.request()
+                requested += request.url.toString()
+                Response.Builder()
+                    .request(request)
+                    .protocol(Protocol.HTTP_1_1)
+                    .code(200)
+                    .message("OK")
+                    .body(validBody.toResponseBody("application/json".toMediaType()))
+                    .build()
+            }
+            .build()
+        val checker = AppUpdateChecker(
+            client = client,
+            candidateProvider = { listOf("https://gh-proxy.org/$it", it) },
+        )
+
+        val result = checker.checkForUpdate("0.1.0")
+
+        assertTrue(result is UpdateCheckResult.UpToDate)
+        assertEquals(1, requested.size)
+        assertTrue(requested.single().startsWith("https://gh-proxy.org/"))
+    }
+
+    @Test
+    fun updateCheckInvalidatesMirrorOrderWhenAllCandidatesFailNetwork() = runBlocking {
+        var invalidated: String? = null
+        val client = OkHttpClient.Builder()
+            .addInterceptor { throw IOException("offline") }
+            .build()
+        val checker = AppUpdateChecker(
+            client = client,
+            candidateProvider = { listOf("https://gh-proxy.org/$it", it) },
+            onAllFailed = { invalidated = it },
+        )
+
+        val result = checker.checkForUpdate("0.1.0")
+
+        assertEquals(UpdateCheckResult.Failed(UpdateCheckError.NETWORK), result)
+        assertEquals("https://api.github.com/repos/Gokotx/TVAppStore/releases/latest", invalidated)
     }
 }

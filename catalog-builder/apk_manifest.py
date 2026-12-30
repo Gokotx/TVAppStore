@@ -66,8 +66,11 @@ def parse_axml(data: bytes) -> dict[str, object]:
     features: list[tuple[str, bool]] = []
     categories: list[str] = []
     has_banner = False
+    application_label: str | None = None
     min_sdk: int | None = None
     target_sdk: int | None = None
+    version_name: str | None = None
+    version_code: int | None = None
     namespace_stack: list[int] = []
     depth = 0
     application_depth: int | None = None
@@ -114,6 +117,14 @@ def parse_axml(data: bytes) -> dict[str, object]:
                 pkg = attrs.get("package")
                 if isinstance(pkg, str) and not package:
                     package = pkg.strip()
+                if version_name is None:
+                    raw_name = attrs.get("versionName")
+                    if isinstance(raw_name, str) and raw_name.strip():
+                        version_name = raw_name.strip()
+                if version_code is None:
+                    raw_code = attrs.get("versionCode")
+                    if isinstance(raw_code, int) and not isinstance(raw_code, bool):
+                        version_code = raw_code
             elif tag == "uses-sdk":
                 def _api_level(raw: object) -> int | None:
                     if isinstance(raw, bool):
@@ -145,6 +156,13 @@ def parse_axml(data: bytes) -> dict[str, object]:
             elif tag == "application":
                 if "banner" in attrs or "ns:banner" in attrs:
                     has_banner = True
+                raw_label = attrs.get("label")
+                if application_label is None and isinstance(raw_label, str) and raw_label.strip():
+                    application_label = raw_label.strip()
+                elif application_label is None:
+                    raw_label = attrs.get("ns:label")
+                    if isinstance(raw_label, str) and raw_label.strip():
+                        application_label = raw_label.strip()
         elif ctype == 0x0103:  # END_ELEMENT
             if application_depth == depth:
                 application_depth = None
@@ -156,8 +174,11 @@ def parse_axml(data: bytes) -> dict[str, object]:
         "features": features,
         "categories": categories,
         "hasBanner": has_banner,
+        "applicationLabel": application_label,
         "minSdkVersion": min_sdk,
         "targetSdkVersion": target_sdk,
+        "versionName": version_name,
+        "versionCode": version_code,
     }
 
 

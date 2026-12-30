@@ -34,6 +34,10 @@ BUILDER_DIR = Path(__file__).resolve().parent
 ROOT = BUILDER_DIR.parent
 DEFAULT_CATALOG = BUILDER_DIR / "output" / "catalog.json"
 DEFAULT_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
+DEFAULT_ETAG_CACHE = BUILDER_DIR / "output" / "github_etag_cache.json"
+
+# Set when GitHub reports remaining=0 so queued workers fail fast instead of sleeping.
+_RATE_LIMIT_UNTIL = 0.0
 
 sys.path.insert(0, str(BUILDER_DIR))
 from apk_remote import read_remote_apk_metadata  # noqa: E402
@@ -46,6 +50,19 @@ from download_stats import (  # noqa: E402
 from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
+from home_feed import apply_home_feed, has_downloadable_apk  # noqa: E402
+from official_site_apps import (  # noqa: E402
+    DEFAULT_REPORT_JSON,
+    DEFAULT_REPORT_MD,
+    update_catalog_with_official_sites,
+)
+from recommendation_metrics import (  # noqa: E402
+    DEFAULT_METRICS_PATH,
+    DEFAULT_SNAPSHOTS_PATH,
+    load_recommendation_metrics,
+    read_json,
+    write_json_atomic,
+)
 
 GITHUB_REPO_RE = re.compile(r"github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", re.IGNORECASE)
 GITLAB_REPO_RE = re.compile(r"gitlab\.com/([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)", re.IGNORECASE)
@@ -127,6 +144,9 @@ def normalize_timestamp(value: Any) -> str | None:
 
 
 def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | None:
+    global _RATE_LIMIT_UNTIL
+    if _RATE_LIMIT_UNTIL and time.time() < _RATE_LIMIT_UNTIL:
+        return None
     for attempt in range(3):
         try:
             resp = client.get(url, **kwargs)
@@ -138,7 +158,15 @@ def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | 
         if resp.status_code in (403, 429) and attempt < 2:
             retry_after = resp.headers.get("retry-after")
             wait = min(float(retry_after), 30.0) if retry_after and retry_after.isdigit() else 2.0
-            time.sleep(wait)
+            if resp.headers.get("x-ratelimit-remaining") == "0":
+                reset = resp.headers.get("x-ratelimit-reset")
+                if reset and reset.isdigit():
+                    remaining_s = int(reset) - int(time.time())
+                    if remaining_s > 30:
+                        _RATE_LIMIT_UNTIL = float(int(reset) + 1)
+                        return resp
+                    wait = max(1.0, float(remaining_s + 1))
+            time.sleep(min(wait, 30.0))
             continue
         if resp.status_code >= 500 and attempt < 2:
             time.sleep(1.0 + attempt)
@@ -218,17 +246,33 @@ def refresh_releases_for_app(
     client: httpx.Client,
     repo: str,
     app: dict[str, Any],
+    *,
+    etag_cache: dict[str, Any] | None = None,
 ) -> tuple[int, int, int]:
     """Refresh existing release assets/downloads and append newly published releases.
 
     Incremental: releases already present in the catalog are updated in place (assets, sizes,
     SHA-256 and download counts), while only releases published *after* the newest known
     release are appended. Older releases are history: backfilling them on every first refresh
-    would multiply assets and variant probes without adding useful versions.
+    would multiply assets and variant probes without adding useful versions. Conditional
+    requests with If-None-Match reuse the cached ETag and do not consume GitHub API quota on
+    a 304 response.
     """
-    resp = _api_get(client, f"https://api.github.com/repos/{repo}/releases", params={"per_page": 30}, timeout=25.0)
-    if resp is None or resp.status_code != 200:
+    entry = etag_cache.get(repo) if isinstance(etag_cache, dict) else None
+    headers = None
+    if isinstance(entry, dict) and isinstance(entry.get("releasesEtag"), str):
+        headers = {"If-None-Match": entry["releasesEtag"]}
+    resp = _api_get(
+        client,
+        f"https://api.github.com/repos/{repo}/releases",
+        params={"per_page": 30},
+        headers=headers,
+        timeout=25.0,
+    )
+    if resp is None or resp.status_code == 304 or resp.status_code != 200:
         return 0, 0, 0
+    if isinstance(etag_cache, dict) and resp.headers.get("etag"):
+        etag_cache.setdefault(repo, {})["releasesEtag"] = resp.headers["etag"]
     try:
         live_releases = resp.json()
     except ValueError:
@@ -317,9 +361,13 @@ def task_refresh_app(
     api_client: httpx.Client,
     *,
     refresh_releases: bool,
+    etag_cache: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     result = {
         "id": app.get("id"),
+        "repo": None,
+        "defaultBranch": None,
+        "notModified": False,
         "updated": False,
         "error": None,
         "releases": 0,
@@ -328,18 +376,48 @@ def task_refresh_app(
     }
     repo = github_repo_from_app(app)
     if repo:
-        resp = _api_get(api_client, f"https://api.github.com/repos/{repo}", timeout=20.0)
-        if resp is not None and resp.status_code == 200:
+        result["repo"] = repo
+        cached = etag_cache.get(repo) if isinstance(etag_cache, dict) else None
+        headers = None
+        if isinstance(cached, dict) and isinstance(cached.get("repoEtag"), str):
+            headers = {"If-None-Match": cached["repoEtag"]}
+        resp = _api_get(api_client, f"https://api.github.com/repos/{repo}", headers=headers, timeout=20.0)
+        if resp is not None and resp.status_code == 304 and isinstance(cached, dict):
+            pushed_at = normalize_timestamp(cached.get("pushedAt"))
+            branch = cached.get("defaultBranch")
+            result["defaultBranch"] = branch if isinstance(branch, str) and branch else None
+            result["notModified"] = True
+            ok = True
+        elif resp is not None and resp.status_code == 200:
+            ok = True
             try:
-                pushed_at = normalize_timestamp(resp.json().get("pushed_at"))
+                data = resp.json()
             except ValueError:
-                pushed_at = None
+                data = {}
+            pushed_at = normalize_timestamp(data.get("pushed_at"))
+            branch = data.get("default_branch")
+            if isinstance(branch, str) and branch.strip():
+                result["defaultBranch"] = branch.strip()
+            if isinstance(etag_cache, dict):
+                entry = etag_cache.setdefault(repo, {})
+                etag = resp.headers.get("etag")
+                if etag:
+                    entry["repoEtag"] = etag
+                if pushed_at:
+                    entry["pushedAt"] = pushed_at
+                if result["defaultBranch"]:
+                    entry["defaultBranch"] = result["defaultBranch"]
+        else:
+            ok = False
+            status = resp.status_code if resp is not None else "network"
+            result["error"] = f"{repo}: {status}"
+        if ok:
             if refresh_releases:
                 (
                     result["releases"],
                     result["assets"],
                     result["addedReleases"],
-                ) = refresh_releases_for_app(api_client, repo, app)
+                ) = refresh_releases_for_app(api_client, repo, app, etag_cache=etag_cache)
                 # updatedAt is the publish time of the newest release package; the repo's
                 # pushed_at is only a fallback for repositories without any release.
                 release_ts = latest_release_published_at(app)
@@ -421,9 +499,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--asset-workers", type=int, default=24)
     parser.add_argument("--skip-releases", action="store_true", help="Only refresh updatedAt")
     parser.add_argument("--skip-variants", action="store_true", help="Do not probe APK minSdk/targetSdk/ABIs")
+    parser.add_argument("--skip-official-sites", action="store_true", help="Do not refresh official website apps")
+    parser.add_argument("--skip-official-discovery", action="store_true", help="Do not crawl whitelisted companies; use curated sites only")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--only-id", default="", help="comma-separated app ids (debugging)")
+    parser.add_argument("--etag-cache", type=Path, default=DEFAULT_ETAG_CACHE, help="GitHub conditional request ETag cache")
+    parser.add_argument("--metrics", type=Path, default=DEFAULT_METRICS_PATH, help="Scheme C recommendation metrics sidecar")
+    parser.add_argument("--snapshots", type=Path, default=DEFAULT_SNAPSHOTS_PATH, help="Download snapshot history file")
+    parser.add_argument("--skip-recommendation", action="store_true", help="Do not collect README/download-growth metrics")
+    parser.add_argument("--recommendation-workers", type=int, default=12)
+    parser.add_argument("--recommendation-ttl-days", type=int, default=7)
     args = parser.parse_args(argv)
+
+    global _RATE_LIMIT_UNTIL
+    _RATE_LIMIT_UNTIL = 0.0
+    etag_cache = read_json(args.etag_cache, {})
+    if not isinstance(etag_cache, dict):
+        etag_cache = {}
 
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
     apps = catalog.get("apps") or []
@@ -457,6 +549,7 @@ def main(argv: list[str] | None = None) -> int:
                     app,
                     api_client,
                     refresh_releases=not args.skip_releases,
+                    etag_cache=etag_cache,
                 )
                 for app in apps
             ]
@@ -470,7 +563,8 @@ def main(argv: list[str] | None = None) -> int:
                     updated = sum(1 for r in results if r.get("updated"))
                     errors = sum(1 for r in results if r.get("error"))
                     print(
-                        f"[refresh] metadata {idx}/{len(apps)} updated={updated} errors={errors} elapsed={time.time() - t0:.0f}s",
+                        f"[refresh] metadata {idx}/{len(apps)} updated={updated} errors={errors} "
+                        f"notModified={sum(1 for r in results if r.get('notModified'))} elapsed={time.time() - t0:.0f}s",
                         flush=True,
                     )
 
@@ -499,6 +593,9 @@ def main(argv: list[str] | None = None) -> int:
                                 flush=True,
                             )
 
+    if not args.dry_run:
+        write_json_atomic(args.etag_cache, etag_cache)
+
     errors = [r for r in results if r.get("error")]
     if errors:
         print(f"[refresh] errors ({len(errors)}):", flush=True)
@@ -520,9 +617,77 @@ def main(argv: list[str] | None = None) -> int:
                 flush=True,
             )
 
-    now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # Curated + whitelist-discovered official product websites (apps outside
+    # official TV app stores). Technical fields are verified from the real APK;
+    # existing entries from other sources are never overwritten.
+    official_errors: list[str] = []
+    if not only_ids and not args.skip_official_sites:
+        with httpx.Client(
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) TVAppStore-CatalogBuilder/1.0"},
+            follow_redirects=True,
+            timeout=30.0,
+        ) as official_client:
+            official_stats = update_catalog_with_official_sites(
+                catalog,
+                official_client,
+                discover=not args.skip_official_discovery,
+                report_json=DEFAULT_REPORT_JSON,
+                report_md=DEFAULT_REPORT_MD,
+            )
+        official_errors = list(official_stats.get("errors") or [])
+        if official_errors:
+            print(f"[official] errors ({len(official_errors)}):", flush=True)
+            for item in official_errors[:20]:
+                print(f"  - {item}", flush=True)
+
+    # Apps without any downloadable APK asset are never published.
+    undownloadable = [app for app in apps if not has_downloadable_apk(app)]
+    if undownloadable:
+        apps = [app for app in apps if has_downloadable_apk(app)]
+        catalog["apps"] = apps
+        print(
+            f"[refresh] pruned {len(undownloadable)} apps without downloadable APK",
+            flush=True,
+        )
+
+    # Scheme C recommendation data (download growth snapshots, README/release content).
+    # README fetches use raw.githubusercontent.com (no GitHub REST API quota); the rest
+    # reuses the release/manifest data already refreshed above.
+    metrics = load_recommendation_metrics(args.metrics)
+    if not only_ids and not args.skip_recommendation:
+        from collect_recommendation_data import update_recommendation_data  # noqa: PLC0415
+
+        repo_branches = {
+            str(r.get("repo")): str(r.get("defaultBranch"))
+            for r in results
+            if r.get("repo") and r.get("defaultBranch")
+        }
+        rec = update_recommendation_data(
+            catalog,
+            metrics_path=args.metrics,
+            snapshots_path=args.snapshots,
+            workers=args.recommendation_workers,
+            ttl_days=args.recommendation_ttl_days,
+            repo_branches=repo_branches,
+        )
+        metrics = rec["metrics"]
+        snap = rec["snapshot"]
+        content = rec["content"]
+        summary = rec["summary"]
+        print(
+            f"[recommendation] snapshots={snap['snapshotCount']} growthApps={snap['appsWithGrowth']} "
+            f"readmeFetched={content['fetched']} cached={content['cached']} failed={content['failed']} "
+            f"content={summary['content']} readme={summary['contentReadme']} "
+            f"chinese={summary['contentChinese']} positiveGrowth={summary['growthPositive']}",
+            flush=True,
+        )
+
+    now = datetime.now(timezone.utc)
+    now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
+    # Recommendation ordering lives in the catalog builder, never in the client.
+    apply_home_feed(catalog, int(now.timestamp() * 1000), metrics=metrics)
     catalog["contentHash"] = compute_content_hash(catalog)
     try:
         CatalogValidator().validate(catalog)
@@ -533,7 +698,7 @@ def main(argv: list[str] | None = None) -> int:
     write_atomic(args.catalog, text)
     write_atomic(args.bootstrap, text)
     print(
-        f"[done] catalogVersion={catalog['catalogVersion']} apps={len(apps)} "
+        f"[done] catalogVersion={catalog['catalogVersion']} apps={len(catalog.get('apps') or [])} "
         f"updatedAtChanged={sum(1 for r in results if r.get('updated'))} "
         f"releasesRefreshed={sum(r.get('releases', 0) for r in results)} "
         f"releasesAdded={sum(r.get('addedReleases', 0) for r in results)} "

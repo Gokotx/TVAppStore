@@ -87,6 +87,7 @@ private const val SELF_UPDATE_APP_ID = "com.tvappstore.tv"
 @Composable
 fun UpdateScreen(
     onBack: () -> Unit,
+    initialUpdate: AppUpdateRelease? = null,
 ) {
     val strings = LocalAppStrings.current
     val context = LocalContext.current
@@ -98,7 +99,9 @@ fun UpdateScreen(
     val secondaryFocus = remember { FocusRequester() }
 
     var isCheckingUpdate by remember { mutableStateOf(false) }
-    var checkResult by remember { mutableStateOf<UpdateCheckResult?>(null) }
+    var checkResult by remember {
+        mutableStateOf<UpdateCheckResult?>(initialUpdate?.let { UpdateCheckResult.UpdateAvailable(it) })
+    }
     var installUiError by remember { mutableStateOf<String?>(null) }
     var permissionHint by remember { mutableStateOf(false) }
     var permissionSettingsOpened by remember { mutableStateOf(false) }
@@ -185,8 +188,8 @@ fun UpdateScreen(
         }
     }
 
-    // tvOS checks as soon as the page opens, so there is never an empty state.
-    LaunchedEffect(Unit) { runCheck() }
+    // tvOS checks as soon as the page opens, unless a startup-check result was handed in.
+    LaunchedEffect(Unit) { if (initialUpdate == null) runCheck() }
 
     // Once a download started on this page completes, verify permission and hand off to the
     // system installer (or the unknown-sources screen when permission is still missing).

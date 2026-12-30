@@ -118,7 +118,7 @@ GitHub e F-Droid costumam ser limitados ou inacessíveis lá. O TVAppStore testa
 <details>
 <summary>Os downloads são seguros? Há verificação?</summary>
 
-Após o download, o tamanho e o SHA-256 (quando o catálogo fornece) são verificados, e um pacote que falha nunca é instalado. Só entram apps de código aberto; nos detalhes você vê a fonte (GitHub / F-Droid), a licença e um QR para o repositório.
+Após o download, o tamanho e o SHA-256 (quando o catálogo fornece) são verificados, e um pacote que falha nunca é instalado. Entram apps de código aberto e apps oficiais cujo fabricante publica uma versão de Android TV no site oficial; nos detalhes você vê a fonte (GitHub / F-Droid / Site oficial), a licença e um QR para a fonte.
 </details>
 
 <details>
@@ -137,7 +137,18 @@ Na primeira inicialização, o catálogo incluído no APK é importado para o ba
 
 ## Inclua seu app e guia de informações
 
-O TVAppStore só lista apps Android de código aberto e públicos que realmente funcionem no Android TV / Google TV. Além da descoberta automática, os autores podem pedir que o repositório seja rastreado.
+O TVAppStore lista apps Android públicos de código aberto e apps oficiais cujo fabricante publica uma versão de Android TV no site oficial; todos devem funcionar realmente no Android TV / Google TV. Além da descoberta automática, os autores podem pedir que o repositório seja rastreado.
+
+### Apps oficiais de Android TV no site oficial
+
+Alguns apps não estão nas lojas oficiais de TV, mas o fabricante distribui o APK de Android TV no site oficial. Eles são cadastrados em `catalog-builder/config/official_sites.yaml`: o build extrai os links APK reais da página oficial e verifica cada Manifest do APK com requisições HTTP Range.
+
+- O nome do pacote deve coincidir com a configuração; o Manifest deve declarar `LEANBACK_LAUNCHER` e evidências de TV como `android.software.leanback`, tela sensível ao toque não obrigatória ou banner de Android TV;
+- Versão, minSdk/targetSdk, ABIs, permissões e tamanho do arquivo vêm do APK real e das respostas HTTP, sem adivinhar nem inventar; o SHA-256 fica vazio se o site oficial não publicar um;
+- APKs divididos por ABI ficam agrupados em uma mesma versão; downloads e outras estatísticas que o site não fornece ficam vazios em vez de zero;
+- O catálogo apenas aponta para as URLs oficiais de download e nunca hospeda nem espelha APKs; se um pacote já estiver listado pelo GitHub / F-Droid, a entrada existente é mantida.
+
+Os detalhes mostram a fonte como "Site oficial" para esses apps.
 
 ### Inclusão voluntária (GitHub Topic)
 
@@ -178,6 +189,8 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # pipeline completo: discover -> analyze -> verify -> collect-assets -> build
+python official_discovery.py  # allowlisted official-site discovery report
+python official_site_apps.py --discover --dry-run  # verify official TV entries (drop --dry-run to write)
 python -m unittest discover -s tests -v
 ```
 

@@ -16,6 +16,8 @@ data class Catalog(
     val signature: CatalogSignature? = null,
     val categories: List<CategoryDefinition> = emptyList(),
     val featuredCollections: List<Collection> = emptyList(),
+    /** Server-side home feed: ordered shelf app IDs. The client only loads and displays it. */
+    val homeFeed: CatalogHomeFeed? = null,
     val apps: List<AppEntry> = emptyList(),
 )
 
@@ -40,6 +42,18 @@ data class Collection(
     val title: String,
     val subtitle: String? = null,
     val appIds: List<String> = emptyList(),
+)
+
+@Serializable
+data class CatalogHomeFeed(
+    val algorithm: String? = null,
+    val generatedAt: String? = null,
+    val hero: List<String> = emptyList(),
+    val editorial: List<String> = emptyList(),
+    val charts: List<String> = emptyList(),
+    val media: List<String> = emptyList(),
+    val tools: List<String> = emptyList(),
+    val all: List<String> = emptyList(),
 )
 
 @Serializable

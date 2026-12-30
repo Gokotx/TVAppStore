@@ -203,6 +203,17 @@ class AppEntry(CamelModel):
     updated_at: datetime | None = None
 
 
+class HomeFeed(CamelModel):
+    algorithm: str | None = None
+    generated_at: datetime | None = None
+    hero: list[str] = Field(default_factory=list)
+    editorial: list[str] = Field(default_factory=list)
+    charts: list[str] = Field(default_factory=list)
+    media: list[str] = Field(default_factory=list)
+    tools: list[str] = Field(default_factory=list)
+    all: list[str] = Field(default_factory=list)
+
+
 class CatalogSignature(CamelModel):
     algorithm: Literal["ed25519", "ecdsa-p256-sha256"]
     key_id: str = Field(min_length=1)
@@ -217,4 +228,5 @@ class Catalog(CamelModel):
     signature: CatalogSignature | None = None
     categories: list[CategoryDefinition] = Field(default_factory=list)
     featured_collections: list[Collection] = Field(default_factory=list)
+    home_feed: HomeFeed | None = None
     apps: list[AppEntry] = Field(default_factory=list)

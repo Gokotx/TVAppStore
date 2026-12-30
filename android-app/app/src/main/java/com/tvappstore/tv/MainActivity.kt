@@ -37,10 +37,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.tvappstore.tv.data.model.AppEntry
-import com.tvappstore.tv.data.recommend.HomeFeedRanker
+import com.tvappstore.tv.data.recommend.HomeFeedLoader
 import com.tvappstore.tv.data.recommend.RelatedAppsRecommender
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvTopNavBar
+import com.tvappstore.tv.ui.components.TvUpdateAvailableDialog
 import com.tvappstore.tv.ui.i18n.AppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppLanguage
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
@@ -59,6 +60,7 @@ import com.tvappstore.tv.ui.theme.TvColors
 import com.tvappstore.tv.ui.theme.isAutoThemeDark
 import com.tvappstore.tv.ui.theme.loadSavedThemeMode
 import com.tvappstore.tv.ui.theme.saveThemeMode
+import com.tvappstore.tv.update.AppUpdateRelease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -118,11 +120,16 @@ class MainActivity : ComponentActivity() {
                 TvAppStoreTheme(darkTheme = useDarkTheme) {
                     val navController = rememberNavController()
                     val scope = rememberCoroutineScope()
+                    val app = application as TvAppStoreApp
+                    val availableUpdate by app.availableUpdate.collectAsState()
+                    var dismissedUpdateTag by rememberSaveable { mutableStateOf<String?>(null) }
+                    var pendingUpdateRelease by remember { mutableStateOf<AppUpdateRelease?>(null) }
                     // Keep the flows alive across recompositions: creating a new Flow in
                     // composition restarted the Room query and re-decoded the whole catalog
                     // on the main thread every time the route changed.
                     val appsFlow = remember(repository) { repository.observeApps() }
                     val apps by appsFlow.collectAsState(initial = emptyList())
+                    val catalogFeed by repository.homeFeed.collectAsState()
                     var searchQuery by remember { mutableStateOf("") }
                     val searchResults = if (searchQuery.isBlank()) {
                         apps
@@ -162,9 +169,9 @@ class MainActivity : ComponentActivity() {
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = navBackStackEntry?.destination?.route ?: "home"
                     val isTopLevelRoute = currentRoute == "home" || currentRoute == "categories" || currentRoute == "search"
-                    // Ranking the whole catalog is too heavy to redo whenever Home comes back
-                    // into composition after a detail page closes, so keep it across navigation.
-                    val homeFeed = remember(apps) { HomeFeedRanker.build(apps) }
+                    // Home shelf order comes from the catalog builder (catalog.homeFeed);
+                    // the client only resolves IDs to entries and displays them.
+                    val homeFeed = remember(apps, catalogFeed) { HomeFeedLoader.load(catalogFeed, apps) }
                     // Hero's per-frame effects stay idle until the push/pop transition settles.
                     var homeAnimationsActive by remember { mutableStateOf(false) }
                     LaunchedEffect(currentRoute) {
@@ -410,8 +417,11 @@ class MainActivity : ComponentActivity() {
                             popEnterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
                             popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
                         ) {
+                            val initialUpdate = remember { pendingUpdateRelease }
+                            LaunchedEffect(Unit) { pendingUpdateRelease = null }
                             UpdateScreen(
                                 onBack = { navController.popBackStack() },
+                                initialUpdate = initialUpdate,
                             )
                         }
                         // Apple TV App Store style push/pop: the detail page scales up from
@@ -511,6 +521,31 @@ class MainActivity : ComponentActivity() {
                                     translationY = -offset
                                     alpha = (1f - (offset / 164f)).coerceIn(0f, 1f)
                                 },
+                        )
+                    }
+
+                    // Opening the update page manually also counts as seeing the prompt.
+                    LaunchedEffect(currentRoute, availableUpdate?.tagName) {
+                        val update = availableUpdate
+                        if (currentRoute == "update" && update != null) {
+                            dismissedUpdateTag = update.tagName
+                        }
+                    }
+
+                    val updateToShow = availableUpdate
+                    if (updateToShow != null &&
+                        updateToShow.tagName != dismissedUpdateTag &&
+                        currentRoute != "update"
+                    ) {
+                        TvUpdateAvailableDialog(
+                            release = updateToShow,
+                            currentVersion = BuildConfig.VERSION_NAME,
+                            onViewUpdate = {
+                                dismissedUpdateTag = updateToShow.tagName
+                                pendingUpdateRelease = updateToShow
+                                navController.navigate("update") { launchSingleTop = true }
+                            },
+                            onDismiss = { dismissedUpdateTag = updateToShow.tagName },
                         )
                     }
                     }

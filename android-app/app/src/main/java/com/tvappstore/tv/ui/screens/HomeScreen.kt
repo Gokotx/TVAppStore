@@ -103,7 +103,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.data.recommend.HomeFeed
-import com.tvappstore.tv.data.recommend.HomeFeedRanker
 import com.tvappstore.tv.ui.TvArtwork
 import com.tvappstore.tv.ui.components.FocusAttachment
 import com.tvappstore.tv.ui.components.TopNavTab
@@ -130,7 +129,7 @@ import com.tvappstore.tv.ui.theme.TvColors
 @Composable
 fun HomeScreen(
     apps: List<AppEntry>,
-    feed: HomeFeed? = null,
+    feed: HomeFeed = HomeFeed.EMPTY,
     animationsEnabled: Boolean = true,
     restoreFocusKey: String? = null,
     initialHeroIndex: Int = 0,
@@ -149,10 +148,7 @@ fun HomeScreen(
 ) {
     val strings = LocalAppStrings.current
     val language = LocalAppLanguage.current
-    val fallbackFeed = remember(apps, feed == null) {
-        if (feed == null) HomeFeedRanker.build(apps) else null
-    }
-    val homeFeed = feed ?: fallbackFeed!!
+    val homeFeed = feed
     val featured = homeFeed.hero
     val editorialApps = homeFeed.editorial
     val chartApps = homeFeed.charts

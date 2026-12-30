@@ -63,7 +63,7 @@ class MirrorResolver(
     fun warmUp() {
         if (regionProvider() != MirrorRegion.CHINA_MAINLAND) return
         val now = clock()
-        listOf(MirrorKind.GITHUB_RAW, MirrorKind.FDROID_REPO).forEach { kind ->
+        listOf(MirrorKind.GITHUB_RAW, MirrorKind.GITHUB_API, MirrorKind.FDROID_REPO).forEach { kind ->
             if (cachedOrder(kind.cacheKey, now) == null) requestProbe(kind)
         }
     }
@@ -136,7 +136,7 @@ class MirrorResolver(
         val probeUrl = MirrorCatalog.probeUrlFor(kind) ?: return
         val probeCandidates = MirrorCatalog.candidatesFor(probeUrl)
         if (probeCandidates.size <= 1) return
-        val latencies = probeAll(probeCandidates)
+        val latencies = probeAll(probeCandidates, kind)
         val result = MirrorCatalog.orderByLatency(probeCandidates, latencies)
         val reachable = latencies.filterValues { it != null }
         val best = reachable.values.filterNotNull().minOrNull()
@@ -192,7 +192,7 @@ class MirrorResolver(
         prefs?.edit()?.putString(key, raw)?.apply()
     }
 
-    private fun probeAll(candidates: List<MirrorCandidate>): Map<String, Long?> {
+    private fun probeAll(candidates: List<MirrorCandidate>, kind: MirrorKind): Map<String, Long?> {
         val latch = CountDownLatch(candidates.size)
         val results = ConcurrentHashMap<String, Long>()
         val calls = ArrayList<Call>(candidates.size)
@@ -225,7 +225,11 @@ class MirrorResolver(
                             } else {
                                 runCatching { resp.peekBody(64).bytes() }.getOrDefault(ByteArray(0))
                             }
-                            MediaResponseCheck.isUsable(resp.code, resp.header("Content-Type"), prefix)
+                            if (kind == MirrorKind.GITHUB_API) {
+                                isUsableApiProbe(resp.code, prefix)
+                            } else {
+                                MediaResponseCheck.isUsable(resp.code, resp.header("Content-Type"), prefix)
+                            }
                         } else {
                             false
                         }
@@ -245,6 +249,13 @@ class MirrorResolver(
             val value = results[candidate.label]
             candidate.label to if (value != null && value >= 0L) value else null
         }
+    }
+
+    /** API mirrors answer with JSON, which the media validator intentionally rejects. */
+    private fun isUsableApiProbe(code: Int, prefix: ByteArray): Boolean {
+        if (code !in 200..299) return false
+        val text = String(prefix, Charsets.UTF_8).trimStart('\uFEFF', ' ', '\t', '\r', '\n')
+        return text.startsWith("{") || text.startsWith("[")
     }
 
     private companion object {

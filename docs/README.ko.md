@@ -120,7 +120,7 @@ GitHub와 F-Droid는 중국 본토에서 속도 제한되거나 직접 연결이
 <details>
 <summary>다운로드가 안전한가요? 검증되나요?</summary>
 
-다운로드 후 파일 크기와 SHA-256(카탈로그에 제공된 경우)을 검증하며, 실패한 패키지는 설치되지 않습니다. 오픈소스 앱만 수록하고 상세 페이지에서 데이터 출처(GitHub / F-Droid), 라이선스, 소스 QR 코드를 볼 수 있습니다.
+다운로드 후 파일 크기와 SHA-256(카탈로그에 제공된 경우)을 검증하며, 실패한 패키지는 설치되지 않습니다. 오픈소스 앱과 함께 공식 웹사이트에서 Android TV 버전을 배포하는 공식 앱도 수록하며, 상세 페이지에서 데이터 출처(GitHub / F-Droid / 공식 사이트), 라이선스, 소스 QR 코드를 볼 수 있습니다.
 </details>
 
 <details>
@@ -139,7 +139,18 @@ GitHub와 F-Droid는 중국 본토에서 속도 제한되거나 직접 연결이
 
 ## 앱 등록 요청 및 정보 가이드
 
-TVAppStore는 공개된 오픈소스 Android 앱 중 Android TV / Google TV에서 실제로 실행되는 앱만 수록합니다. 자동 탐색 외에도 프로젝트 작성자가 저장소를 크롤링 대기열에 직접 넣을 수 있습니다.
+TVAppStore는 공개된 오픈소스 Android 앱과 공식 웹사이트에서 Android TV 버전을 배포하는 공식 앱을 수록하며, 모두 Android TV / Google TV에서 실제로 실행되어야 합니다. 자동 탐색 외에도 프로젝트 작성자가 저장소를 크롤링 대기열에 직접 넣을 수 있습니다.
+
+### 공식 웹사이트 Android TV 앱
+
+공식 TV 앱 스토어에는 없지만 제조사가 공식 웹사이트에서 Android TV APK를 배포하는 앱은 `catalog-builder/config/official_sites.yaml`에서 직접 검토해 수록합니다. 빌드는 공식 페이지에서 실제 APK 링크를 추출하고 HTTP Range로 APK Manifest를 검증합니다.
+
+- 패키지 이름은 설정과 일치해야 하며, Manifest에 `LEANBACK_LAUNCHER`와 `android.software.leanback`, 터치스크린 비필수, TV 배너 등 TV 근거가 있어야 합니다;
+- 버전, minSdk/targetSdk, ABI, 권한, 파일 크기는 모두 실제 APK와 HTTP 응답에서 가져오며 추측하거나 꾸며내지 않습니다. 공식 사이트가 체크섬을 제공하지 않으면 SHA-256은 비워 둡니다;
+- ABI별 분할 APK는 한 버전의 여러 다운로드 항목으로 묶습니다. 사이트가 제공하지 않는 다운로드 수 등은 0이 아닌 빈 값으로 유지합니다;
+- 카탈로그는 공식 다운로드 URL만 색인하며 APK를 호스팅하거나 미러하지 않습니다. 같은 패키지가 GitHub / F-Droid에 이미 있으면 기존 출처 항목을 유지합니다.
+
+공식 앱 상세 페이지의 데이터 출처에는 "공식 사이트"가 표시됩니다.
 
 ### 등록 요청 (GitHub Topic)
 
@@ -180,6 +191,8 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # 전체 파이프라인: discover -> analyze -> verify -> collect-assets -> build
+python official_discovery.py  # allowlisted official-site discovery report
+python official_site_apps.py --discover --dry-run  # verify official TV entries (drop --dry-run to write)
 python -m unittest discover -s tests -v
 ```
 

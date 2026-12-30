@@ -7,12 +7,18 @@ import com.tvappstore.tv.data.local.FavoriteEntity
 import com.tvappstore.tv.data.local.SyncStateEntity
 import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.data.model.Catalog
+import com.tvappstore.tv.data.model.CatalogHomeFeed
 import com.tvappstore.tv.data.network.NetworkSourceHealthManager
+import com.tvappstore.tv.network.MirrorResolver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -21,11 +27,18 @@ import java.net.SocketTimeoutException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
+@Serializable
+private data class StoredHomeFeed(
+    val catalogVersion: Long,
+    val feed: CatalogHomeFeed,
+)
+
 class CatalogRepository(
     private val context: Context,
     private val dao: AppDao,
     val healthManager: NetworkSourceHealthManager = NetworkSourceHealthManager(),
     private val remoteCatalogUrls: List<String> = emptyList(),
+    private val mirrorResolver: MirrorResolver? = null,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
     private val httpClient = OkHttpClient.Builder()
@@ -35,6 +48,12 @@ class CatalogRepository(
 
     private data class DecodedApp(val rawJson: String, val app: AppEntry)
     private val decodedCache = ConcurrentHashMap<String, DecodedApp>()
+
+    private val feedPrefs = context.getSharedPreferences(FEED_PREFS, Context.MODE_PRIVATE)
+    private val _homeFeed = MutableStateFlow(readStoredFeed()?.feed)
+
+    /** Server-published home feed (catalog.homeFeed), persisted across launches. */
+    val homeFeed: StateFlow<CatalogHomeFeed?> = _homeFeed.asStateFlow()
 
     fun observeApps(): Flow<List<AppEntry>> =
         dao.observeAllApps()
@@ -64,6 +83,7 @@ class CatalogRepository(
     suspend fun ensureBootstrapSeeded() = withContext(Dispatchers.IO) {
         val raw = context.assets.open("bootstrap_catalog.json").bufferedReader().use { it.readText() }
         val catalog = json.decodeFromString<Catalog>(raw)
+        storeFeed(catalog)
         val currentState = dao.getSyncState()
         val hasApps = dao.countApps() > 0
         if (hasApps && currentState != null && currentState.catalogVersion >= catalog.catalogVersion) {
@@ -82,7 +102,9 @@ class CatalogRepository(
     }
 
     /**
-     * Non-blocking remote refresh supporting ETag / 304 and monotonic version check.
+     * Non-blocking remote refresh supporting ETag / 304, mirror fallback in mainland
+     * China and monotonic version check. A newer catalog also replaces the persisted
+     * server-side home feed, so recommendation changes reach the UI automatically.
      * Returns Result without ever throwing to the UI layer.
      */
     suspend fun syncRemoteCatalog(): Result<Boolean> = withContext(Dispatchers.IO) {
@@ -91,46 +113,82 @@ class CatalogRepository(
         for (url in remoteCatalogUrls) {
             val sourceName = "catalog:$url"
             if (healthManager.getHealth(sourceName).isInCooldown) continue
-            val start = System.currentTimeMillis()
-            runCatching {
-                val reqBuilder = Request.Builder().url(url)
-                prevState?.etag?.let { reqBuilder.header("If-None-Match", it) }
-                prevState?.lastModified?.let { reqBuilder.header("If-Modified-Since", it) }
-                httpClient.newCall(reqBuilder.build()).execute().use { resp ->
-                    val latency = System.currentTimeMillis() - start
-                    if (resp.code == 304) {
-                        healthManager.recordSuccess(sourceName, latency)
-                        return@withContext Result.success(false)
-                    }
-                    if (!resp.isSuccessful) error("HTTP ${resp.code}")
-                    val body = resp.body?.string() ?: error("Empty catalog body")
-                    val catalog = json.decodeFromString<Catalog>(body)
-                    // Rollback protection (signature check added in Phase 4)
-                    if (prevState != null && catalog.catalogVersion < prevState.catalogVersion) {
-                        error("Catalog version rollback rejected (${catalog.catalogVersion} < ${prevState.catalogVersion})")
-                    }
-                    dao.replaceCatalogApps(catalog.apps.map { it.toEntity() })
-                    dao.saveSyncState(
-                        SyncStateEntity(
-                            key = "default",
-                            catalogVersion = catalog.catalogVersion,
-                            etag = resp.header("ETag"),
-                            lastModified = resp.header("Last-Modified"),
-                            lastSyncedAt = System.currentTimeMillis(),
+            val ordered = mirrorResolver?.orderCandidates(url)?.takeIf { it.isNotEmpty() } ?: listOf(url)
+            // jsDelivr can cache branch content, so try pass-through proxies / direct first
+            // and keep it as a last resort for catalog updates.
+            val candidates = ordered.filterNot { it.contains("jsdelivr.net", ignoreCase = true) } +
+                ordered.filter { it.contains("jsdelivr.net", ignoreCase = true) }
+            var lastError: Throwable? = null
+            for (candidate in candidates) {
+                val start = System.currentTimeMillis()
+                try {
+                    val reqBuilder = Request.Builder().url(candidate)
+                    prevState?.etag?.let { reqBuilder.header("If-None-Match", it) }
+                    prevState?.lastModified?.let { reqBuilder.header("If-Modified-Since", it) }
+                    httpClient.newCall(reqBuilder.build()).execute().use { resp ->
+                        val latency = System.currentTimeMillis() - start
+                        if (resp.code == 304) {
+                            healthManager.recordSuccess(sourceName, latency)
+                            return@withContext Result.success(false)
+                        }
+                        if (!resp.isSuccessful) error("HTTP ${resp.code}")
+                        val body = resp.body?.string() ?: error("Empty catalog body")
+                        val catalog = json.decodeFromString<Catalog>(body)
+                        // Rollback protection (signature check added in Phase 4)
+                        if (prevState != null && catalog.catalogVersion < prevState.catalogVersion) {
+                            error("Catalog version rollback rejected (${catalog.catalogVersion} < ${prevState.catalogVersion})")
+                        }
+                        val versionChanged = prevState == null || catalog.catalogVersion > prevState.catalogVersion
+                        val feedChanged = storeFeed(catalog)
+                        if (versionChanged || feedChanged) {
+                            dao.replaceCatalogApps(catalog.apps.map { it.toEntity() })
+                        }
+                        dao.saveSyncState(
+                            SyncStateEntity(
+                                key = "default",
+                                catalogVersion = maxOf(catalog.catalogVersion, prevState?.catalogVersion ?: 0L),
+                                etag = resp.header("ETag"),
+                                lastModified = resp.header("Last-Modified"),
+                                lastSyncedAt = System.currentTimeMillis(),
+                            )
                         )
-                    )
-                    healthManager.recordSuccess(sourceName, latency)
-                    return@withContext Result.success(true)
+                        healthManager.recordSuccess(sourceName, latency)
+                        return@withContext Result.success(versionChanged || feedChanged)
+                    }
+                } catch (err: Throwable) {
+                    lastError = err
                 }
-            }.onFailure { err ->
+            }
+            if (lastError != null) {
                 healthManager.recordFailure(
                     sourceName = sourceName,
-                    error = err.message ?: "unknown error",
-                    isTimeout = err is SocketTimeoutException,
+                    error = lastError.message ?: "unknown error",
+                    isTimeout = lastError is SocketTimeoutException,
                 )
             }
         }
         Result.success(false)
+    }
+
+    private fun readStoredFeed(): StoredHomeFeed? {
+        val raw = feedPrefs.getString(KEY_HOME_FEED, null) ?: return null
+        return runCatching { json.decodeFromString<StoredHomeFeed>(raw) }.getOrNull()
+    }
+
+    /** Persist the catalog's server-side home feed; returns true when it changed. */
+    private fun storeFeed(catalog: Catalog): Boolean {
+        val feed = catalog.homeFeed ?: return false
+        val stored = readStoredFeed()
+        if (stored != null && stored.catalogVersion > catalog.catalogVersion) return false
+        if (stored != null && stored.catalogVersion == catalog.catalogVersion && stored.feed == feed) {
+            _homeFeed.value = feed
+            return false
+        }
+        feedPrefs.edit()
+            .putString(KEY_HOME_FEED, json.encodeToString(StoredHomeFeed(catalog.catalogVersion, feed)))
+            .apply()
+        _homeFeed.value = feed
+        return true
     }
 
     private fun decodeRows(rows: List<AppEntity>): List<AppEntry> =
@@ -167,4 +225,9 @@ class CatalogRepository(
         rawJson = json.encodeToString(this),
         updatedAt = updatedAt,
     )
+
+    private companion object {
+        const val FEED_PREFS = "catalog_home_feed"
+        const val KEY_HOME_FEED = "feed_v1"
+    }
 }

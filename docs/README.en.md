@@ -9,7 +9,7 @@
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Supports Android 8.0+"></a>
 </p>
 
-<p align="center"><strong>TVAppStore is a third-party open-source app store for Android TV and Google TV.</strong><br>Automatically collects open-source apps from GitHub that are adapted for TV, so you can download and use them directly on your TV — remote-first, offline catalog, verified APK installs.</p>
+<p align="center"><strong>TVAppStore is a third-party open-source app store for Android TV and Google TV.</strong><br>Automatically collects open-source apps from GitHub and official apps offered as Android TV versions on vendor websites, so you can download and use them directly on your TV — remote-first, offline catalog, verified APK installs.</p>
 
 <p align="center"><strong><a href="#download">Download</a></strong> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a> &nbsp;·&nbsp; <a href="#install-and-use">Install &amp; Use</a> &nbsp;·&nbsp; <a href="#development">Development</a></p>
 
@@ -118,7 +118,7 @@ GitHub and F-Droid are often throttled or unreachable there. TVAppStore probes a
 <details>
 <summary>Are downloads verified?</summary>
 
-After download, the APK's size and SHA-256 (when the catalog provides one) are verified, and a failed check is never installed. Only open-source apps are listed; the detail page shows the data source (GitHub / F-Droid), open-source license, and a QR code for the source repository.
+After download, the APK's size and SHA-256 (when the catalog provides one) are verified, and a failed check is never installed. The store lists open-source apps plus official apps whose vendors publish an Android TV version on their official website; the detail page shows the data source (GitHub / F-Droid / Official Site), license, and a QR code for the source.
 </details>
 
 <details>
@@ -137,7 +137,20 @@ On first launch the catalog bundled in the APK is imported into a local database
 
 ## Include Your App & Information Guidelines
 
-TVAppStore only lists public, open-source Android apps that actually run on Android TV / Google TV. Beyond automatic discovery, project owners can ask for their repository to be crawled.
+TVAppStore lists public, open-source Android apps and official apps whose vendors publish an Android TV version on their official website; apps must actually run on Android TV / Google TV. Beyond automatic discovery, project owners can ask for their repository to be crawled.
+
+### Official website Android TV apps
+
+Some apps are not listed in official TV app stores, but the vendor distributes the Android TV APK on its official website. These are curated in `catalog-builder/config/official_sites.yaml`: the build extracts real APK links from the official page and verifies each APK Manifest over HTTP Range requests.
+
+- Discovery only visits the mainstream internet-company sites allowlisted in `catalog-builder/config/official_companies.yaml`; pages, same-site JS bundles and APK/media assets must stay on that company's official domains (including redirect targets), so the whole internet is never crawled;
+- When the HTML has no direct link, the crawler scans a bounded set of allowlisted JS bundles for literal `.apk` URLs and follows explicitly configured official download endpoints that do not end in `.apk`; every candidate is still verified against the real APK Manifest;
+- The package name must match the config; the Manifest must declare `LEANBACK_LAUNCHER` or `android.hardware.type.television` (some TV clients rely on the OEM launcher), plus TV evidence such as `android.software.leanback`, touchscreen not required or an Android TV banner; APKs with weak TV evidence, a wrong package name or an unreadable Manifest are rejected;
+- Version, minSdk/targetSdk, ABIs, permissions and file size come from the real APK and HTTP responses — nothing is guessed or fabricated; SHA-256 stays empty when the official site does not publish one;
+- Split APKs for different ABIs are grouped under one version release; download counts and other stats the site does not provide stay empty instead of zero;
+- The catalog only links to the official download URLs and never hosts or mirrors APKs; if a package is already listed from GitHub / F-Droid, the existing entry is kept.
+
+The detail page shows the data source as "Official Site" for these apps.
 
 ### Opt-in inclusion (GitHub Topic)
 
@@ -178,6 +191,10 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # full pipeline: discover -> analyze -> verify -> collect-assets -> build
+python official_discovery.py  # allowlisted official-site discovery: candidates and rejection report only
+python official_site_apps.py --discover --dry-run  # discover and verify official TV entries (drop --dry-run to write catalog/bootstrap)
+python collect_recommendation_data.py  # collect README content and download-growth snapshots via raw.githubusercontent.com (no GitHub REST quota)
+python generate_home_feed.py  # recompute home shelves and update catalog/bootstrap after ranking rule changes
 python -m unittest discover -s tests -v
 ```
 

@@ -61,6 +61,12 @@
         "$ref": "#/$defs/collection"
       }
     },
+    "homeFeed": {
+      "oneOf": [
+        { "$ref": "#/$defs/homeFeed" },
+        { "type": "null" }
+      ]
+    },
     "apps": {
       "type": "array",
       "items": {
@@ -92,6 +98,21 @@
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         }
+      }
+    },
+    "homeFeed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hero", "editorial", "charts", "media", "tools", "all"],
+      "properties": {
+        "algorithm": { "type": "string", "minLength": 1 },
+        "generatedAt": { "type": "string", "format": "date-time" },
+        "hero": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "editorial": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "charts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "media": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "tools": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "all": { "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     },
     "categoryAssignment": {

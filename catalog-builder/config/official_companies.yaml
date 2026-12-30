@@ -1,0 +1,295 @@
+# Whitelist of mainstream internet companies whose official websites may publish
+# Android TV APKs. Discovery only walks these official domains (bounded depth):
+# no general web crawl, no third-party download sites or mirror aggregators.
+#
+# officialDomains      pages that may be crawled/referenced as official sources
+# allowedAssetDomains  domains that may host the APK/media files linked from them
+# entryPages           seed pages for the bounded same-domain crawl
+# includeUrlPatterns   regexes the APK URL must match (optional)
+# excludeUrlPatterns   regexes that reject beta/phone/other APK links
+# defaultCategories    conservative category fallback when the page has no signal
+# sites                curated per-app overrides live in official_sites.yaml
+settings:
+  maxDepth: 2
+  maxPagesPerCompany: 8
+  maxApkUrlsPerCompany: 24
+  maxScriptsPerCompany: 12
+  maxScriptBytes: 2097152
+  maxSitemapUrls: 30
+  concurrency: 4
+  apkConcurrency: 4
+  requestTimeoutSeconds: 20
+  followPathPatterns:
+    - '(?i)(download|downloads|android|/tv|tv-|tv/|-tv|app|apps|product|release|client|mobile)'
+
+companies:
+  - id: bilibili
+    name: 哔哩哔哩
+    officialDomains: [bilibili.com, hdslb.com]
+    allowedAssetDomains: [hdslb.com, bilibili.com]
+    entryPages:
+      - https://app.bilibili.com/
+    includeUrlPatterns:
+      - 'android_tv_yst/iBiliTV.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [bilibili, 哔哩哔哩, android-tv]
+    developer: 哔哩哔哩
+
+  - id: stremio
+    name: Stremio
+    officialDomains: [stremio.com, strem.io]
+    allowedAssetDomains: [strem.io, stremio.com]
+    entryPages:
+      - https://www.stremio.com/downloads
+    includeUrlPatterns:
+      - 'dl\.strem\.io/android/v[0-9.]+-androidTV/.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(rc|beta|alpha|LaunchOnBoot)'
+    versionGroup: 'dl\.strem\.io/android/(v[0-9.]+-androidTV)/'
+    defaultCategories: [streaming, video-player]
+    tags: [stremio, streaming, movies, tv-shows, android-tv]
+    developer: Stremio
+
+  - id: kodi
+    name: Kodi Foundation
+    officialDomains: [kodi.tv, mirrors.kodi.tv]
+    allowedAssetDomains: [mirrors.kodi.tv, kodi.tv]
+    entryPages:
+      - https://kodi.tv/download/android/
+    includeUrlPatterns:
+      - 'mirrors\.kodi\.tv/releases/android/.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(rc[0-9]*|alpha|beta|nightly)'
+    versionGroup: 'kodi-([0-9.]+)-'
+    defaultCategories: [media-center, video-player]
+    tags: [kodi, media-player, android-tv]
+    developer: Kodi Foundation
+
+  - id: emby
+    name: Emby
+    officialDomains: [emby.media]
+    allowedAssetDomains: [emby.media, github.com, raw.githubusercontent.com]
+    entryPages:
+      - https://emby.media/emby-for-android-tv.html
+    includeUrlPatterns:
+      - 'androidtv/app-google-release\.apk'
+    defaultCategories: [media-center, streaming]
+    tags: [emby, media-server, live-tv, android-tv]
+    developer: Emby
+
+  # VideoLAN's download page redirects APKs to rotating third-party mirror
+  # hosts (mirror.* / *.fcix.net), which are outside the official-domain
+  # allowlist. Disabled until a stable official asset URL exists.
+  - id: vlc
+    enabled: false
+    name: VideoLAN
+    officialDomains: [videolan.org]
+    allowedAssetDomains: [videolan.org, get.videolan.org]
+    entryPages:
+      - https://www.videolan.org/vlc/download-android.html
+    includeUrlPatterns:
+      - 'get\.videolan\.org/vlc-android/.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly|debug)'
+    versionGroup: 'VLC-Android-([0-9.]+)-'
+    defaultCategories: [video-player, streaming]
+    tags: [vlc, videolan, video-player, android-tv]
+    developer: VideoLAN
+
+  # 鲜时光 TV (com.ixigua.android.tv.bestv) 已暂停运营，不再抓取；抖音下载页
+  # 其余 APK 为手机端，因此停用该种子。
+  - id: douyin
+    enabled: false
+    name: 字节跳动
+    officialDomains: [douyin.com, douyinstatic.com, byteimg.com]
+    allowedAssetDomains: [douyin.com, douyinstatic.com, byteimg.com, bytecdn.cn, pstatp.com]
+    entryPages:
+      - https://www.douyin.com/downloadpage
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly|xianshiguang|bestv)'
+    defaultCategories: [streaming, video-player]
+    tags: [douyin, 抖音, android-tv]
+    developer: 字节跳动
+
+  - id: douyu
+    name: 斗鱼
+    officialDomains: [douyu.com, douyuba.cn]
+    allowedAssetDomains: [douyu.com, douyuba.cn, douyucdn.cn]
+    entryPages:
+      - https://www.douyu.com/client
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [douyu, 斗鱼, live, android-tv]
+    developer: 斗鱼
+
+  - id: ximalaya
+    name: 喜马拉雅
+    officialDomains: [ximalaya.com, xmcdn.com]
+    allowedAssetDomains: [ximalaya.com, xmcdn.com]
+    entryPages:
+      - https://www.ximalaya.com/download/
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly|car)'
+    defaultCategories: [music-player, streaming]
+    tags: [ximalaya, 喜马拉雅, audio, android-tv]
+    developer: 喜马拉雅
+
+  - id: iqiyi
+    name: 爱奇艺
+    officialDomains: [iqiyi.com, iqiyipic.com, qiyipic.com]
+    allowedAssetDomains: [iqiyi.com, iqiyipic.com, qiyipic.com]
+    entryPages:
+      - https://www.iqiyi.com/appstore.html
+    includeUrlPatterns:
+      - 'qiyiguo_official[0-9.]+\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [iqiyi, 爱奇艺, android-tv]
+    developer: 爱奇艺
+
+  - id: mgtv
+    name: 芒果TV
+    officialDomains: [mgtv.com]
+    allowedAssetDomains: [mgtv.com, hitv.com, mgtvcdn.com]
+    entryPages:
+      - https://www.mgtv.com/app/
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [mgtv, 芒果tv, 芒果, android-tv]
+    developer: 芒果TV
+
+  - id: tencent-video
+    name: 腾讯视频
+    officialDomains: [qq.com]
+    allowedAssetDomains: [qq.com]
+    entryPages:
+      - https://tv.qq.com/
+      - https://v.qq.com/download/tv_download.html
+    includeUrlPatterns:
+      - 'tv_video_[0-9.]+_android.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly|tv_video\.apk$)'
+    versionGroup: 'tv_video_([0-9.]+)_android'
+    defaultCategories: [streaming, video-player]
+    tags: [tencent-video, 腾讯视频, android-tv]
+    developer: 腾讯视频
+
+  - id: youku
+    name: 优酷
+    officialDomains: [youku.com, alicdn.com]
+    allowedAssetDomains:
+      - youku.com
+      - alicdn.com
+      - lancet.oss-cn-hangzhou.aliyuncs.com
+    entryPages:
+      - https://pd.youku.com/cibn
+    includeUrlPatterns:
+      - 'kumiao[0-9.]+\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [youku, 优酷, android-tv]
+    developer: 优酷
+
+  - id: huya
+    name: 虎牙
+    officialDomains: [huya.com, huyacdn.com]
+    allowedAssetDomains: [huya.com, huyacdn.com]
+    entryPages:
+      - https://www.huya.com/download/
+      - https://tv.huya.com/
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+      - 'rel\.huya\.com/apk/tv\?key=tv0001'
+    downloadUrlPatterns:
+      - 'rel\.huya\.com/apk/tv\?key=tv0001'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [huya, 虎牙, live, android-tv]
+    developer: 虎牙
+
+  - id: yangshipin
+    name: 央视频
+    officialDomains: [yangshipin.cn, cntv.cn, cctv.com]
+    allowedAssetDomains: [yangshipin.cn, cntv.cn, cctv.com]
+    entryPages:
+      - https://www.yangshipin.cn/
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, iptv]
+    tags: [yangshipin, 央视频, cctv, android-tv]
+    developer: 央视频
+
+  - id: acfun
+    name: AcFun
+    officialDomains: [acfun.cn, acfunchina.com]
+    allowedAssetDomains: [acfun.cn, acfunchina.com, aixifan.com]
+    entryPages:
+      - https://www.acfun.cn/app
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [acfun, ac娘, android-tv]
+    developer: AcFun
+
+  - id: zspace
+    name: 极空间
+    officialDomains: [zspace.cn, zenithspace.net]
+    allowedAssetDomains: [zspace.cn, zenithspace.net]
+    entryPages:
+      - https://download.zspace.cn/
+    includeUrlPatterns:
+      - 'zspace_tvapp_2\.3\.390.*\.apk'
+    fallbackApkUrls:
+      - https://update.zenithspace.net/app/APP_ZSPACE_ANDROID_TV/V2.3.390/zspace/1795577701/zspace_tvapp_2.3.390_release_091019_jiagu_1_zspace_sign.apk
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [file-manager, system-tools]
+    tags: [zspace, 极空间, nas, 私有云, android-tv]
+    developer: 极空间
+
+  - id: ugreen-nas
+    name: 绿联云
+    officialDomains: [ugnas.com, ugreengroup.com]
+    allowedAssetDomains: [ugnas.com, ugreengroup.com]
+    entryPages:
+      - https://www.ugnas.com/support/download-list/
+    includeUrlPatterns:
+      - '\.apk(?:$|[?#])'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [file-manager, system-tools]
+    tags: [ugreen, 绿联, 绿联云, nas, android-tv]
+    developer: 绿联
+
+  - id: feiniu-nas
+    name: 飞牛
+    officialDomains: [fnnas.com]
+    allowedAssetDomains: [fnnas.com]
+    entryPages:
+      - https://www.fnnas.com/download
+    includeUrlPatterns:
+      - 'FNTV_[0-9.]+.*\.apk'
+    excludeUrlPatterns:
+      - '(?i)(beta|alpha|rc[0-9]|nightly)'
+    defaultCategories: [streaming, video-player]
+    tags: [feiniu, 飞牛, fnnas, nas, android-tv]
+    developer: 飞牛

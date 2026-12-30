@@ -26,6 +26,10 @@ class MirrorCatalogTest {
     fun classifiesSupportedHostsOnly() {
         assertEquals(MirrorKind.GITHUB_RELEASE, MirrorCatalog.kindFor(releaseUrl))
         assertEquals(MirrorKind.GITHUB_RAW, MirrorCatalog.kindFor(rawUrl))
+        assertEquals(
+            MirrorKind.GITHUB_API,
+            MirrorCatalog.kindFor("https://api.github.com/repos/Gokotx/TVAppStore/releases/latest"),
+        )
         assertEquals(MirrorKind.FDROID_REPO, MirrorCatalog.kindFor(fdroidIcon))
         assertEquals(MirrorKind.NONE, MirrorCatalog.kindFor("https://i.imgur.com/4Oe1APd.jpeg"))
         // user-attachments is not a release download and must stay direct.
@@ -40,6 +44,18 @@ class MirrorCatalogTest {
         assertEquals("https://gh-proxy.org/$releaseUrl", candidates[1].url)
         assertEquals("https://ghproxy.net/$releaseUrl", candidates[2].url)
         assertTrue(candidates[1].viaMirror)
+    }
+
+    @Test
+    fun rewritesGithubApiThroughTheVerifiedApiProxy() {
+        val apiUrl = "https://api.github.com/repos/Gokotx/TVAppStore/releases/latest"
+        val candidates = MirrorCatalog.candidatesFor(apiUrl)
+        assertEquals(listOf("direct", "gh-proxy.org"), candidates.map { it.label })
+        assertEquals(apiUrl, candidates.first().url)
+        assertEquals("https://gh-proxy.org/$apiUrl", candidates[1].url)
+        assertTrue(candidates[1].viaMirror)
+        val chinaOrder = MirrorCatalog.defaultChinaOrder(candidates)
+        assertEquals(listOf("gh-proxy.org", "direct"), chinaOrder.map { it.label })
     }
 
     @Test
@@ -92,6 +108,10 @@ class MirrorCatalogTest {
         assertEquals(
             MirrorCatalog.candidatesFor(rawUrl).map { it.label },
             MirrorCatalog.candidatesFor(MirrorCatalog.probeUrlFor(MirrorKind.GITHUB_RAW)!!).map { it.label },
+        )
+        assertEquals(
+            MirrorCatalog.candidatesFor("https://api.github.com/repos/Gokotx/TVAppStore/releases/latest").map { it.label },
+            MirrorCatalog.candidatesFor(MirrorCatalog.probeUrlFor(MirrorKind.GITHUB_API)!!).map { it.label },
         )
         assertEquals(
             MirrorCatalog.candidatesFor(fdroidIcon).map { it.label },

@@ -49,8 +49,10 @@ sealed interface UpdateCheckResult {
  * Checks GitHub Releases for a newer TVAppStore build.
  *
  * Reads https://api.github.com/repos/<owner>/<repo>/releases/latest (unauthenticated,
- * public repo only). The release APK is downloaded later from its public
- * browser_download_url and verified against GitHub's asset digest when present.
+ * public repo only). Mainland China requests go through the same mirror ordering
+ * as other GitHub downloads, falling back to the next candidate on network or
+ * gateway errors. The release APK is downloaded later by the mirror-aware
+ * ApkDownloadEngine and verified against GitHub's asset digest when present.
  */
 class AppUpdateChecker(
     private val repo: String = DEFAULT_REPO,
@@ -58,40 +60,79 @@ class AppUpdateChecker(
     private val supportedAbisProvider: () -> List<String> = {
         runCatching { Build.SUPPORTED_ABIS?.toList() }.getOrNull() ?: DEFAULT_ABIS
     },
+    private val candidateProvider: (String) -> List<String> = { listOf(it) },
+    private val onAllFailed: (String) -> Unit = {},
 ) {
     suspend fun checkForUpdate(currentVersionName: String): UpdateCheckResult = withContext(Dispatchers.IO) {
-        val request = Request.Builder()
-            .url("https://api.github.com/repos/$repo/releases/latest")
-            .header("Accept", "application/vnd.github+json")
-            .header("X-GitHub-Api-Version", "2022-11-28")
-            .header("User-Agent", "TVAppStore/$currentVersionName")
-            .build()
-        try {
-            client.newCall(request).execute().use { response ->
-                when {
-                    response.code == 404 -> UpdateCheckResult.NoReleaseYet
-                    response.code == 429 -> UpdateCheckResult.Failed(UpdateCheckError.RATE_LIMITED, response.code)
-                    response.code == 403 && response.header("x-ratelimit-remaining") == "0" ->
-                        UpdateCheckResult.Failed(UpdateCheckError.RATE_LIMITED, response.code)
-                    !response.isSuccessful -> UpdateCheckResult.Failed(UpdateCheckError.HTTP, response.code)
-                    else -> {
-                        val body = response.body?.string().orEmpty()
-                        val release = parseLatestRelease(body, supportedAbisProvider())
-                            ?: return@withContext UpdateCheckResult.Failed(UpdateCheckError.INVALID_RESPONSE)
-                        if (isNewerVersion(release.versionName, currentVersionName)) {
-                            UpdateCheckResult.UpdateAvailable(release)
-                        } else {
-                            UpdateCheckResult.UpToDate(release.versionName)
+        val originalUrl = "https://api.github.com/repos/$repo/releases/latest"
+        val candidates = runCatching { candidateProvider(originalUrl) }
+            .getOrDefault(emptyList())
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .ifEmpty { listOf(originalUrl) }
+
+        var sawHttpResponse = false
+        var sawNetworkError = false
+        var sawInvalidResponse = false
+        var sawRateLimited = false
+        var notFoundCount = 0
+        var lastHttpCode: Int? = null
+
+        for (candidateUrl in candidates) {
+            val request = Request.Builder()
+                .url(candidateUrl)
+                .header("Accept", "application/vnd.github+json")
+                .header("X-GitHub-Api-Version", "2022-11-28")
+                .header("User-Agent", "TVAppStore/$currentVersionName")
+                .build()
+            try {
+                client.newCall(request).execute().use { response ->
+                    sawHttpResponse = true
+                    val code = response.code
+                    when {
+                        code == 404 -> notFoundCount += 1
+                        code == 429 ||
+                            (code == 403 && response.header("x-ratelimit-remaining") == "0") -> {
+                            sawRateLimited = true
+                            lastHttpCode = code
+                        }
+                        !response.isSuccessful -> lastHttpCode = code
+                        else -> {
+                            val body = response.body?.string().orEmpty()
+                            val release = parseLatestRelease(body, supportedAbisProvider())
+                            if (release == null) {
+                                // A mirror can answer HTTP 200 with an HTML/text error page;
+                                // keep the next candidate in the fallback chain.
+                                sawInvalidResponse = true
+                            } else {
+                                return@withContext if (isNewerVersion(release.versionName, currentVersionName)) {
+                                    UpdateCheckResult.UpdateAvailable(release)
+                                } else {
+                                    UpdateCheckResult.UpToDate(release.versionName)
+                                }
+                            }
                         }
                     }
                 }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: IOException) {
+                sawNetworkError = true
+            } catch (_: Exception) {
+                sawInvalidResponse = true
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: IOException) {
-            UpdateCheckResult.Failed(UpdateCheckError.NETWORK)
-        } catch (_: Exception) {
-            UpdateCheckResult.Failed(UpdateCheckError.INVALID_RESPONSE)
+        }
+
+        // Only a total network failure suggests the cached mirror ordering is stale;
+        // HTTP responses (even 404) mean the endpoint itself was reached.
+        if (!sawHttpResponse) onAllFailed(originalUrl)
+        when {
+            candidates.isNotEmpty() && notFoundCount == candidates.size -> UpdateCheckResult.NoReleaseYet
+            sawRateLimited -> UpdateCheckResult.Failed(UpdateCheckError.RATE_LIMITED, lastHttpCode)
+            lastHttpCode != null -> UpdateCheckResult.Failed(UpdateCheckError.HTTP, lastHttpCode)
+            sawNetworkError -> UpdateCheckResult.Failed(UpdateCheckError.NETWORK)
+            sawInvalidResponse -> UpdateCheckResult.Failed(UpdateCheckError.INVALID_RESPONSE)
+            else -> UpdateCheckResult.Failed(UpdateCheckError.NETWORK)
         }
     }
 

@@ -3,7 +3,7 @@
 Lcom/tvappstore/tv/TvAppStoreApp;
 Lcom/tvappstore/tv/MainActivity;
 Lcom/tvappstore/tv/data/repository/CatalogRepository;
-Lcom/tvappstore/tv/data/recommend/HomeFeedRanker;
+Lcom/tvappstore/tv/data/recommend/HomeFeedLoader;
 Lcom/tvappstore/tv/ui/TvArtwork;
 Lcom/tvappstore/tv/ui/theme/TvThemeKt;
 Lcom/tvappstore/tv/ui/i18n/AppLanguageKt;

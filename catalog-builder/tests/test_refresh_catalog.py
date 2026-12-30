@@ -120,6 +120,14 @@ class _RangeHandler(BaseHTTPRequestHandler):
 
 
 class TestRemoteApkMetadata(unittest.TestCase):
+    def test_redirect_target_must_stay_on_allowed_domain(self) -> None:
+        from apk_remote import _domain_allowed  # noqa: PLC0415
+
+        self.assertTrue(_domain_allowed("https://dl.strem.io/a.apk", ["strem.io"]))
+        self.assertTrue(_domain_allowed("https://raw.githubusercontent.com/a.apk", ["github.com", "raw.githubusercontent.com"]))
+        self.assertFalse(_domain_allowed("https://mirror.university.edu/a.apk", ["kodi.tv", "mirrors.kodi.tv"]))
+        self.assertTrue(_domain_allowed("https://mirror.university.edu/a.apk", None))
+
     def test_reads_sdk_and_abis_with_range_requests_only(self) -> None:
         _RangeHandler.payload = build_apk(min_sdk=24, target_sdk=34, abis=("arm64-v8a", "armeabi-v7a"))
         _RangeHandler.range_requests = 0
@@ -398,6 +406,61 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         self.assertEqual(len(app["releases"][0]["assets"]), 1)
         self.assertEqual([a["downloadCount"] for a in app["releases"][1]["assets"]], [120, 30])
         self.assertEqual(app["popularity"]["downloads"], 160)
+
+    def test_conditional_requests_reuse_etag_cache_without_quota(self) -> None:
+        calls = {"repo": 0, "releases": 0}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            path = request.url.path
+            if path == "/repos/example/demo":
+                calls["repo"] += 1
+                if request.headers.get("if-none-match") == '"/repo-etag"':
+                    return httpx.Response(304)
+                return httpx.Response(
+                    200,
+                    json={"pushed_at": "2026-12-28T14:00:00Z", "default_branch": "trunk"},
+                    headers={"etag": '"/repo-etag"'},
+                )
+            if path == "/repos/example/demo/releases":
+                calls["releases"] += 1
+                if request.headers.get("if-none-match") == '"/releases-etag"':
+                    return httpx.Response(304)
+                return httpx.Response(
+                    200,
+                    json=[
+                        {
+                            "tag_name": "v1",
+                            "html_url": "https://github.com/example/demo/releases/tag/v1",
+                            "published_at": "2026-12-20T10:00:00Z",
+                            "assets": [
+                                {"name": "demo.apk", "browser_download_url": "https://dl/demo.apk", "size": 5, "download_count": 10}
+                            ],
+                        }
+                    ],
+                    headers={"etag": '"/releases-etag"'},
+                )
+            return httpx.Response(404)
+
+        cache: dict = {}
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+            first_app = _app()
+            first = task_refresh_app(first_app, client, refresh_releases=True, etag_cache=cache)
+            self.assertIsNone(first["error"])
+            self.assertEqual(first["defaultBranch"], "trunk")
+            self.assertFalse(first["notModified"])
+            self.assertEqual(len(first_app["releases"]), 1)
+            self.assertEqual(cache["example/demo"]["defaultBranch"], "trunk")
+            self.assertEqual(calls, {"repo": 1, "releases": 1})
+
+            second_app = _app(updatedAt="2026-12-20T10:00:00Z", releases=first_app["releases"])
+            second = task_refresh_app(second_app, client, refresh_releases=True, etag_cache=cache)
+            self.assertIsNone(second["error"])
+            self.assertTrue(second["notModified"])
+            self.assertEqual(second["defaultBranch"], "trunk")
+            self.assertEqual(second["releases"], 0)
+            self.assertEqual(second["addedReleases"], 0)
+            self.assertEqual(second_app["updatedAt"], "2026-12-20T10:00:00Z")
+            self.assertEqual(calls, {"repo": 2, "releases": 2})
 
 
 if __name__ == "__main__":

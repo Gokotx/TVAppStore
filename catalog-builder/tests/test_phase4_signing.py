@@ -9,7 +9,7 @@ from generator.signer import (
     sign_catalog,
     verify_catalog_signature,
 )
-from storage.models import AppEntry
+from storage.models import ApkAsset, AppEntry, AssetSourceType, ReleaseInfo
 
 
 class TestPhase4Signing(unittest.TestCase):
@@ -20,6 +20,18 @@ class TestPhase4Signing(unittest.TestCase):
             name="签名测试应用",
             summary="Fixture for Ed25519 signing test",
             updated_at=datetime(2026, 12, 28, tzinfo=timezone.utc),
+            releases=[
+                ReleaseInfo(
+                    version_name="1.0",
+                    assets=[
+                        ApkAsset(
+                            url="https://example.com/sig-test-app.apk",
+                            file_name="sig-test-app.apk",
+                            source_type=AssetSourceType.GITHUB_RELEASE,
+                        )
+                    ],
+                )
+            ],
         )
         return build_catalog([app], catalog_version=2)
 

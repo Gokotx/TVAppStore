@@ -10,8 +10,9 @@ from typing import Any
 
 from deduplication.deduplicator import deduplicate_apps
 from generator.validator import CatalogValidator
+from home_feed import build_home_feed, has_downloadable_apk
 from metadata.category_classifier import CategoryClassifier
-from storage.models import AppEntry, Catalog
+from storage.models import AppEntry, Catalog, HomeFeed
 
 
 def compute_content_hash(payload: dict[str, Any]) -> str:
@@ -32,16 +33,28 @@ def build_catalog(
     deduped = deduplicate_apps(apps)
     if not include_t5:
         deduped = [a for a in deduped if a.compatibility.level.value != "T5"]
+    # Apps without any downloadable APK asset are not published.
+    deduped = [
+        app
+        for app in deduped
+        if has_downloadable_apk(app.model_dump(mode="json", by_alias=True))
+    ]
 
     deduped.sort(key=lambda a: (not a.featured, a.compatibility.level.value, -a.compatibility.score, a.id))
     cats = (classifier or CategoryClassifier()).definitions
     now = datetime.now(timezone.utc)
+
+    app_dicts = [app.model_dump(mode="json", by_alias=True) for app in deduped]
+    home_feed = HomeFeed.model_validate(
+        build_home_feed(app_dicts, int(now.timestamp() * 1000))
+    )
 
     placeholder = Catalog(
         catalog_version=catalog_version,
         generated_at=now,
         content_hash="sha256:" + "0" * 64,
         categories=cats,
+        home_feed=home_feed,
         apps=deduped,
     )
     payload = placeholder.model_dump(mode="json", by_alias=True)

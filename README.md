@@ -9,7 +9,7 @@
   <a href="android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="支持 Android 8.0 及以上"></a>
 </p>
 
-<p align="center"><strong>TVAppStore 是为 Android TV / Google TV 打造的第三方开源应用商店。</strong><br>自动收录 GitHub 上适配 TV 端的开源应用，方便在电视上直接下载使用；遥控器优先，离线可用，下载后校验安装。</p>
+<p align="center"><strong>TVAppStore 是为 Android TV / Google TV 打造的第三方开源应用商店。</strong><br>自动收录 GitHub 上适配 TV 端的开源应用，以及在厂商官网提供 Android TV 版的官方应用，方便在电视上直接下载使用；遥控器优先，离线可用，下载后校验安装。</p>
 
 <p align="center"><strong><a href="#下载">下载</a></strong> &nbsp;·&nbsp; <a href="#功能">功能</a> &nbsp;·&nbsp; <a href="#截图">截图</a> &nbsp;·&nbsp; <a href="#安装与使用">安装与使用</a> &nbsp;·&nbsp; <a href="#开发">开发</a></p>
 
@@ -33,7 +33,7 @@
 
 ## 功能
 
-**探索首页**：编辑精选大图轮播（可左右切换焦点），以及精选、榜单、媒体与娱乐、启动器与工具、全部应用等书架，按口碑、更新与资料完整度综合排序。
+**探索首页**：编辑精选大图轮播（可左右切换焦点），以及精选、榜单、媒体与娱乐、启动器与工具、全部应用等书架。推荐顺序由目录构建服务按口碑、更新与资料完整度生成并写入目录，App 端只加载展示；服务端推荐更新后，App 启动或手动刷新会自动同步新目录。
 
 **分类浏览**：按类别浏览应用——系统工具、桌面启动器、IPTV 直播、在线串流、媒体中心、视频播放、电视浏览器、文件管理、游戏串流。
 
@@ -116,7 +116,7 @@ GitHub 与 F-Droid 在国内经常被限速或无法直连。TVAppStore 会在�
 <details>
 <summary>下载安全吗？会校验吗</summary>
 
-下载完成后会校验文件大小与 SHA-256（目录中提供校验值时），校验失败的安装包不会被安装。应用只收录开源项目，详情页可以看到数据来源（GitHub / F-Droid）、开源许可和源码二维码。
+下载完成后会校验文件大小与 SHA-256（目录中提供校验值时），校验失败的安装包不会被安装。应用收录开源项目，以及在厂商官网提供 Android TV 版的官方应用；详情页可以看到数据来源（GitHub / F-Droid / 官网）、开源许可和来源二维码。
 </details>
 
 <details>
@@ -128,14 +128,27 @@ GitHub 与 F-Droid 在国内经常被限速或无法直连。TVAppStore 会在�
 <details>
 <summary>应用列表是离线数据吗</summary>
 
-首次启动会把随 APK 打包的目录数据导入本地数据库，之后的浏览、搜索、详情都不依赖网络，只有图标、预览图和 APK 需要联网下载。
+首次启动会把随 APK 打包的目录数据导入本地数据库，之后的浏览、搜索、详情都不依赖网络，只有图标、预览图和 APK 需要联网下载。App 启动或手动刷新时会尝试同步服务端最新目录（包含首页推荐顺序），同步失败不影响离线浏览。
 </details>
 
 <a name="submit"></a>
 
 ## 主动收录与信息规范
 
-TVAppStore 只收录公开的开源 Android 应用，且应用必须能在 Android TV / Google TV 上运行。除了自动发现，项目作者也可以主动让仓库进入抓取队列。
+TVAppStore 收录公开的开源 Android 应用，以及在厂商官网提供 Android TV 版的官方应用；应用必须能在 Android TV / Google TV 上运行。除自动发现外，项目作者也可以主动让仓库进入抓取队列。
+
+### 官网官方 TV 版
+
+部分应用不在官方 TV 应用商店上架，但厂商会在官网提供 Android TV 版 APK。这类应用通过人工审核的官方下载页（`catalog-builder/config/official_sites.yaml`）收录：构建任务从官网页面提取真实 APK 链接，并用 HTTP Range 读取 APK Manifest 核验。
+
+- 发现流程只访问 `catalog-builder/config/official_companies.yaml` 白名单中的主流互联网公司官网入口；页面、同站 JS 脚本与 APK/媒体资源都必须位于该公司允许的官方域名（含重定向后的最终域名），不会全量抓取整个互联网；
+- 页面 HTML 中没有直链时，会限量扫描同站 JS 脚本中的 `.apk` 字面量，以及配置中显式声明的官方下载端点（如无 `.apk` 后缀的下载接口）；所有候选仍需读取真实 APK Manifest 核验包名与 TV 证据；
+- 包名必须与配置一致，Manifest 必须声明 `LEANBACK_LAUNCHER` 入口，或声明 `android.hardware.type.television`（部分国内电视端应用只依赖电视系统桌面），并具备 `android.software.leanback`、非触屏依赖、电视横幅等 TV 证据；缺少明确 TV 证据、包名不符或 Manifest 无法读取的 APK 会被拒绝；
+- 版本号、minSdk/targetSdk、ABI、权限与文件大小全部来自真实 APK 和 HTTP 响应，不猜测、不伪造；官网未提供校验值时不填写 SHA-256；
+- 多架构拆分包合并为同一版本下的多个下载项；下载量等官网不提供的统计保持为空，不按 0 处理；
+- 目录只索引官网下载地址，不托管也不镜像 APK；若同一包名已由 GitHub / F-Droid 收录，则保留原来源条目，不覆盖。
+
+官方应用的详情页「数据来源」显示为「官网」。
 
 ### 主动收录（GitHub Topic）
 
@@ -176,6 +189,10 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # 完整流水线：discover → analyze → verify → collect-assets → build
+python official_discovery.py  # 白名单官网发现：输出候选与拒绝原因报告（不写目录）
+python official_site_apps.py --discover --dry-run  # 发现并校验官网官方 TV 版条目（去掉 --dry-run 后写入 catalog/bootstrap）
+python collect_recommendation_data.py  # 采集 README 与下载增长快照（raw.githubusercontent.com，不占 GitHub REST 配额）
+python generate_home_feed.py  # 推荐规则变更后重算首页书架顺序并更新 catalog/bootstrap
 python -m unittest discover -s tests -v
 ```
 

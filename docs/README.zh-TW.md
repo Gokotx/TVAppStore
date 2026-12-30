@@ -118,7 +118,7 @@ GitHub 與 F-Droid 經常被限速或無法直連。TVAppStore 會在啟動後�
 <details>
 <summary>下載安全嗎？會校驗嗎</summary>
 
-下載完成後會校驗檔案大小與 SHA-256（目錄提供校驗值時），校驗失敗的安裝包不會被安裝。應用只收錄開源專案，詳情頁可看到資料來源（GitHub / F-Droid）、開源授權與原始碼 QR Code。
+下載完成後會校驗檔案大小與 SHA-256（目錄提供校驗值時），校驗失敗的安裝包不會被安裝。應用收錄開源專案，以及在廠商官網提供 Android TV 版的官方應用；詳情頁可看到資料來源（GitHub / F-Droid / 官網）、開源授權與來源 QR Code。
 </details>
 
 <details>
@@ -137,7 +137,18 @@ GitHub 與 F-Droid 經常被限速或無法直連。TVAppStore 會在啟動後�
 
 ## 主動收錄與資訊規範
 
-TVAppStore 只收錄公開的開源 Android 應用，且應用必須能在 Android TV / Google TV 上執行。除了自動發現，專案作者也可以主動讓儲存庫進入抓取佇列。
+TVAppStore 收錄公開的開源 Android 應用，以及在廠商官網提供 Android TV 版的官方應用；應用必須能在 Android TV / Google TV 上執行。除自動發現外，專案作者也可以主動讓儲存庫進入抓取佇列。
+
+### 官網官方 TV 版
+
+部分應用不在官方 TV 應用商店上架，但廠商會在官網提供 Android TV 版 APK。這類應用透過人工審核的官方下載頁（`catalog-builder/config/official_sites.yaml`）收錄：建置任務從官網頁面擷取真實 APK 連結，並用 HTTP Range 讀取 APK Manifest 核驗。
+
+- 套件名稱必須與設定一致，Manifest 必須宣告 `LEANBACK_LAUNCHER` 入口，並具備 `android.software.leanback`、非觸控依賴、電視橫幅等 TV 證據；
+- 版本號、minSdk/targetSdk、ABI、權限與檔案大小全部來自真實 APK 和 HTTP 回應，不猜測、不偽造；官網未提供校驗值時不填寫 SHA-256；
+- 多架構拆分 APK 合併為同一版本下的多個下載項目；下載量等官網不提供的統計保持為空，不按 0 處理；
+- 目錄只索引官網下載位址，不託管也不鏡像 APK；若同一套件名稱已由 GitHub / F-Droid 收錄，則保留原來源條目，不覆蓋。
+
+官方應用的詳情頁「資料來源」顯示為「官網」。
 
 ### 主動收錄（GitHub Topic）
 
@@ -178,6 +189,8 @@ cd catalog-builder
 pip install -r requirements.txt
 python main.py init-db
 python main.py run            # 完整流程：discover -> analyze -> verify -> collect-assets -> build
+python official_discovery.py  # allowlisted official-site discovery report
+python official_site_apps.py --discover --dry-run  # verify official TV entries (drop --dry-run to write)
 python -m unittest discover -s tests -v
 ```
 

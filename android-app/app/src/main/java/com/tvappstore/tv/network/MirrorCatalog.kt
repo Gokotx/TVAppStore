@@ -7,6 +7,7 @@ enum class MirrorRegion { CHINA_MAINLAND, GLOBAL }
 enum class MirrorKind(val cacheKey: String) {
     GITHUB_RELEASE("github_release"),
     GITHUB_RAW("github_raw"),
+    GITHUB_API("github_api"),
     FDROID_REPO("fdroid_repo"),
     NONE("none"),
 }
@@ -45,6 +46,12 @@ object MirrorCatalog {
         PrefixMirror("ghproxy.net", "https://ghproxy.net/", rotatable = false),
     )
 
+    // gh-proxy.org also forwards api.github.com JSON; ghproxy.net only supports
+    // github.com release/raw/archive paths, so API checks use a dedicated list.
+    private val API_PROXIES = listOf(
+        PrefixMirror("gh-proxy.org", "https://gh-proxy.org/"),
+    )
+
     private val JSDELIVR = listOf(
         "jsdelivr-gcore" to "https://gcore.jsdelivr.net/gh/",
         "jsdelivr-testingcf" to "https://testingcf.jsdelivr.net/gh/",
@@ -61,6 +68,7 @@ object MirrorCatalog {
     private val GITHUB_RELEASE_REGEX =
         Regex("^https://github\\.com/[^/]+/[^/]+/releases/download/.+", RegexOption.IGNORE_CASE)
     private const val RAW_PREFIX = "https://raw.githubusercontent.com/"
+    private const val GITHUB_API_PREFIX = "https://api.github.com/"
     private const val FDROID_PREFIX = "https://f-droid.org/repo/"
 
     // Latency probes use fixed, known-good assets instead of whichever URL happens
@@ -72,6 +80,8 @@ object MirrorCatalog {
     private const val PROBE_GITHUB_RAW =
         "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/" +
             "android-app/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+    private const val PROBE_GITHUB_API =
+        "https://api.github.com/repos/termux/termux-app/releases/latest"
     private const val PROBE_FDROID_REPO =
         "https://f-droid.org/repo/org.jellyfin.androidtv/en-US/" +
             "icon_WNAOP6fEejq3JZi4eaiyummteKMOE_-M95RYCVQtFro=.png"
@@ -80,6 +90,7 @@ object MirrorCatalog {
     fun probeUrlFor(kind: MirrorKind): String? = when (kind) {
         MirrorKind.GITHUB_RELEASE -> PROBE_GITHUB_RELEASE
         MirrorKind.GITHUB_RAW -> PROBE_GITHUB_RAW
+        MirrorKind.GITHUB_API -> PROBE_GITHUB_API
         MirrorKind.FDROID_REPO -> PROBE_FDROID_REPO
         MirrorKind.NONE -> null
     }
@@ -99,6 +110,7 @@ object MirrorCatalog {
     fun kindFor(url: String): MirrorKind = when {
         GITHUB_RELEASE_REGEX.matches(url) -> MirrorKind.GITHUB_RELEASE
         url.startsWith(RAW_PREFIX, ignoreCase = true) -> MirrorKind.GITHUB_RAW
+        url.startsWith(GITHUB_API_PREFIX, ignoreCase = true) -> MirrorKind.GITHUB_API
         url.startsWith(FDROID_PREFIX, ignoreCase = true) -> MirrorKind.FDROID_REPO
         else -> MirrorKind.NONE
     }
@@ -122,6 +134,11 @@ object MirrorCatalog {
                     }
                 }
             }
+
+            MirrorKind.GITHUB_API ->
+                API_PROXIES.map {
+                    MirrorCandidate(it.label, it.prefix + url, viaMirror = true, rotatable = it.rotatable)
+                }
 
             MirrorKind.FDROID_REPO -> {
                 val rest = url.substring(FDROID_PREFIX.length)

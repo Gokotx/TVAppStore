@@ -53,6 +53,10 @@ data class AppStrings(
     val updateRetry: String,
     val updateRecheck: String,
     val updateAvailableSubtitle: (String) -> String,
+    val updateDialogTitle: String,
+    val updateDialogMessage: (String, String) -> String,
+    val updateDialogLater: String,
+    val updateDialogView: String,
     val updateCheckNetworkError: String,
     val updateCheckRateLimited: String,
     val updateCheckHttpError: (Int) -> String,
@@ -216,6 +220,12 @@ val zhAppStrings = AppStrings(
     updateRetry = "重试",
     updateRecheck = "重新检查",
     updateAvailableSubtitle = { v -> "发现新版本 · 当前版本 v$v" },
+    updateDialogTitle = "发现新版本",
+    updateDialogMessage = { newVersion, currentVersion ->
+        "TVAppStore v$newVersion 已发布，当前版本 v$currentVersion。是否前往更新页面？"
+    },
+    updateDialogLater = "稍后",
+    updateDialogView = "查看更新",
     updateCheckNetworkError = "网络连接失败，请检查网络后重试",
     updateCheckRateLimited = "请求过于频繁，请稍后再试",
     updateCheckHttpError = { code -> "检查更新失败（HTTP $code）" },
@@ -371,6 +381,12 @@ val enAppStrings = AppStrings(
     updateRetry = "Try Again",
     updateRecheck = "Check Again",
     updateAvailableSubtitle = { v -> "New version available · You have v$v" },
+    updateDialogTitle = "Update Available",
+    updateDialogMessage = { newVersion, currentVersion ->
+        "TVAppStore v$newVersion is available. You have v$currentVersion. Open the update page?"
+    },
+    updateDialogLater = "Later",
+    updateDialogView = "View Update",
     updateCheckNetworkError = "Network error. Please check your connection and try again",
     updateCheckRateLimited = "Too many requests. Please try again later",
     updateCheckHttpError = { code -> "Update check failed (HTTP $code)" },
