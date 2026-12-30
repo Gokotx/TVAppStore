@@ -1,0 +1,207 @@
+name: Catalog Pipeline
+
+on:
+  schedule:
+    - cron: "17 2 * * *"
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate and build without committing to main or saving state"
+        type: boolean
+        default: false
+      max_new_repos:
+        description: "Max cold GitHub repos per run (cold-start batching)"
+        type: string
+        default: "400"
+      min_remaining:
+        description: "Stop GitHub API requests at this remaining quota reserve"
+        type: string
+        default: "120"
+      official_discovery:
+        description: "Force whitelist official-site discovery this run"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tvappstore-catalog-production
+  cancel-in-progress: false
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: catalog-builder/requirements.txt
+
+      - name: Install dependencies
+        run: pip install -r catalog-builder/requirements.txt
+
+      - name: Run catalog-builder tests
+        working-directory: catalog-builder
+        run: python -m unittest discover -s tests -q
+
+      - name: Restore automation state and baseline catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p catalog-builder/output
+          if git ls-remote --exit-code --heads origin automation-state >/dev/null 2>&1; then
+            git fetch --depth=1 origin automation-state
+            for f in github_etag_cache.json recommendation_metrics.json download_snapshots.json official_site_state.json official_report.json official_report.md; do
+              if git cat-file -e "FETCH_HEAD:$f" 2>/dev/null; then
+                git show "FETCH_HEAD:$f" > "catalog-builder/output/$f"
+              fi
+            done
+          else
+            echo "automation-state branch not found; starting cold"
+          fi
+          cp android-app/app/src/main/assets/bootstrap_catalog.json catalog-builder/output/baseline_catalog.json
+          cp android-app/app/src/main/assets/bootstrap_catalog.json catalog-builder/output/catalog.json
+
+      - name: Refresh catalog, metrics and recommendations
+        working-directory: catalog-builder
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAX_NEW_REPOS: ${{ inputs.max_new_repos || '400' }}
+          MIN_REMAINING: ${{ inputs.min_remaining || '120' }}
+          OFFICIAL_DISCOVERY: ${{ inputs.official_discovery || false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! [[ "$MAX_NEW_REPOS" =~ ^[0-9]+$ ]] || ! [[ "$MIN_REMAINING" =~ ^[0-9]+$ ]]; then
+            echo "max_new_repos and min_remaining must be non-negative integers" >&2
+            exit 1
+          fi
+          MAX_NEW_REPOS=$((10#$MAX_NEW_REPOS))
+          MIN_REMAINING=$((10#$MIN_REMAINING))
+          args=(
+            --catalog output/catalog.json
+            --bootstrap output/candidate_bootstrap.json
+            --api-workers 6
+            --asset-workers 20
+            --recommendation-workers 8
+            --max-new-repos "$MAX_NEW_REPOS"
+            --min-remaining "$MIN_REMAINING"
+            --etag-cache output/github_etag_cache.json
+            --metrics output/recommendation_metrics.json
+            --snapshots output/download_snapshots.json
+          )
+          # Whitelist official-site discovery runs on the Monday 02:17 UTC
+          # schedule (or manual trigger); every other refresh only rechecks
+          # curated official sites using the persisted state cache.
+          if [ "$OFFICIAL_DISCOVERY" = "true" ] || { [ "${{ github.event.schedule }}" = "17 2 * * *" ] && [ "$(date -u +%u)" = "1" ]; }; then
+            echo "Whitelist official-site discovery enabled"
+          else
+            args+=(--skip-official-discovery)
+          fi
+          python refresh_catalog.py "${args[@]}"
+
+      - name: Validate and publish catalog
+        working-directory: catalog-builder
+        env:
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          args=(
+            --candidate output/catalog.json
+            --baseline output/baseline_catalog.json
+            --bootstrap ../android-app/app/src/main/assets/bootstrap_catalog.json
+            --max-drop-ratio 0.10
+          )
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          python automation_publish.py "${args[@]}"
+
+      - name: Commit and push bootstrap catalog
+        if: ${{ success() && inputs.dry_run != true }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          bootstrap="android-app/app/src/main/assets/bootstrap_catalog.json"
+          if git diff --quiet -- "$bootstrap"; then
+            echo "Catalog unchanged; nothing to publish"
+            exit 0
+          fi
+          git add "$bootstrap"
+          version=$(python -c "import json; print(json.load(open('$bootstrap', encoding='utf-8'))['catalogVersion'])")
+          git commit -m "Auto-update catalog v${version}"
+          # Only expose the push token after tests and build scripts have finished.
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then
+              echo "Published catalog v${version}"
+              exit 0
+            fi
+            echo "Push attempt ${attempt} failed; rebasing on origin/main"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo "Rebase conflict on bootstrap catalog; leaving remote untouched" >&2
+              exit 1
+            fi
+          done
+          exit 1
+
+      - name: Save automation state
+        if: ${{ success() && inputs.dry_run != true }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          state_dir="$RUNNER_TEMP/automation-state"
+          rm -rf "$state_dir"
+          mkdir -p "$state_dir"
+          cd "$state_dir"
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch --depth=1 origin automation-state 2>/dev/null; then
+            git checkout -q -B automation-state FETCH_HEAD
+          else
+            git checkout -q --orphan automation-state
+          fi
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          for f in github_etag_cache.json recommendation_metrics.json download_snapshots.json official_site_state.json official_report.json official_report.md; do
+            src="$GITHUB_WORKSPACE/catalog-builder/output/$f"
+            if [ -f "$src" ]; then
+              cp "$src" "./$f"
+            fi
+          done
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Automation state unchanged"
+            exit 0
+          fi
+          git commit -q -m "Update automation state"
+          for attempt in 1 2 3; do
+            if git push -q origin HEAD:automation-state; then
+              echo "Automation state saved"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

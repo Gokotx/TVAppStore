@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import os
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -42,13 +43,31 @@ class GitHubClient:
             headers["If-None-Match"] = etag
         return headers
 
+    def _resolve_url(self, path: str) -> str:
+        """Resolve [path] against the configured API base and reject foreign hosts.
+
+        Authorization is attached to every request, so absolute URLs are only
+        allowed when they target the same HTTPS API host as api_base.
+        """
+        raw = str(path or "").strip()
+        if raw.lower().startswith(("http://", "https://")):
+            candidate = urlsplit(raw)
+            base = urlsplit(self.api_base)
+            if candidate.scheme.lower() != "https" or candidate.hostname != base.hostname:
+                raise ValueError(
+                    "GitHubClient refuses to send credentials to a non-API host: "
+                    f"{candidate.scheme}://{candidate.hostname}"
+                )
+            return raw
+        return f"{self.api_base}{raw if raw.startswith('/') else '/' + raw}"
+
     async def get_json(
         self,
         path: str,
         params: dict[str, Any] | None = None,
         etag: str | None = None,
     ) -> tuple[Any | None, dict[str, str], int]:
-        url = path if path.startswith("http") else f"{self.api_base}{path}"
+        url = self._resolve_url(path)
         last_exc: Exception | None = None
 
         async with httpx.AsyncClient(

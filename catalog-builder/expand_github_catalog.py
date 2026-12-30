@@ -65,6 +65,7 @@ from permissions import PermissionCollector, api_headers, merge_permissions  # n
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
+from catalog_guard import catalog_content_fingerprint  # noqa: E402
 
 MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
@@ -764,9 +765,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Expand catalog.json with discovered GitHub TV apps")
     parser.add_argument("--only-repos", default="", help="comma-separated owner/name repos to probe (default: all)")
     parser.add_argument("--workers", type=int, default=32, help="concurrent probe workers (default: 32)")
+    parser.add_argument("--catalog", type=Path, default=CATALOG_PATH)
+    parser.add_argument("--bootstrap", type=Path, default=ANDROID_BOOTSTRAP)
+    parser.add_argument("--candidates", type=Path, default=CANDIDATES_PATH)
+    parser.add_argument("--checkpoint", type=Path, default=CHECKPOINT_PATH)
+    parser.add_argument("--max-candidates", type=int, default=0, help="Probe at most N unchecked candidates this run (0 = all)")
     args = parser.parse_args()
     now_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    catalog = json.loads(CATALOG_PATH.read_text(encoding="utf-8"))
+    catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    baseline_fingerprint = catalog_content_fingerprint(catalog)
     apps: list[dict[str, Any]] = catalog.get("apps") or []
     existing_pkgs = {a["packageName"].lower() for a in apps}
     existing_repos = {
@@ -784,7 +791,7 @@ def main() -> int:
     if token:
         api_headers["Authorization"] = f"Bearer {token}"
 
-    cand_payload = json.loads(CANDIDATES_PATH.read_text(encoding="utf-8"))
+    cand_payload = json.loads(args.candidates.read_text(encoding="utf-8"))
     gh_candidates = [c for c in cand_payload.get("candidates", []) if c.get("source") == "github"]
     gh_candidates.sort(key=lambda c: (c.get("stars") or 0, c.get("forks") or 0), reverse=True)
     gh_candidates = [c for c in gh_candidates if c["repoFullName"].lower() not in existing_repos]
@@ -805,9 +812,9 @@ def main() -> int:
     # checkpoint, so a long scan can be interrupted and continued without redoing
     # raw/API work.
     checkpoint: dict[str, dict[str, Any] | None] = {}
-    if CHECKPOINT_PATH.exists():
+    if args.checkpoint.exists():
         try:
-            with CHECKPOINT_PATH.open("r", encoding="utf-8") as fh:
+            with args.checkpoint.open("r", encoding="utf-8") as fh:
                 for line in fh:
                     line = line.strip()
                     if not line:
@@ -827,6 +834,8 @@ def main() -> int:
         remaining_candidates = [
             c for c in selected_candidates if c["repoFullName"].lower() not in checkpoint
         ]
+    if args.max_candidates > 0:
+        remaining_candidates = remaining_candidates[: args.max_candidates]
     print(
         f"[expand] github candidates: {len(selected_candidates)} selected, "
         f"{len(checkpoint)} already checkpointed, {len(remaining_candidates)} left to probe "
@@ -836,7 +845,8 @@ def main() -> int:
 
     raw_client, api_client = new_clients()
     t0 = time.time()
-    checkpoint_fp = CHECKPOINT_PATH.open("a", encoding="utf-8")
+    args.checkpoint.parent.mkdir(parents=True, exist_ok=True)
+    checkpoint_fp = args.checkpoint.open("a", encoding="utf-8")
     try:
         with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
             futures = {pool.submit(_probe_task, c): c for c in remaining_candidates}
@@ -1029,11 +1039,20 @@ def main() -> int:
             f"[expand] pruned {len(pruned)} existing apps below {MIN_DOWNLOADS} downloads",
             flush=True,
         )
-    apps.extend(added)
+    if pruned:
+        catalog["apps"] = apps
+    if added:
+        apps.extend(added)
+        catalog["apps"] = apps
+    if not pruned and not added:
+        print("[expand] no catalog changes", flush=True)
+        return 0
+    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
+    if catalog_content_fingerprint(catalog) == baseline_fingerprint:
+        print("[expand] no meaningful content changes; catalogVersion not bumped", flush=True)
+        return 0
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
-    catalog["apps"] = apps
-    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
     catalog["contentHash"] = compute_content_hash(catalog)
 
     validator = CatalogValidator(ROOT / "schema" / "catalog.schema.json")
@@ -1044,8 +1063,10 @@ def main() -> int:
         return 1
 
     out_text = json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"
-    CATALOG_PATH.write_text(out_text, encoding="utf-8")
-    ANDROID_BOOTSTRAP.write_text(out_text, encoding="utf-8")
+    args.catalog.parent.mkdir(parents=True, exist_ok=True)
+    args.bootstrap.parent.mkdir(parents=True, exist_ok=True)
+    args.catalog.write_text(out_text, encoding="utf-8")
+    args.bootstrap.write_text(out_text, encoding="utf-8")
     print(f"[done] catalogVersion={catalog['catalogVersion']} totalApps={len(apps)} added={len(added)} skippedDup={skipped_dup} skippedNoApk={skipped_no_apk} skippedLowDownloads={skipped_low_downloads}")
     return 0
 

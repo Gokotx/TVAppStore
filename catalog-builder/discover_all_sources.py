@@ -134,10 +134,21 @@ def parse_image_size(data: bytes) -> tuple[int, int] | None:
     return None
 
 
+def _send_public(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+    """GET a public (non-GitHub) URL without forwarding the client's Authorization header."""
+    request = client.build_request("GET", url, **kwargs)
+    request.headers.pop("Authorization", None)
+    request.headers.pop("authorization", None)
+    return client.send(request)
+
+
 def probe_image_dimensions(client: httpx.Client, url: str) -> tuple[int, int] | None:
     """Fetch only the first 64KB of a remote image via HTTP Range to inspect (width, height)."""
     try:
-        with client.stream("GET", url, headers={"Range": "bytes=0-65535"}, timeout=10.0) as resp:
+        request = client.build_request("GET", url, headers={"Range": "bytes=0-65535"}, timeout=10.0)
+        request.headers.pop("Authorization", None)
+        request.headers.pop("authorization", None)
+        with client.send(request, stream=True) as resp:
             if resp.status_code not in (200, 206):
                 return None
             buf = bytearray()
@@ -312,6 +323,8 @@ def discover_github_candidates(
     search_interval: float = 2.1,
     expand_owners: bool = True,
     search_workers: int = 4,
+    max_queries: int = 0,
+    query_offset: int = 0,
 ) -> list[dict[str, Any]]:
     """Discover candidate repos across GitHub Topics, keywords, raw queries and owner siblings.
 
@@ -347,6 +360,18 @@ def discover_github_candidates(
         if q and q not in seen_queries:
             seen_queries.add(q)
             queries.append((q, False))
+
+    if max_queries and max_queries > 0 and len(queries) > max_queries:
+        start = max(0, int(query_offset)) % len(queries)
+        ordered = queries[start:] + queries[:start]
+        # The opt-in topic is always scanned, even in a bounded rotation window.
+        priority = [item for item in ordered if item[0] == "topic:tvappstore"]
+        rest = [item for item in ordered if item[0] != "topic:tvappstore"]
+        queries = (priority + rest)[:max_queries]
+        print(
+            f"[github] query rotation: offset={start} selected={len(queries)}/{len(ordered)}",
+            flush=True,
+        )
 
     cutoff_date = (datetime.now(timezone.utc) - timedelta(days=MAX_STALE_DAYS)).date().isoformat()
     skipped_stale = 0
@@ -622,7 +647,8 @@ def discover_fdroid_candidates(
     else:
         urls = [u for u in (index_url, fallback_url) if u]
         for url in urls:
-            resp = client.get(url)
+            # F-Droid is a third-party host; never forward a GitHub token there.
+            resp = _send_public(client, url)
             if resp.status_code == 200:
                 data = resp.json()
                 cache_path.parent.mkdir(parents=True, exist_ok=True)
@@ -662,7 +688,12 @@ def parse_args() -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Full multi-source Android TV catalog discovery runner")
     p.add_argument("--dry-run", action="store_true", help="Print configured sources and plan without crawling")
     p.add_argument("--output", type=Path, default=BUILDER_DIR / "output" / "catalog.json")
+    p.add_argument("--candidates", type=Path, default=BUILDER_DIR / "output" / "discovered_candidates.json")
     p.add_argument("--max-pages", type=int, default=10, help="Max GitHub Search pages (100 results each) per query/star bucket")
+    p.add_argument("--max-queries", type=int, default=0, help="Rotate through queries in bounded windows (0 = all queries)")
+    p.add_argument("--query-offset", type=int, default=0, help="Start offset into the configured query list")
+    p.add_argument("--skip-github", action="store_true", help="Do not run GitHub discovery")
+    p.add_argument("--skip-fdroid", action="store_true", help="Do not parse/download the F-Droid index")
     return p.parse_args()
 
 
@@ -709,29 +740,33 @@ def main() -> int:
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
-    with httpx.Client(headers=headers, timeout=30.0, follow_redirects=True) as client:
+    public_headers = {"User-Agent": "TVAppStore-CatalogBuilder/1.0"}
+    with httpx.Client(headers=headers, timeout=30.0, follow_redirects=True) as api_client, \
+            httpx.Client(headers=public_headers, timeout=30.0, follow_redirects=True) as public_client:
         gh_items = []
-        if sources_cfg.get("github", {}).get("enabled", True):
+        if not args.skip_github and sources_cfg.get("github", {}).get("enabled", True):
             gh_items = discover_github_candidates(
-                client,
+                api_client,
                 keywords,
                 topics,
                 max_pages=args.max_pages,
                 extra_queries=extra_queries,
                 owners=catalog_owners,
                 search_interval=2.1 if token else 6.2,
+                max_queries=args.max_queries,
+                query_offset=args.query_offset,
             )
         fd_items = []
         fd_cfg = sources_cfg.get("fdroid", {})
-        if fd_cfg.get("enabled", True):
+        if not args.skip_fdroid and fd_cfg.get("enabled", True):
             fd_items = discover_fdroid_candidates(
-                client,
+                public_client,
                 index_url=fd_cfg.get("index_url", "https://f-droid.org/repo/index-v2.json"),
                 fallback_url=fd_cfg.get("fallback_index_url"),
             )
 
     print(f"Discovered candidates this run: GitHub={len(gh_items)}, F-Droid={len(fd_items)}")
-    cand_path = BUILDER_DIR / "output" / "discovered_candidates.json"
+    cand_path = args.candidates
     cand_path.parent.mkdir(parents=True, exist_ok=True)
     # Merge with the previous candidate index so an interrupted/rate-limited run never drops
     # repositories that were already discovered by earlier search batches.

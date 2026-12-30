@@ -22,6 +22,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -36,10 +37,16 @@ DEFAULT_CATALOG = BUILDER_DIR / "output" / "catalog.json"
 DEFAULT_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
 DEFAULT_ETAG_CACHE = BUILDER_DIR / "output" / "github_etag_cache.json"
 
+# GitHub API quota guard shared by all worker threads.
 # Set when GitHub reports remaining=0 so queued workers fail fast instead of sleeping.
+_RATE_LIMIT_LOCK = threading.Lock()
 _RATE_LIMIT_UNTIL = 0.0
+_RATE_REMAINING: int | None = None
+_MIN_REMAINING = 0
+_BUDGET_EXHAUSTED = False
 
 sys.path.insert(0, str(BUILDER_DIR))
+from catalog_guard import catalog_content_fingerprint  # noqa: E402
 from apk_remote import read_remote_apk_metadata  # noqa: E402
 from download_stats import (  # noqa: E402
     MIN_DOWNLOADS,
@@ -95,9 +102,24 @@ def gitlab_project_from_app(app: dict[str, Any]) -> str | None:
     return m.group(1).rstrip("/").removesuffix(".git")
 
 
+def _public_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | None:
+    """GET a non-GitHub URL without forwarding the client's Authorization header.
+
+    The shared API client carries a GitHub token; GitLab must never receive it.
+    This also bypasses the GitHub quota tracker, which must only observe GitHub responses.
+    """
+    request = client.build_request("GET", url, **kwargs)
+    request.headers.pop("Authorization", None)
+    request.headers.pop("authorization", None)
+    try:
+        return client.send(request)
+    except httpx.HTTPError:
+        return None
+
+
 def gitlab_latest_commit_timestamp(client: httpx.Client, project: str) -> str | None:
     """Latest default-branch commit on GitLab: API first, then public Atom feed."""
-    resp = _api_get(
+    resp = _public_get(
         client,
         f"https://gitlab.com/api/v4/projects/{quote(project, safe='')}/repository/commits",
         params={"per_page": 1},
@@ -115,14 +137,12 @@ def gitlab_latest_commit_timestamp(client: httpx.Client, project: str) -> str | 
             if committed:
                 return committed
     # Public project Atom feed (no auth) as fallback.
-    try:
-        feed = client.get(
-            f"https://gitlab.com/{project}/-/commits/master.atom",
-            timeout=20.0,
-        )
-    except httpx.HTTPError:
-        return None
-    if feed.status_code != 200:
+    feed = _public_get(
+        client,
+        f"https://gitlab.com/{project}/-/commits/master.atom",
+        timeout=20.0,
+    )
+    if feed is None or feed.status_code != 200:
         return None
     m = re.search(r"<entry>.*?<updated>([^<]+)</updated>", feed.text, re.DOTALL)
     if not m:
@@ -143,9 +163,43 @@ def normalize_timestamp(value: Any) -> str | None:
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def configure_api_budget(min_remaining: int = 0) -> None:
+    """Reset quota tracking for a run and set the remaining-quota reserve."""
+    global _RATE_LIMIT_UNTIL, _RATE_REMAINING, _MIN_REMAINING, _BUDGET_EXHAUSTED
+    with _RATE_LIMIT_LOCK:
+        _RATE_LIMIT_UNTIL = 0.0
+        _RATE_REMAINING = None
+        _MIN_REMAINING = max(0, int(min_remaining))
+        _BUDGET_EXHAUSTED = False
+
+
+def api_budget_exhausted() -> bool:
+    with _RATE_LIMIT_LOCK:
+        if _BUDGET_EXHAUSTED:
+            return True
+        if _RATE_REMAINING is not None and _RATE_REMAINING <= _MIN_REMAINING:
+            return True
+        return bool(_RATE_LIMIT_UNTIL and time.time() < _RATE_LIMIT_UNTIL)
+
+
+def _record_rate_limit(resp: httpx.Response) -> None:
+    global _RATE_REMAINING, _BUDGET_EXHAUSTED
+    raw = resp.headers.get("x-ratelimit-remaining")
+    if raw is None:
+        return
+    try:
+        remaining = int(raw)
+    except ValueError:
+        return
+    with _RATE_LIMIT_LOCK:
+        _RATE_REMAINING = remaining
+        if remaining <= _MIN_REMAINING:
+            _BUDGET_EXHAUSTED = True
+
+
 def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | None:
     global _RATE_LIMIT_UNTIL
-    if _RATE_LIMIT_UNTIL and time.time() < _RATE_LIMIT_UNTIL:
+    if api_budget_exhausted():
         return None
     for attempt in range(3):
         try:
@@ -155,6 +209,7 @@ def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | 
                 time.sleep(1.0 + attempt)
                 continue
             return None
+        _record_rate_limit(resp)
         if resp.status_code in (403, 429) and attempt < 2:
             retry_after = resp.headers.get("retry-after")
             wait = min(float(retry_after), 30.0) if retry_after and retry_after.isdigit() else 2.0
@@ -163,9 +218,11 @@ def _api_get(client: httpx.Client, url: str, **kwargs: Any) -> httpx.Response | 
                 if reset and reset.isdigit():
                     remaining_s = int(reset) - int(time.time())
                     if remaining_s > 30:
-                        _RATE_LIMIT_UNTIL = float(int(reset) + 1)
+                        with _RATE_LIMIT_LOCK:
+                            _RATE_LIMIT_UNTIL = float(int(reset) + 1)
                         return resp
                     wait = max(1.0, float(remaining_s + 1))
+                return resp
             time.sleep(min(wait, 30.0))
             continue
         if resp.status_code >= 500 and attempt < 2:
@@ -248,6 +305,7 @@ def refresh_releases_for_app(
     app: dict[str, Any],
     *,
     etag_cache: dict[str, Any] | None = None,
+    state_out: dict[str, Any] | None = None,
 ) -> tuple[int, int, int]:
     """Refresh existing release assets/downloads and append newly published releases.
 
@@ -269,7 +327,15 @@ def refresh_releases_for_app(
         headers=headers,
         timeout=25.0,
     )
-    if resp is None or resp.status_code == 304 or resp.status_code != 200:
+    if resp is None:
+        if isinstance(state_out, dict) and api_budget_exhausted():
+            state_out["deferred"] = True
+        return 0, 0, 0
+    if resp.status_code == 304:
+        return 0, 0, 0
+    if resp.status_code != 200:
+        if isinstance(state_out, dict) and api_budget_exhausted():
+            state_out["deferred"] = True
         return 0, 0, 0
     if isinstance(etag_cache, dict) and resp.headers.get("etag"):
         etag_cache.setdefault(repo, {})["releasesEtag"] = resp.headers["etag"]
@@ -373,6 +439,7 @@ def task_refresh_app(
         "releases": 0,
         "assets": 0,
         "addedReleases": 0,
+        "deferred": False,
     }
     repo = github_repo_from_app(app)
     if repo:
@@ -411,13 +478,24 @@ def task_refresh_app(
             ok = False
             status = resp.status_code if resp is not None else "network"
             result["error"] = f"{repo}: {status}"
+            if api_budget_exhausted():
+                result["deferred"] = True
         if ok:
             if refresh_releases:
+                release_state: dict[str, Any] = {}
                 (
                     result["releases"],
                     result["assets"],
                     result["addedReleases"],
-                ) = refresh_releases_for_app(api_client, repo, app, etag_cache=etag_cache)
+                ) = refresh_releases_for_app(
+                    api_client,
+                    repo,
+                    app,
+                    etag_cache=etag_cache,
+                    state_out=release_state,
+                )
+                if release_state.get("deferred"):
+                    result["deferred"] = True
                 # updatedAt is the publish time of the newest release package; the repo's
                 # pushed_at is only a fallback for repositories without any release.
                 release_ts = latest_release_published_at(app)
@@ -433,6 +511,8 @@ def task_refresh_app(
         else:
             status = resp.status_code if resp is not None else "network"
             result["error"] = f"{repo}: {status}"
+            if api_budget_exhausted():
+                result["deferred"] = True
     else:
         project = gitlab_project_from_app(app)
         if project:
@@ -491,6 +571,37 @@ def write_atomic(path: Path, text: str) -> None:
         raise
 
 
+def select_refresh_apps(
+    apps: list[dict[str, Any]],
+    etag_cache: dict[str, Any] | None,
+    max_new_repos: int = 0,
+) -> tuple[list[dict[str, Any]], int]:
+    """Limit cold-start batches to repos without a cached repo ETag.
+
+    Repos that already have an ETag only send cheap conditional requests, so
+    they never consume the new-repo batch. Apps without a GitHub repo (GitLab,
+    official-site) are always selected. Apps beyond the batch are left untouched
+    and picked up by the next scheduled run.
+    """
+    selected: list[dict[str, Any]] = []
+    new_count = 0
+    skipped = 0
+    limit = max(0, int(max_new_repos))
+    cache = etag_cache if isinstance(etag_cache, dict) else {}
+    for app in apps:
+        repo = github_repo_from_app(app)
+        cached = cache.get(repo) if repo else None
+        warm = isinstance(cached, dict) and isinstance(cached.get("repoEtag"), str)
+        is_new = bool(repo) and not warm
+        if is_new and limit > 0:
+            if new_count >= limit:
+                skipped += 1
+                continue
+            new_count += 1
+        selected.append(app)
+    return selected, skipped
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Refresh repository update times and APK variant metadata")
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
@@ -509,19 +620,38 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--skip-recommendation", action="store_true", help="Do not collect README/download-growth metrics")
     parser.add_argument("--recommendation-workers", type=int, default=12)
     parser.add_argument("--recommendation-ttl-days", type=int, default=7)
+    parser.add_argument(
+        "--max-new-repos",
+        type=int,
+        default=0,
+        help="Cold-start batching: max GitHub repos without a cached ETag to refresh this run (0 = unlimited)",
+    )
+    parser.add_argument(
+        "--min-remaining",
+        type=int,
+        default=100,
+        help="Stop GitHub API work when x-ratelimit-remaining reaches this reserve",
+    )
     args = parser.parse_args(argv)
 
-    global _RATE_LIMIT_UNTIL
-    _RATE_LIMIT_UNTIL = 0.0
+    configure_api_budget(args.min_remaining)
     etag_cache = read_json(args.etag_cache, {})
     if not isinstance(etag_cache, dict):
         etag_cache = {}
 
     catalog = json.loads(args.catalog.read_text(encoding="utf-8"))
+    baseline_fingerprint = catalog_content_fingerprint(catalog)
     apps = catalog.get("apps") or []
     only_ids = {part.strip() for part in args.only_id.split(",") if part.strip()}
     if only_ids:
         apps = [app for app in apps if app.get("id") in only_ids]
+    apps, skipped_new_repos = select_refresh_apps(apps, etag_cache, args.max_new_repos)
+    if skipped_new_repos:
+        print(
+            f"[refresh] cold-start batch: skipped {skipped_new_repos} GitHub repos without ETag "
+            "(will continue next run)",
+            flush=True,
+        )
     token = os.environ.get("GITHUB_TOKEN", "").strip()
     api_headers = {
         "Accept": "application/vnd.github+json",
@@ -568,8 +698,10 @@ def main(argv: list[str] | None = None) -> int:
                         flush=True,
                     )
 
+        deferred_count = sum(1 for r in results if r.get("deferred"))
+
         # Phase 2: real APK manifest SDK levels and native ABIs via Range requests.
-        if not args.skip_variants:
+        if not args.skip_variants and deferred_count == 0:
             pending_assets = assets_needing_variant_metadata(apps)
             print(f"[variants] probing {len(pending_assets)} APK assets ...", flush=True)
             if pending_assets:
@@ -593,7 +725,9 @@ def main(argv: list[str] | None = None) -> int:
                                 flush=True,
                             )
 
-    if not args.dry_run:
+    # Only persist the ETag cache when the whole refresh completed: if the API
+    # budget cut the run short we must not advance ETags for unpublished data.
+    if not args.dry_run and deferred_count == 0:
         write_json_atomic(args.etag_cache, etag_cache)
 
     errors = [r for r in results if r.get("error")]
@@ -606,12 +740,23 @@ def main(argv: list[str] | None = None) -> int:
         print("[refresh] dry-run: nothing written", flush=True)
         return 0
 
+    if deferred_count:
+        print(
+            f"[refresh] API budget exhausted: {deferred_count} apps deferred; "
+            "keeping the existing catalog and ETag state for the next run",
+            flush=True,
+        )
+        return 0
+
     # Prune using fresh live download counts only after a full (non-debug) refresh.
+    # Always operate on the full catalog, never the cold-start refresh batch:
+    # repos skipped by --max-new-repos must stay in the published catalog.
     if not only_ids:
-        pruned = [app for app in apps if app_below_min_downloads(app)]
+        catalog_apps = catalog.get("apps") or []
+        pruned = [app for app in catalog_apps if app_below_min_downloads(app)]
         if pruned:
-            apps = [app for app in apps if not app_below_min_downloads(app)]
-            catalog["apps"] = apps
+            catalog_apps = [app for app in catalog_apps if not app_below_min_downloads(app)]
+            catalog["apps"] = catalog_apps
             print(
                 f"[refresh] pruned {len(pruned)} apps below {MIN_DOWNLOADS} downloads",
                 flush=True,
@@ -641,10 +786,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"  - {item}", flush=True)
 
     # Apps without any downloadable APK asset are never published.
-    undownloadable = [app for app in apps if not has_downloadable_apk(app)]
+    catalog_apps = catalog.get("apps") or []
+    undownloadable = [app for app in catalog_apps if not has_downloadable_apk(app)]
     if undownloadable:
-        apps = [app for app in apps if has_downloadable_apk(app)]
-        catalog["apps"] = apps
+        catalog["apps"] = [app for app in catalog_apps if has_downloadable_apk(app)]
         print(
             f"[refresh] pruned {len(undownloadable)} apps without downloadable APK",
             flush=True,
@@ -688,6 +833,9 @@ def main(argv: list[str] | None = None) -> int:
     catalog["generatedAt"] = now_iso
     # Recommendation ordering lives in the catalog builder, never in the client.
     apply_home_feed(catalog, int(now.timestamp() * 1000), metrics=metrics)
+    if catalog_content_fingerprint(catalog) == baseline_fingerprint:
+        print("[refresh] no meaningful content changes; catalogVersion not bumped", flush=True)
+        return 0
     catalog["contentHash"] = compute_content_hash(catalog)
     try:
         CatalogValidator().validate(catalog)
