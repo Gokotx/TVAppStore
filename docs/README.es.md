@@ -3,7 +3,7 @@
 <p align="center"><a href="screenshots/en/home.jpg"><img src="screenshots/en/home.jpg" width="100%" alt="Inicio de TVAppStore: carrusel destacado y filas de apps"></a></p>
 
 <p align="center">
-  <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/versión-0.1.1-0969da?style=flat" alt="Versión 0.1.1"></a>
+  <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/versión-0.1.2-0969da?style=flat" alt="Versión 0.1.2"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="Licencia GPL-3.0"></a>
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="Compatible con Android 8.0+"></a>
