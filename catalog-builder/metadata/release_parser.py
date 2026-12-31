@@ -4,6 +4,7 @@ import re
 from typing import Any
 
 from storage.models import ApkAsset, AssetSourceType, ReleaseInfo
+from version_utils import release_version_name
 
 _ABI_HINTS: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"(arm64[-_]v8a|aarch64|arm64)", re.I), "arm64-v8a"),
@@ -27,7 +28,9 @@ def parse_github_release(raw_release: dict[str, Any]) -> ReleaseInfo | None:
     tag = raw_release.get("tag_name") or raw_release.get("name")
     if not tag:
         return None
-    version_name = str(tag).lstrip("vV").strip() or str(tag)
+    version_name = release_version_name(tag)
+    if not version_name:
+        return None
     assets: list[ApkAsset] = []
     for item in raw_release.get("assets") or []:
         fname = str(item.get("name") or "")

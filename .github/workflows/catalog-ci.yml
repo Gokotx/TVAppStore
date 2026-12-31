@@ -44,7 +44,7 @@ jobs:
         working-directory: catalog-builder
         run: python -m unittest discover -s tests -q
 
-      - name: Validate bootstrap catalog schema
+      - name: Validate bootstrap catalog schema and version rules
         working-directory: catalog-builder
         run: |
-          python -c "import json; from pathlib import Path; from generator.validator import CatalogValidator; CatalogValidator().validate(json.loads(Path('../android-app/app/src/main/assets/bootstrap_catalog.json').read_text(encoding='utf-8'))); print('Schema OK')"
+          python -c "import json; from pathlib import Path; from catalog_guard import validate_publish_candidate; catalog=json.loads(Path('../android-app/app/src/main/assets/bootstrap_catalog.json').read_text(encoding='utf-8')); issues=validate_publish_candidate(catalog, None, validate_schema=True); assert not issues, issues; print('Catalog schema and version validation OK')"

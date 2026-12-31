@@ -7,6 +7,7 @@ import sys
 import threading
 import unittest
 import zipfile
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -20,12 +21,22 @@ from refresh_catalog import (  # noqa: E402
     apply_variant_metadata,
     assets_needing_variant_metadata,
     build_release_assets,
+    filter_assets_by_package,
     github_repo_from_app,
     gitlab_latest_commit_timestamp,
     gitlab_project_from_app,
     match_live_release,
     normalize_timestamp,
+    release_version_name,
     task_refresh_app,
+)
+from version_utils import (
+    clean_version_name,
+    latest_release_version_name,
+    normalize_catalog_versions,
+    normalize_version_name,
+    packages_match,
+    release_version_name as shared_release_version_name,
 )
 
 NO_ENTRY = 0xFFFFFFFF
@@ -284,6 +295,126 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         self.assertEqual(assets[1]["downloadCount"], 0)
         self.assertIsNone(assets[2]["downloadCount"])
 
+    def test_version_display_strips_non_version_labels(self) -> None:
+        self.assertEqual(clean_version_name("android-tv-v0.7.40"), "0.7.40")
+        self.assertEqual(clean_version_name("release-v1.8.1"), "1.8.1")
+        self.assertEqual(clean_version_name("tv-1.0.0.apk"), "1.0.0")
+        self.assertEqual(clean_version_name("5.0-662"), "5.0-662")
+        self.assertEqual(clean_version_name("2026.12.27-1047"), "2026.12.27-1047")
+        self.assertEqual(clean_version_name("1.3.5+0"), "1.3.5+0")
+        self.assertEqual(clean_version_name("develop"), None)
+        self.assertEqual(clean_version_name("12.0.0~beta104-lite"), "12.0.0-beta104-lite")
+        self.assertTrue(packages_match("app.halotv.launcher", "app.halotv.launcher.lite"))
+        self.assertTrue(packages_match("com.raulshma.jellyplay.tv", "com.raulshma.jellyplay.tv.beta"))
+        self.assertFalse(packages_match("app.halotv.launcher", "app.halotv.assistant"))
+        self.assertFalse(packages_match("org.mz.mzdkplayer", "org.mz.mzdkplayer.phone"))
+        self.assertFalse(packages_match("com.onefilm.android.tv", "com.onefilm.android.tv.mobile"))
+        self.assertFalse(packages_match("co.tbrkr.herald", "co.tbrkr.herald.remote"))
+        self.assertFalse(packages_match("io.yash.meetube.tv", "io.yash.meetube.tv.meetune"))
+        self.assertFalse(packages_match("com.knikt.apllauncher", "com.knikt.apllauncher.homebutton"))
+
+    def test_shared_release_version_prefers_manifest_and_highest_version_code(self) -> None:
+        metas = [
+            {"versionName": "beta_146", "versionCode": 146},
+            {"versionName": "beta_150", "versionCode": 150},
+            {"versionName": "develop", "versionCode": 999},
+        ]
+        self.assertEqual(shared_release_version_name("beta", metas), "beta_150")
+        self.assertEqual(shared_release_version_name("android-tv-v0.7.40", []), "0.7.40")
+        self.assertIsNone(shared_release_version_name("nightly", []))
+        self.assertEqual(normalize_version_name("beta_150"), "beta_150")
+        self.assertEqual(normalize_version_name("v6.0-halo"), "6.0-halo")
+        self.assertIsNone(normalize_version_name("stable"))
+
+    def test_normalize_catalog_versions_cleans_releases_and_syncs_app_version(self) -> None:
+        catalog = {
+            "apps": [
+                {
+                    "id": "a",
+                    "versionName": "old",
+                    "releases": [
+                        {"versionName": "v2.0", "publishedAt": "2026-12-01T00:00:00Z"},
+                        {"versionName": "beta_150", "publishedAt": "2026-12-20T00:00:00Z"},
+                    ],
+                }
+            ]
+        }
+        self.assertTrue(normalize_catalog_versions(catalog))
+        app = catalog["apps"][0]
+        self.assertEqual([r["versionName"] for r in app["releases"]], ["2.0", "beta_150"])
+        self.assertEqual(app["versionName"], "beta_150")
+        self.assertEqual(latest_release_version_name(app), "beta_150")
+        self.assertFalse(normalize_catalog_versions(catalog))
+
+    def test_filter_assets_by_package_drops_other_package_assets(self) -> None:
+        assets = [
+            {"url": "https://dl/assistant.apk", "fileName": "HaloTV-Mobile-Assistant-4.0.apk", "sourceType": "github_release"},
+            {"url": "https://dl/tv.apk", "fileName": "HaloTV-6.0-standard.apk", "sourceType": "github_release"},
+        ]
+        metas = {
+            "https://dl/assistant.apk": {"packageName": "app.halotv.assistant", "versionName": "4.0"},
+            "https://dl/tv.apk": {
+                "packageName": "app.halotv.launcher",
+                "versionName": "6.0",
+                "minSdk": 21,
+                "targetSdk": 34,
+                "abis": ["arm64-v8a"],
+            },
+        }
+        with mock.patch(
+            "refresh_catalog.read_remote_apk_metadata",
+            side_effect=lambda url, client, include_manifest=False: metas.get(url),
+        ):
+            kept, probed = filter_assets_by_package(assets, "app.halotv.launcher", object())
+        self.assertEqual([a["fileName"] for a in kept], ["HaloTV-6.0-standard.apk"])
+        self.assertEqual(kept[0]["minSdk"], 21)
+        self.assertEqual(release_version_name("v6.0-halo", probed), "6.0")
+
+    def test_refresh_app_skips_release_from_another_package(self) -> None:
+        def handler(request: httpx.Request) -> httpx.Response:
+            if request.url.path == "/repos/example/demo":
+                return httpx.Response(200, json={"pushed_at": "2026-12-31T08:00:00Z"})
+            if request.url.path == "/repos/example/demo/releases":
+                return httpx.Response(
+                    200,
+                    json=[
+                        {
+                            "tag_name": "assistant-v4.0",
+                            "html_url": "https://github.com/example/demo/releases/tag/assistant-v4.0",
+                            "published_at": "2026-12-31T07:50:40Z",
+                            "assets": [{"name": "assistant.apk", "browser_download_url": "https://dl/assistant.apk", "size": 10, "download_count": 220}],
+                        },
+                        {
+                            "tag_name": "v6.0-halo",
+                            "html_url": "https://github.com/example/demo/releases/tag/v6.0-halo",
+                            "published_at": "2026-12-31T07:35:19Z",
+                            "assets": [
+                                {"name": "tv.apk", "browser_download_url": "https://dl/tv.apk", "size": 12, "download_count": 30},
+                                {"name": "tv-lite.apk", "browser_download_url": "https://dl/tv-lite.apk", "size": 9, "download_count": 20},
+                            ],
+                        },
+                    ],
+                )
+            return httpx.Response(404)
+
+        metas = {
+            "https://dl/assistant.apk": {"packageName": "app.halotv.assistant", "versionName": "4.0"},
+            "https://dl/tv.apk": {"packageName": "app.halotv.launcher", "versionName": "6.0"},
+            "https://dl/tv-lite.apk": {"packageName": "app.halotv.launcher.lite", "versionName": "6.0"},
+        }
+        app = _app(packageName="app.halotv.launcher", versionName="5.4")
+        with httpx.Client(transport=httpx.MockTransport(handler)) as client, mock.patch(
+            "refresh_catalog.read_remote_apk_metadata",
+            side_effect=lambda url, c, include_manifest=False: metas.get(url),
+        ):
+            result = task_refresh_app(app, client, refresh_releases=True, manifest_client=object())
+        self.assertIsNone(result["error"])
+        self.assertEqual([r["versionName"] for r in app["releases"]], ["6.0"])
+        self.assertEqual([a["fileName"] for a in app["releases"][0]["assets"]], ["tv.apk", "tv-lite.apk"])
+        self.assertEqual(app["popularity"]["downloads"], 50)
+        self.assertEqual(app["versionName"], "6.0")
+        self.assertEqual(app["updatedAt"], "2026-12-31T07:35:19Z")
+
     def test_match_live_release_by_url_or_tag(self) -> None:
         live = [
             {"html_url": "https://github.com/example/demo/releases/tag/v2", "tag_name": "v2", "assets": []},
@@ -402,6 +533,8 @@ class TestRefreshCatalogHelpers(unittest.TestCase):
         self.assertEqual(result["addedReleases"], 1)
         # v1 is older than the newest known release and must not be backfilled.
         self.assertEqual([r["versionName"] for r in app["releases"]], ["3", "2.0"])
+        # The app-level version records the newest release during refresh.
+        self.assertEqual(app["versionName"], "3")
         self.assertEqual(app["releases"][0]["publishedAt"], "2026-12-20T10:00:00Z")
         self.assertEqual(len(app["releases"][0]["assets"]), 1)
         self.assertEqual([a["downloadCount"] for a in app["releases"][1]["assets"]], [120, 30])

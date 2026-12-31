@@ -687,8 +687,8 @@ fun AppDetailScreen(
                     )
                     VerticalHairline()
                     StatRibbonItem(
-                        label = strings.statLicense,
-                        value = app.license ?: strings.statUndeclared,
+                        label = strings.statVersion,
+                        value = app.versionName ?: strings.statNoRelease,
                         sub = sourcesLabel,
                         modifier = Modifier.weight(1f),
                     )

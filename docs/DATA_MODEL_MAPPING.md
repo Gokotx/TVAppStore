@@ -23,6 +23,7 @@
 | `AppEntry` | `media` | `media: MediaAssets` | `val media: MediaAssets` |
 | `AppEntry` | `popularity` | `popularity: PopularityInfo` | `val popularity: PopularityInfo` |
 | `AppEntry` | `featured` | `featured: bool` | `val featured: Boolean` |
+| `AppEntry` | `versionName` | `version_name: str \| None` | `val versionName: String?` |
 | `AppEntry` | `updatedAt` | `updated_at: datetime \| None` | `val updatedAt: String?` |
 | `ApkAsset` | `sha256` | `sha256: str \| None`（仅官方/可信来源提供） | `val sha256: String?` |
 | `ApkAsset` | `localSha256` | `local_sha256: str \| None`（本地计算指纹，非可信校验） | `val localSha256: String?` |

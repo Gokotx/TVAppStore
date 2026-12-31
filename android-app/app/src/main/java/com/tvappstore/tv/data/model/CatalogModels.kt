@@ -194,6 +194,7 @@ data class AppEntry(
     val website: String? = null,
     val repository: String? = null,
     val license: String? = null,
+    val versionName: String? = null,
     val categories: List<CategoryAssignment> = emptyList(),
     val tags: List<String> = emptyList(),
     val permissions: List<String> = emptyList(),

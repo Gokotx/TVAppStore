@@ -384,6 +384,7 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
         "website": web_url,
         "repository": repo_url,
         "license": license_id,
+        "versionName": releases[0].get("versionName") if releases else None,
         "categories": [{"id": cat_id, "confidence": 0.85, "isPrimary": True, "source": "rule"}],
         "tags": list(dict.fromkeys([c for c in fdroid_cats[:3] if isinstance(c, str)])),
         "permissions": uses_perms,

@@ -189,6 +189,7 @@ class AppEntry(CamelModel):
     website: str | None = None
     repository: str | None = None
     license: str | None = None
+    version_name: str | None = None
     categories: list[CategoryAssignment] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
     pinyin: str = ""

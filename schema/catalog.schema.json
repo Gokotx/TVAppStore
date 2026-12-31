@@ -350,6 +350,7 @@
         "website": { "type": ["string", "null"], "format": "uri" },
         "repository": { "type": ["string", "null"], "format": "uri" },
         "license": { "type": ["string", "null"] },
+        "versionName": { "type": ["string", "null"] },
         "categories": {
           "type": "array",
           "items": { "$ref": "#/$defs/categoryAssignment" }

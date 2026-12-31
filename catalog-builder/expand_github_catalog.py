@@ -66,6 +66,11 @@ from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
 from catalog_guard import catalog_content_fingerprint  # noqa: E402
+from version_utils import (  # noqa: E402
+    normalize_catalog_versions,
+    packages_match,
+    release_version_name,
+)
 
 MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
@@ -568,7 +573,13 @@ def _iso_timestamp(value: Any) -> str:
     return parsed.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any]]:
+def fetch_github_releases(
+    client: httpx.Client,
+    repo: str,
+    *,
+    manifest_client: httpx.Client | None = None,
+    expected_package: str | None = None,
+) -> list[dict[str, Any]]:
     """Fetch the newest APK-bearing releases (up to 10), newest first.
 
     GitHub returns releases in creation order, which is not always the publish order (a
@@ -596,11 +607,12 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
         if not isinstance(rel, dict) or rel.get("draft"):
             continue
         apk_assets: list[dict[str, Any]] = []
+        asset_metas: dict[str, dict[str, Any]] = {}
         for a in rel.get("assets") or []:
             fname = a.get("name") or ""
             if not fname.lower().endswith(".apk"):
                 continue
-            apk_assets.append({
+            asset = {
                 "url": a.get("browser_download_url"),
                 "fileName": fname,
                 "sizeBytes": a.get("size"),
@@ -614,16 +626,42 @@ def fetch_github_releases(client: httpx.Client, repo: str) -> list[dict[str, Any
                 "isSplitApk": False,
                 "hasTvBanner": None,
                 "sourceType": "github_release",
-            })
+            }
+            if manifest_client is not None and expected_package and asset.get("url"):
+                try:
+                    meta = read_remote_apk_metadata(
+                        str(asset["url"]), manifest_client, include_manifest=True
+                    )
+                except Exception:  # noqa: BLE001 - unreadable asset is not trusted
+                    meta = None
+                if not meta or not packages_match(expected_package, meta.get("packageName")):
+                    continue
+                if meta.get("minSdk") is not None:
+                    asset["minSdk"] = meta["minSdk"]
+                if meta.get("targetSdk") is not None:
+                    asset["targetSdk"] = meta["targetSdk"]
+                if meta.get("abis"):
+                    asset["abis"] = meta["abis"]
+                if asset.get("url"):
+                    asset_metas[str(asset["url"])] = meta
+            apk_assets.append(asset)
         if not apk_assets:
             continue
         tv_assets = [a for a in apk_assets if TV_APK_RE.search(a["fileName"] or "")]
         if tv_assets:
             apk_assets = tv_assets
         tag = rel.get("tag_name") or ""
+        kept_metas = [
+            asset_metas[str(a["url"])]
+            for a in apk_assets
+            if str(a.get("url")) in asset_metas
+        ]
+        version_name = release_version_name(tag, kept_metas)
+        if not version_name:
+            continue
         body = (rel.get("body") or "").strip()
         releases.append({
-            "versionName": tag.lstrip("vV") or tag or "1.0",
+            "versionName": version_name,
             "versionCode": None,
             "publishedAt": _iso_timestamp(rel.get("published_at")) or rel.get("published_at"),
             "changelog": body[:1200] if body else None,
@@ -921,7 +959,12 @@ def main() -> int:
             skipped_dup += 1
             continue
 
-        releases = fetch_github_releases(api_client, repo)
+        releases = fetch_github_releases(
+            api_client,
+            repo,
+            manifest_client=raw_client,
+            expected_package=pkg,
+        )
         if not releases:
             skipped_no_apk += 1
             continue
@@ -985,6 +1028,7 @@ def main() -> int:
             "website": (cand.get("url") or f"https://github.com/{repo}"),
             "repository": cand.get("url") or f"https://github.com/{repo}",
             "license": license_id,
+            "versionName": releases[0].get("versionName") if releases else None,
             "categories": [{"id": cat_id, "confidence": 0.85, "isPrimary": True, "source": "rule"}],
             "tags": topics,
             "permissions": perms,
@@ -1044,7 +1088,10 @@ def main() -> int:
     if added:
         apps.extend(added)
         catalog["apps"] = apps
-    if not pruned and not added:
+    version_changed = normalize_catalog_versions(catalog)
+    if version_changed:
+        print("[expand] normalized release/app versions", flush=True)
+    if not pruned and not added and not version_changed:
         print("[expand] no catalog changes", flush=True)
         return 0
     apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))

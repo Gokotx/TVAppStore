@@ -73,6 +73,7 @@ def _merge_pair(base: AppEntry, incoming: AppEntry) -> AppEntry:
             "website": base.website or incoming.website,
             "repository": base.repository or incoming.repository,
             "license": base.license or incoming.license,
+            "version_name": base.version_name or incoming.version_name,
             "tags": merged_tags,
             "sources": merged_sources,
             "releases": merged_releases,

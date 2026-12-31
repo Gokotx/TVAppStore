@@ -16,6 +16,7 @@ from download_stats import MIN_DOWNLOADS, app_below_min_downloads
 from generator.catalog_generator import compute_content_hash
 from generator.validator import CatalogValidator
 from home_feed import has_downloadable_apk
+from version_utils import latest_release_version_name, normalize_version_name
 
 # Packages explicitly excluded by editorial policy (e.g. discontinued apps).
 EXCLUDED_PACKAGES = frozenset({"com.ixigua.android.tv.bestv"})
@@ -76,6 +77,17 @@ def prune_legacy_baseline_apps(
     ]
     cleaned["apps"] = kept
     return cleaned, len(apps) - len(kept)
+
+
+def _version_issue(value: Any) -> str | None:
+    if not isinstance(value, str) or not value.strip():
+        return "missing versionName"
+    normalized = normalize_version_name(value)
+    if normalized is None:
+        return f"invalid versionName {value!r}"
+    if normalized != value:
+        return f"versionName is not normalized: {value!r} (expected {normalized!r})"
+    return None
 
 
 def validate_publish_candidate(
@@ -139,15 +151,32 @@ def validate_publish_candidate(
             issues.append(f"{app_id}: excluded package {package}")
         if not has_downloadable_apk(app):
             issues.append(f"{app_id}: no downloadable APK asset")
-        for release in app.get("releases") or []:
-            if not isinstance(release, dict):
-                continue
+        releases = [rel for rel in (app.get("releases") or []) if isinstance(rel, dict)]
+        for release in releases:
+            release_issue = _version_issue(release.get("versionName"))
+            if release_issue:
+                issues.append(f"{app_id}: release {release_issue}")
             for asset in release.get("assets") or []:
                 if not isinstance(asset, dict):
                     continue
                 url = asset.get("url")
                 if url and not str(url).startswith("https://"):
                     issues.append(f"{app_id}: non-HTTPS asset URL {str(url)[:120]}")
+        app_version = app.get("versionName")
+        if releases:
+            app_issue = _version_issue(app_version)
+            if app_issue:
+                issues.append(f"{app_id}: app {app_issue}")
+            newest_version = latest_release_version_name(app)
+            if newest_version is not None and app_version != newest_version:
+                issues.append(
+                    f"{app_id}: app versionName {app_version!r} does not match "
+                    f"newest release {newest_version!r}"
+                )
+        elif app_version is not None:
+            app_issue = _version_issue(app_version)
+            if app_issue:
+                issues.append(f"{app_id}: app {app_issue}")
         for source in app.get("sources") or []:
             if not isinstance(source, dict):
                 continue

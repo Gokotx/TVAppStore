@@ -34,6 +34,7 @@ def _app(app_id: str = "demo", *, package: str = "com.example.tv", asset_url: st
         "id": app_id,
         "packageName": package,
         "name": app_id,
+        "versionName": "1.0",
         "releases": [
             {
                 "versionName": "1.0",
@@ -125,6 +126,37 @@ class TestPublishGuard(unittest.TestCase):
         no_apk["apps"][0]["releases"] = []
         _hash(no_apk)
         self.assertTrue(any("downloadable APK" in i for i in validate_publish_candidate(no_apk, baseline, validate_schema=False)))
+
+    def test_rejects_invalid_or_out_of_sync_versions(self) -> None:
+        baseline = _catalog(5, [_app()])
+
+        missing_app = _catalog(6, [_app()])
+        del missing_app["apps"][0]["versionName"]
+        _hash(missing_app)
+        self.assertTrue(any("missing versionName" in i for i in validate_publish_candidate(missing_app, baseline, validate_schema=False)))
+
+        bad_release = _catalog(6, [_app()])
+        bad_release["apps"][0]["releases"][0]["versionName"] = "develop"
+        _hash(bad_release)
+        self.assertTrue(any("invalid versionName" in i for i in validate_publish_candidate(bad_release, baseline, validate_schema=False)))
+
+        unnormalized = _catalog(6, [_app()])
+        unnormalized["apps"][0]["versionName"] = "v1.0"
+        unnormalized["apps"][0]["releases"][0]["versionName"] = "v1.0"
+        _hash(unnormalized)
+        issues = validate_publish_candidate(unnormalized, baseline, validate_schema=False)
+        self.assertTrue(any("not normalized" in i for i in issues))
+
+        mismatch = _catalog(6, [_app()])
+        mismatch["apps"][0]["releases"][0]["versionName"] = "2.0"
+        _hash(mismatch)
+        self.assertTrue(any("does not match newest release" in i for i in validate_publish_candidate(mismatch, baseline, validate_schema=False)))
+
+        native = _catalog(6, [_app()])
+        native["apps"][0]["versionName"] = "beta_150"
+        native["apps"][0]["releases"][0]["versionName"] = "beta_150"
+        _hash(native)
+        self.assertEqual(validate_publish_candidate(native, baseline, validate_schema=False), [])
 
     def test_rejects_suspicious_app_count_drop(self) -> None:
         baseline = _catalog(5, [_app(f"a{i}") for i in range(10)])

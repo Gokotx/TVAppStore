@@ -22,6 +22,12 @@ import httpx
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from download_stats import app_download_total, normalize_download_count  # noqa: E402
+from apk_remote import read_remote_apk_metadata  # noqa: E402
+from version_utils import (  # noqa: E402
+    normalize_catalog_versions,
+    packages_match,
+    release_version_name,
+)
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
@@ -377,11 +383,12 @@ def main() -> int:
                         if not isinstance(rel, dict) or rel.get("draft"):
                             continue
                         apk_assets: list[dict[str, Any]] = []
+                        asset_metas: dict[str, dict[str, Any]] = {}
                         for a in rel.get("assets") or []:
                             fname = a.get("name") or ""
                             if not fname.lower().endswith(".apk"):
                                 continue
-                            apk_assets.append({
+                            asset = {
                                 "url": a.get("browser_download_url"),
                                 "fileName": fname,
                                 "sizeBytes": a.get("size"),
@@ -395,12 +402,40 @@ def main() -> int:
                                 "isSplitApk": False,
                                 "hasTvBanner": None,
                                 "sourceType": "github_release",
-                            })
+                            }
+                            if asset.get("url"):
+                                try:
+                                    meta = read_remote_apk_metadata(
+                                        str(asset["url"]), client, include_manifest=True
+                                    )
+                                except Exception:  # noqa: BLE001
+                                    meta = None
+                                if not meta or not packages_match(spec["packageName"], meta.get("packageName")):
+                                    continue
+                                if meta.get("minSdk") is not None:
+                                    asset["minSdk"] = meta["minSdk"]
+                                if meta.get("targetSdk") is not None:
+                                    asset["targetSdk"] = meta["targetSdk"]
+                                if meta.get("abis"):
+                                    asset["abis"] = meta["abis"]
+                                if asset.get("url"):
+                                    asset_metas[str(asset["url"])] = meta
+                            else:
+                                continue
+                            apk_assets.append(asset)
                         if not rel.get("tag_name") or not apk_assets:
+                            continue
+                        kept_metas = [
+                            asset_metas[str(a["url"])]
+                            for a in apk_assets
+                            if str(a.get("url")) in asset_metas
+                        ]
+                        version_name = release_version_name(rel["tag_name"], kept_metas)
+                        if not version_name:
                             continue
                         body = (rel.get("body") or "").strip()
                         releases.append({
-                            "versionName": rel["tag_name"].lstrip("vV") or rel["tag_name"],
+                            "versionName": version_name,
                             "versionCode": None,
                             "publishedAt": rel.get("published_at"),
                             "changelog": body[:1200] if body else None,
@@ -482,6 +517,7 @@ def main() -> int:
                 "website": website,
                 "repository": repo.get("html_url"),
                 "license": spdx,
+                "versionName": releases[0].get("versionName") if releases else None,
                 "categories": [
                     {
                         "id": spec["category"],
@@ -556,6 +592,8 @@ def main() -> int:
         "apps": apps,
     }
 
+    if normalize_catalog_versions(payload):
+        print("[fetch] normalized release/app versions", flush=True)
     apply_home_feed(payload, int(datetime.now(timezone.utc).timestamp() * 1000))
     payload["contentHash"] = compute_content_hash(payload)
 

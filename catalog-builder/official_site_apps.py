@@ -45,6 +45,7 @@ from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
 from media import check_image  # noqa: E402
+from version_utils import normalize_catalog_versions, normalize_manifest_version  # noqa: E402
 
 ROOT = BUILDER_DIR.parent
 DEFAULT_CONFIG = BUILDER_DIR / "config" / "official_sites.yaml"
@@ -838,9 +839,9 @@ def probe_variants(
         if not (tv["hasLeanbackFeature"] or tv["touchscreenNotRequired"] or tv["hasTelevisionFeature"] or tv["hasBanner"]):
             rejected.append(f"{url}: missing TV feature/touchscreen/banner evidence")
             continue
-        version_name = str(meta.get("versionName") or "").strip()
+        version_name = normalize_manifest_version(meta.get("versionName"))
         if not version_name:
-            rejected.append(f"{url}: manifest versionName missing")
+            rejected.append(f"{url}: manifest versionName missing or invalid")
             continue
         raw_code = meta.get("versionCode")
         version_code = int(raw_code) if isinstance(raw_code, int) and not isinstance(raw_code, bool) else None
@@ -1070,6 +1071,7 @@ def build_app_entry(
         "website": site.get("website") or page_url,
         "repository": site.get("repository"),
         "license": site.get("license"),
+        "versionName": release.get("versionName"),
         "categories": category_assignments,
         "tags": _as_list(site.get("tags")),
         "permissions": permissions,
@@ -1488,6 +1490,7 @@ def main(argv: list[str] | None = None) -> int:
         now = datetime.now(timezone.utc)
         catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
         catalog["generatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+        normalize_catalog_versions(catalog)
         apply_home_feed(catalog, int(now.timestamp() * 1000))
         catalog["contentHash"] = compute_content_hash(catalog)
         try:

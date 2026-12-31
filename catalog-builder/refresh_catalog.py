@@ -58,6 +58,12 @@ from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed, has_downloadable_apk  # noqa: E402
+from version_utils import (  # noqa: E402
+    latest_release_version_name,
+    normalize_catalog_versions,
+    packages_match,
+    release_version_name,
+)
 from official_site_apps import (  # noqa: E402
     DEFAULT_REPORT_JSON,
     DEFAULT_REPORT_MD,
@@ -268,6 +274,59 @@ def build_release_assets(
     return assets
 
 
+def probe_asset_manifest(
+    asset: dict[str, Any],
+    manifest_client: httpx.Client | None,
+    probe_cache: dict[str, dict[str, Any] | None] | None = None,
+) -> dict[str, Any] | None:
+    """Read real manifest declarations for an APK asset via HTTP Range requests."""
+    if manifest_client is None:
+        return None
+    url = asset.get("url")
+    if not isinstance(url, str) or not url:
+        return None
+    if probe_cache is not None and url in probe_cache:
+        return probe_cache[url]
+    try:
+        meta = read_remote_apk_metadata(url, manifest_client, include_manifest=True)
+    except Exception:  # noqa: BLE001 - a probe failure must not abort refresh
+        meta = None
+    if probe_cache is not None:
+        probe_cache[url] = meta
+    return meta
+
+
+def filter_assets_by_package(
+    assets: list[dict[str, Any]],
+    expected_package: str | None,
+    manifest_client: httpx.Client | None,
+    *,
+    probe_cache: dict[str, dict[str, Any] | None] | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Keep only APK assets whose real manifest package belongs to the app.
+
+    When no manifest client is supplied (unit tests or metadata-only paths),
+    assets are returned unchanged so existing behaviour is preserved. In a
+    real refresh every new asset must be verified: an unreadable APK or a
+    package mismatch is excluded so mixed repos (TV + phone assistant, TV +
+    server, etc.) cannot leak another app's release into this catalog entry.
+    """
+    if manifest_client is None or not expected_package:
+        return list(assets), {}
+    kept: list[dict[str, Any]] = []
+    metas: dict[str, dict[str, Any]] = {}
+    for asset in assets:
+        meta = probe_asset_manifest(asset, manifest_client, probe_cache)
+        if not meta or not packages_match(expected_package, meta.get("packageName")):
+            continue
+        kept.append(asset)
+        url = asset.get("url")
+        if isinstance(url, str):
+            metas[url] = meta
+        apply_variant_metadata(asset, meta)
+    return kept, metas
+
+
 def match_live_release(existing: dict[str, Any], live_releases: list[dict[str, Any]]) -> dict[str, Any] | None:
     release_url = existing.get("releaseUrl")
     if release_url:
@@ -306,6 +365,7 @@ def refresh_releases_for_app(
     *,
     etag_cache: dict[str, Any] | None = None,
     state_out: dict[str, Any] | None = None,
+    manifest_client: httpx.Client | None = None,
 ) -> tuple[int, int, int]:
     """Refresh existing release assets/downloads and append newly published releases.
 
@@ -354,6 +414,8 @@ def refresh_releases_for_app(
     refreshed_releases = 0
     refreshed_assets = 0
     added_releases = 0
+    probe_cache: dict[str, dict[str, Any] | None] = {}
+    expected_package = app.get("packageName")
     for existing in releases:
         # Only GitHub-backed releases are replaced; leave F-Droid assets untouched.
         assets = existing.get("assets") or []
@@ -365,7 +427,26 @@ def refresh_releases_for_app(
         new_assets = build_release_assets(live, assets)
         if not new_assets:
             continue
+        old_urls = {a.get("url") for a in assets if a.get("url")}
+        fresh_assets = [a for a in new_assets if a.get("url") not in old_urls]
+        fresh_metas: dict[str, dict[str, Any]] = {}
+        if fresh_assets and manifest_client is not None and expected_package:
+            kept_fresh, fresh_metas = filter_assets_by_package(
+                fresh_assets, expected_package, manifest_client, probe_cache=probe_cache
+            )
+            kept_urls = {a.get("url") for a in kept_fresh}
+            new_assets = [
+                a for a in new_assets
+                if a.get("url") in old_urls or a.get("url") in kept_urls
+            ]
+            if not new_assets:
+                continue
         existing["assets"] = new_assets
+        if fresh_metas:
+            live_tag = live.get("tag_name")
+            version = release_version_name(live_tag, fresh_metas)
+            if version:
+                existing["versionName"] = version
         live_published = normalize_timestamp(live.get("published_at"))
         if live_published:
             existing["publishedAt"] = live_published
@@ -399,9 +480,24 @@ def refresh_releases_for_app(
         new_assets = build_release_assets(live, [])
         if not new_assets:
             continue
+        # New releases must belong to this app. A repo may publish its TV app
+        # and a phone assistant/server/watch app from the same Releases page.
+        if manifest_client is not None and expected_package:
+            new_assets, metas = filter_assets_by_package(
+                new_assets, expected_package, manifest_client, probe_cache=probe_cache
+            )
+            if not new_assets:
+                continue
+        else:
+            metas = {}
+        version_name = release_version_name(tag, metas)
+        if not version_name:
+            # No clean version from manifest or tag: leave the release for the
+            # next run instead of publishing a label like "beta" or "release".
+            continue
         body = (live.get("body") or "").strip()
         releases.append({
-            "versionName": tag.lstrip("vV") or tag or "release",
+            "versionName": version_name,
             "versionCode": None,
             "publishedAt": live_published,
             "changelog": body[:1200] if body else None,
@@ -419,6 +515,9 @@ def refresh_releases_for_app(
     if refreshed_releases or added_releases:
         _sort_releases_newest_first(releases)
         apply_download_total(app)
+    version_name = latest_release_version_name(app)
+    if version_name:
+        app["versionName"] = version_name
     return refreshed_releases, refreshed_assets, added_releases
 
 
@@ -428,6 +527,7 @@ def task_refresh_app(
     *,
     refresh_releases: bool,
     etag_cache: dict[str, Any] | None = None,
+    manifest_client: httpx.Client | None = None,
 ) -> dict[str, Any]:
     result = {
         "id": app.get("id"),
@@ -493,6 +593,7 @@ def task_refresh_app(
                     app,
                     etag_cache=etag_cache,
                     state_out=release_state,
+                    manifest_client=manifest_client,
                 )
                 if release_state.get("deferred"):
                     result["deferred"] = True
@@ -680,6 +781,7 @@ def main(argv: list[str] | None = None) -> int:
                     api_client,
                     refresh_releases=not args.skip_releases,
                     etag_cache=etag_cache,
+                    manifest_client=raw_client,
                 )
                 for app in apps
             ]
@@ -827,6 +929,9 @@ def main(argv: list[str] | None = None) -> int:
             flush=True,
         )
 
+    version_changed = normalize_catalog_versions(catalog)
+    if version_changed:
+        print("[refresh] normalized release/app versions", flush=True)
     now = datetime.now(timezone.utc)
     now_iso = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
