@@ -76,6 +76,13 @@ from recommendation_metrics import (  # noqa: E402
     read_json,
     write_json_atomic,
 )
+from metadata_refresh import (  # noqa: E402
+    METADATA_REFRESH_VERSION,
+    apply_repo_metadata,
+    latest_release_asset_url,
+    now_iso as metadata_now_iso,
+    refresh_app_metadata_content,
+)
 
 GITHUB_REPO_RE = re.compile(r"github\.com[/:]([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)", re.IGNORECASE)
 GITLAB_REPO_RE = re.compile(r"gitlab\.com/([A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)", re.IGNORECASE)
@@ -533,8 +540,12 @@ def task_refresh_app(
         "id": app.get("id"),
         "repo": None,
         "defaultBranch": None,
+        "pushedAt": None,
         "notModified": False,
         "updated": False,
+        "metadataChanged": False,
+        "needsContent": False,
+        "needsPermissions": False,
         "error": None,
         "releases": 0,
         "assets": 0,
@@ -545,14 +556,23 @@ def task_refresh_app(
     if repo:
         result["repo"] = repo
         cached = etag_cache.get(repo) if isinstance(etag_cache, dict) else None
+        metadata_was_fresh = (
+            isinstance(cached, dict)
+            and cached.get("metadataVersion") == METADATA_REFRESH_VERSION
+        )
         headers = None
-        if isinstance(cached, dict) and isinstance(cached.get("repoEtag"), str):
+        if (
+            metadata_was_fresh
+            and isinstance(cached, dict)
+            and isinstance(cached.get("repoEtag"), str)
+        ):
             headers = {"If-None-Match": cached["repoEtag"]}
         resp = _api_get(api_client, f"https://api.github.com/repos/{repo}", headers=headers, timeout=20.0)
         if resp is not None and resp.status_code == 304 and isinstance(cached, dict):
             pushed_at = normalize_timestamp(cached.get("pushedAt"))
             branch = cached.get("defaultBranch")
             result["defaultBranch"] = branch if isinstance(branch, str) and branch else None
+            result["pushedAt"] = pushed_at
             result["notModified"] = True
             ok = True
         elif resp is not None and resp.status_code == 200:
@@ -561,10 +581,28 @@ def task_refresh_app(
                 data = resp.json()
             except ValueError:
                 data = {}
+            if not isinstance(data, dict):
+                data = {}
             pushed_at = normalize_timestamp(data.get("pushed_at"))
+            result["pushedAt"] = pushed_at
             branch = data.get("default_branch")
             if isinstance(branch, str) and branch.strip():
                 result["defaultBranch"] = branch.strip()
+            previous_repo_name = cached.get("repoName") if isinstance(cached, dict) else None
+            if not previous_repo_name and "/" in str(repo):
+                # First metadata pass: the catalog's repository URL still carries
+                # the previous repo name if GitHub redirected a renamed repo.
+                previous_repo_name = str(repo).split("/")[-1]
+            previous_repo_description = (
+                cached.get("repoDescription") if isinstance(cached, dict) else None
+            )
+            if apply_repo_metadata(
+                app,
+                data,
+                previous_repo_name=previous_repo_name,
+                previous_repo_description=previous_repo_description,
+            ):
+                result["metadataChanged"] = True
             if isinstance(etag_cache, dict):
                 entry = etag_cache.setdefault(repo, {})
                 etag = resp.headers.get("etag")
@@ -574,6 +612,14 @@ def task_refresh_app(
                     entry["pushedAt"] = pushed_at
                 if result["defaultBranch"]:
                     entry["defaultBranch"] = result["defaultBranch"]
+                entry["metadataVersion"] = METADATA_REFRESH_VERSION
+                repo_name = data.get("name")
+                entry["repoName"] = repo_name if isinstance(repo_name, str) else None
+                repo_description = data.get("description")
+                entry["repoDescription"] = (
+                    repo_description.strip()
+                    if isinstance(repo_description, str) else ""
+                )
         else:
             ok = False
             status = resp.status_code if resp is not None else "network"
@@ -581,6 +627,19 @@ def task_refresh_app(
             if api_budget_exhausted():
                 result["deferred"] = True
         if ok:
+            content_state = cached.get("contentState") if isinstance(cached, dict) else None
+            content_matches = (
+                isinstance(content_state, dict)
+                and content_state.get("checked") is True
+                and content_state.get("pushedAt") == (pushed_at or "")
+                and content_state.get("branch") == (result["defaultBranch"] or "")
+            )
+            result["needsContent"] = bool(
+                (not metadata_was_fresh)
+                or (not content_matches)
+                or not str(app.get("summary") or "").strip()
+                or not str(app.get("description") or "").strip()
+            )
             if refresh_releases:
                 release_state: dict[str, Any] = {}
                 (
@@ -609,6 +668,19 @@ def task_refresh_app(
             elif pushed_at:
                 app["updatedAt"] = pushed_at
                 result["updated"] = True
+            latest_asset = latest_release_asset_url(app)
+            perm_state = cached.get("permissionsState") if isinstance(cached, dict) else None
+            perm_matches = (
+                isinstance(perm_state, dict)
+                and perm_state.get("checked") is True
+                and perm_state.get("pushedAt") == (pushed_at or "")
+                and perm_state.get("assetUrl") == (latest_asset or "")
+            )
+            result["needsPermissions"] = bool(
+                (not metadata_was_fresh)
+                or (not perm_matches)
+                or bool(result["addedReleases"])
+            )
         else:
             status = resp.status_code if resp is not None else "network"
             result["error"] = f"{repo}: {status}"
@@ -719,6 +791,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--metrics", type=Path, default=DEFAULT_METRICS_PATH, help="Scheme C recommendation metrics sidecar")
     parser.add_argument("--snapshots", type=Path, default=DEFAULT_SNAPSHOTS_PATH, help="Download snapshot history file")
     parser.add_argument("--skip-recommendation", action="store_true", help="Do not collect README/download-growth metrics")
+    parser.add_argument("--content-workers", type=int, default=12, help="Workers for README/media/permission metadata refreshes")
     parser.add_argument("--recommendation-workers", type=int, default=12)
     parser.add_argument("--recommendation-ttl-days", type=int, default=7)
     parser.add_argument(
@@ -770,6 +843,13 @@ def main(argv: list[str] | None = None) -> int:
     results: list[dict[str, Any]] = []
     assets_probed = 0
     assets_enriched = 0
+    prefetched_readmes: dict[str, dict[str, Any]] = {}
+    content_checked = 0
+    content_changed = 0
+    media_refreshed = 0
+    permissions_checked = 0
+    permission_failed = 0
+    content_errors = 0
     with httpx.Client(headers=api_headers, follow_redirects=True, timeout=30.0, limits=limits) as api_client, \
             httpx.Client(headers=raw_headers, follow_redirects=True, timeout=30.0, limits=limits) as raw_client:
         # Phase 1: repository updatedAt + live release asset lists (GitHub API).
@@ -824,6 +904,94 @@ def main(argv: list[str] | None = None) -> int:
                         if idx % 100 == 0 or idx == len(pending_assets):
                             print(
                                 f"[variants] {idx}/{len(pending_assets)} enriched={assets_enriched} elapsed={time.time() - t0:.0f}s",
+                                flush=True,
+                            )
+
+        # Phase 3: README/media/permissions refresh only for apps whose repo
+        # changed, gained a release, or still lack incremental metadata state.
+        if deferred_count == 0:
+            result_by_id = {
+                str(r.get("id")): r for r in results if r.get("id") is not None
+            }
+            pending_content: list[tuple[dict[str, Any], dict[str, Any]]] = []
+            for app in apps:
+                res = result_by_id.get(str(app.get("id")))
+                if not res or not res.get("repo") or res.get("deferred"):
+                    continue
+                if not (res.get("needsContent") or res.get("needsPermissions")):
+                    continue
+                pending_content.append((app, res))
+            if pending_content:
+                print(
+                    f"[metadata] refreshing content for {len(pending_content)} apps "
+                    f"(workers={max(1, args.content_workers)}) ...",
+                    flush=True,
+                )
+                state_now = metadata_now_iso()
+
+                def _content_task(app: dict[str, Any], res: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+                    repo = str(res["repo"])
+                    entry = etag_cache.get(repo) if isinstance(etag_cache, dict) else None
+                    previous = entry.get("contentState") if isinstance(entry, dict) else None
+                    out = refresh_app_metadata_content(
+                        raw_client,
+                        app,
+                        repo,
+                        str(res.get("defaultBranch") or ""),
+                        check_content=bool(res.get("needsContent")),
+                        check_permissions=bool(res.get("needsPermissions")),
+                        previous_content_state=previous if isinstance(previous, dict) else None,
+                        pushed_at=str(res.get("pushedAt") or ""),
+                        now=state_now,
+                    )
+                    return repo, out
+
+                with concurrent.futures.ThreadPoolExecutor(
+                    max_workers=max(1, args.content_workers)
+                ) as pool:
+                    futures = {
+                        pool.submit(_content_task, app, res): (app, res)
+                        for app, res in pending_content
+                    }
+                    for idx, fut in enumerate(concurrent.futures.as_completed(futures), 1):
+                        app, res = futures[fut]
+                        try:
+                            repo, out = fut.result()
+                        except Exception as exc:  # keep other apps refreshing
+                            content_errors += 1
+                            if content_errors <= 5:
+                                print(
+                                    f"[metadata] failed {app.get('id')}: {type(exc).__name__}: {exc}",
+                                    flush=True,
+                                )
+                            continue
+                        if out.get("contentChecked"):
+                            content_checked += 1
+                        if out.get("changed"):
+                            content_changed += 1
+                        if out.get("mediaRefreshed"):
+                            media_refreshed += 1
+                        if out.get("permissionsChecked"):
+                            permissions_checked += 1
+                        if out.get("permissionFailed"):
+                            permission_failed += 1
+                        readmes = out.get("readmes")
+                        if isinstance(readmes, dict):
+                            prefetched_readmes[str(app.get("id"))] = readmes
+                        state_updates = out.get("stateUpdates")
+                        if isinstance(state_updates, dict) and state_updates and isinstance(etag_cache, dict):
+                            entry = etag_cache.setdefault(repo, {})
+                            if not isinstance(entry, dict):
+                                entry = {}
+                                etag_cache[repo] = entry
+                            for key, value in state_updates.items():
+                                entry[key] = value
+                        if idx % 25 == 0 or idx == len(pending_content):
+                            print(
+                                f"[metadata] {idx}/{len(pending_content)} content={content_checked} "
+                                f"changed={content_changed} media={media_refreshed} "
+                                f"permissions={permissions_checked} failed={permission_failed} "
+                                f"elapsed={time.time() - t0:.0f}s",
                                 flush=True,
                             )
 
@@ -916,6 +1084,7 @@ def main(argv: list[str] | None = None) -> int:
             workers=args.recommendation_workers,
             ttl_days=args.recommendation_ttl_days,
             repo_branches=repo_branches,
+            prefetched_readmes=prefetched_readmes,
         )
         metrics = rec["metrics"]
         snap = rec["snapshot"]
@@ -953,8 +1122,12 @@ def main(argv: list[str] | None = None) -> int:
     print(
         f"[done] catalogVersion={catalog['catalogVersion']} apps={len(catalog.get('apps') or [])} "
         f"updatedAtChanged={sum(1 for r in results if r.get('updated'))} "
+        f"metadataUpdated={sum(1 for r in results if r.get('metadataChanged'))} "
         f"releasesRefreshed={sum(r.get('releases', 0) for r in results)} "
         f"releasesAdded={sum(r.get('addedReleases', 0) for r in results)} "
+        f"contentChecked={content_checked} contentChanged={content_changed} "
+        f"mediaRefreshed={media_refreshed} permissionsUpdated={permissions_checked} "
+        f"permissionFailed={permission_failed} contentErrors={content_errors} "
         f"assetsProbed={assets_probed} "
         f"assetsEnriched={assets_enriched} errors={len(errors)}",
         flush=True,

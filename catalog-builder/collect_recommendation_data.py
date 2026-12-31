@@ -144,8 +144,14 @@ def update_recommendation_data(
     now_ms: int | None = None,
     repo_branches: dict[str, str] | None = None,
     timeout: float = 6.0,
+    prefetched_readmes: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Update snapshot/growth metrics + README content cache, then save metrics."""
+    """Update snapshot/growth metrics + README content cache, then save metrics.
+
+    `prefetched_readmes` maps app ids to READMEs already fetched by the metadata
+    refresh pass in the same run, avoiding a duplicate raw.githubusercontent.com
+    request while keeping recommendation content metrics in sync.
+    """
     now_ms = now_ms if now_ms is not None else int(datetime.now(timezone.utc).timestamp() * 1000)
     now_iso = datetime.fromtimestamp(now_ms / 1000, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     apps = [app for app in (catalog.get("apps") or []) if isinstance(app, dict)]
@@ -166,6 +172,7 @@ def update_recommendation_data(
         "githubApps": 0,
         "cached": 0,
         "fetched": 0,
+        "prefetched": 0,
         "localOnly": 0,
         "readmeFound": 0,
         "readmeZhFound": 0,
@@ -178,6 +185,24 @@ def update_recommendation_data(
         repo = github_repo_of(app)
         if repo:
             stats["githubApps"] += 1
+        prefetched = prefetched_readmes.get(app_id) if isinstance(prefetched_readmes, dict) else None
+        if (
+            repo
+            and isinstance(prefetched, dict)
+            and "en" in prefetched
+            and "zh" in prefetched
+        ):
+            new_content[app_id] = analyze_content(
+                app,
+                prefetched.get("en"),
+                prefetched.get("zh"),
+                fetched_at=now_iso_dt,
+            )
+            stats["prefetched"] += 1
+            branch = prefetched.get("branch")
+            if branch:
+                branches[repo] = branch
+            continue
         fresh = is_content_cache_fresh(cached, now_ms, ttl_days=ttl_days) and not force
         if fresh or (repo and not fetch_readmes and isinstance(cached, dict)):
             new_content[app_id] = cached
