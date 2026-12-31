@@ -1,10 +1,10 @@
 # Official website apps report
 
-- Generated: 2026-12-31T16:23:32Z
+- Generated: 2026-12-31T18:54:05Z
 - Attempted: 9
 - Added: 0
-- Replaced: 1
-- Unchanged: 7
+- Replaced: 0
+- Unchanged: 8
 - Skipped: 0
 - Errors: 1
 
@@ -15,7 +15,7 @@
 | bilibili-tv | com.xiaodianshi.tv.yst | unchanged | 1.9.0.2 | 1 | T1 |  |
 | stremio-android-tv | com.stremio.one | unchanged | 1.10.4 | 4 | T1 |  |
 | emby-android-tv | tv.emby.embyatv | unchanged | 2.5.14g | 1 | T1 |  |
-| iqiyi-tv | com.gitvdemo.video | replaced | 16.8.0.220459 | 1 | T1 |  |
+| iqiyi-tv | com.gitvdemo.video | unchanged | 16.8.0.220459 | 1 | T1 |  |
 | tencent-video-tv | com.ktcp.svideo | unchanged | 4.7.2.30000 | 1 | T2 |  |
 | youku-tv | com.cibn.tv | unchanged | 14.0.1.2 | 1 | T1 |  |
 | huya-tv | com.huya.nftv | unchanged | 2.8.0 | 1 | T1 |  |

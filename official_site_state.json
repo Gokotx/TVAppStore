@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-31T16:23:32Z",
+  "updatedAt": "2026-12-31T18:54:05Z",
   "pages": {
     "https://kodi.tv/download/android/": {
       "etag": null,
@@ -124,7 +124,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com",
         "https://kodi.tv/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js",
-        "https://kodi.tv/download/android/9a6c306f744508cbb232d0a7-|49",
+        "https://kodi.tv/download/android/39df4f3a2c6e88cdd1b6384a-|49",
         "https://kodi.tv/images/kodi_og_default.webp",
         "http://www.w3.org/2000/svg",
         "http://kodi.wiki/view/Android\"],\"releases\":[1,[[0,{\"name\":[0,\"Recommended\"],\"title\":[0,\"Kodi",
@@ -201,7 +201,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com"
       ],
-      "fetchedAt": "2026-12-31T16:22:51Z"
+      "fetchedAt": "2026-12-31T18:53:53Z"
     },
     "https://emby.media/emby-for-android-tv.html": {
       "etag": "W/\"6b147315-3e12\"",
@@ -505,7 +505,7 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#e68980808f8583a6959294838b8f89c885898b",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#2f404949464c4a6f5c5b5d4a424640014c4042",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy",
@@ -614,12 +614,12 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#e68980808f8583a6959294838b8f89c885898b",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#2f404949464c4a6f5c5b5d4a424640014c4042",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy"
       ],
-      "fetchedAt": "2026-12-31T16:22:51Z"
+      "fetchedAt": "2026-12-31T18:53:53Z"
     },
     "https://app.bilibili.com/": {
       "etag": null,
@@ -1170,7 +1170,7 @@
         "https://www.iqiyi.com/common/legalhistory.html",
         "https://www.iqiyi.com/common/announce.html"
       ],
-      "fetchedAt": "2026-12-31T16:22:54Z"
+      "fetchedAt": "2026-12-31T18:53:56Z"
     },
     "https://tv.qq.com/": {
       "etag": "W/\"51c0-+LSF9ncpLX2ng6ZkfRsfwsG1OQg\"",

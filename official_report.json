@@ -1,11 +1,11 @@
 {
   "kind": "official_build",
-  "generatedAt": "2026-12-31T16:23:32Z",
+  "generatedAt": "2026-12-31T18:54:05Z",
   "summary": {
     "attempted": 9,
     "added": 0,
-    "replaced": 1,
-    "unchanged": 7,
+    "replaced": 0,
+    "unchanged": 8,
     "skipped": 0,
     "errors": 1
   },
@@ -48,7 +48,7 @@
       "id": "iqiyi-tv",
       "packageName": "com.gitvdemo.video",
       "name": "银河奇异果",
-      "status": "replaced",
+      "status": "unchanged",
       "versionName": "16.8.0.220459",
       "assets": 1,
       "compatibility": "T1",
