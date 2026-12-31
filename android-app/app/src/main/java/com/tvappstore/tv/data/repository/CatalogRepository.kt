@@ -1,6 +1,7 @@
 package com.tvappstore.tv.data.repository
 
 import android.content.Context
+import android.util.Log
 import com.tvappstore.tv.data.local.AppDao
 import com.tvappstore.tv.data.local.AppEntity
 import com.tvappstore.tv.data.local.FavoriteEntity
@@ -110,9 +111,14 @@ class CatalogRepository(
     suspend fun syncRemoteCatalog(): Result<Boolean> = withContext(Dispatchers.IO) {
         if (remoteCatalogUrls.isEmpty()) return@withContext Result.success(false)
         val prevState = dao.getSyncState()
+        Log.i(TAG, "catalog sync start: localVersion=" + (prevState?.catalogVersion ?: 0L))
+        var anySucceeded = false
         for (url in remoteCatalogUrls) {
             val sourceName = "catalog:$url"
-            if (healthManager.getHealth(sourceName).isInCooldown) continue
+            if (healthManager.getHealth(sourceName).isInCooldown) {
+                Log.w(TAG, "catalog sync skipped: source in cooldown")
+                continue
+            }
             val ordered = mirrorResolver?.orderCandidates(url)?.takeIf { it.isNotEmpty() } ?: listOf(url)
             // jsDelivr can cache branch content, so try pass-through proxies / direct first
             // and keep it as a last resort for catalog updates.
@@ -129,6 +135,7 @@ class CatalogRepository(
                         val latency = System.currentTimeMillis() - start
                         if (resp.code == 304) {
                             healthManager.recordSuccess(sourceName, latency)
+                            Log.i(TAG, "catalog sync 304: version=" + (prevState?.catalogVersion ?: 0L))
                             return@withContext Result.success(false)
                         }
                         if (!resp.isSuccessful) error("HTTP ${resp.code}")
@@ -153,10 +160,19 @@ class CatalogRepository(
                             )
                         )
                         healthManager.recordSuccess(sourceName, latency)
+                        anySucceeded = true
+                        Log.i(
+                            TAG,
+                            "catalog sync updated: version=" + catalog.catalogVersion +
+                                " apps=" + catalog.apps.size +
+                                " versionChanged=" + versionChanged +
+                                " feedChanged=" + feedChanged,
+                        )
                         return@withContext Result.success(versionChanged || feedChanged)
                     }
                 } catch (err: Throwable) {
                     lastError = err
+                    Log.w(TAG, "catalog candidate failed: " + err.javaClass.simpleName + ": " + err.message)
                 }
             }
             if (lastError != null) {
@@ -167,6 +183,7 @@ class CatalogRepository(
                 )
             }
         }
+        if (!anySucceeded) Log.w(TAG, "catalog sync failed: all sources failed")
         Result.success(false)
     }
 
@@ -227,6 +244,7 @@ class CatalogRepository(
     )
 
     private companion object {
+        const val TAG = "CatalogRepository"
         const val FEED_PREFS = "catalog_home_feed"
         const val KEY_HOME_FEED = "feed_v1"
     }
