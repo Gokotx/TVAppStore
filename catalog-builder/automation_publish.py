@@ -23,8 +23,10 @@ if str(BUILDER_DIR) not in sys.path:
 from catalog_guard import (  # noqa: E402
     DEFAULT_MAX_APP_DROP_RATIO,
     catalog_content_fingerprint,
+    prune_legacy_baseline_apps,
     validate_publish_candidate,
 )
+from download_stats import MIN_DOWNLOADS  # noqa: E402
 
 ROOT = BUILDER_DIR.parent
 DEFAULT_CANDIDATE = BUILDER_DIR / "output" / "catalog.json"
@@ -62,6 +64,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--baseline", type=Path, default=DEFAULT_BASELINE)
     parser.add_argument("--bootstrap", type=Path, default=DEFAULT_BOOTSTRAP)
     parser.add_argument("--max-drop-ratio", type=float, default=DEFAULT_MAX_APP_DROP_RATIO)
+    parser.add_argument(
+        "--allow-legacy-baseline-prune",
+        action="store_true",
+        help=(
+            "One-time cold-start migration: remove legacy baseline apps below the "
+            "download threshold before count-drop validation, allowing only that drop"
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true", help="Validate but do not write the bootstrap catalog")
     args = parser.parse_args(argv)
 
@@ -80,7 +90,21 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"[publish] warning: baseline not found: {args.baseline}")
 
-    if baseline and catalog_content_fingerprint(candidate) == catalog_content_fingerprint(baseline):
+    published_fingerprint = catalog_content_fingerprint(baseline) if baseline else None
+    if args.allow_legacy_baseline_prune and baseline:
+        original_baseline_apps = len(baseline.get("apps") or [])
+        baseline, legacy_pruned = prune_legacy_baseline_apps(baseline)
+        cleaned_baseline_apps = len(baseline.get("apps") or [])
+        if legacy_pruned:
+            print(
+                f"[publish] one-time migration: pruned {legacy_pruned} legacy baseline apps "
+                f"below {MIN_DOWNLOADS} downloads ({original_baseline_apps} -> "
+                f"{cleaned_baseline_apps}); allowing this baseline-cleanup drop only"
+            )
+        else:
+            print("[publish] one-time migration: no legacy baseline apps below threshold to prune")
+
+    if baseline and published_fingerprint == catalog_content_fingerprint(candidate):
         print(
             "[publish] catalog content unchanged "
             f"(baseline version={baseline.get('catalogVersion')}); skipping publication"

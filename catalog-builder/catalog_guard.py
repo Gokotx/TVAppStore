@@ -12,6 +12,7 @@ import hashlib
 import json
 from typing import Any, Iterable
 
+from download_stats import MIN_DOWNLOADS, app_below_min_downloads
 from generator.catalog_generator import compute_content_hash
 from generator.validator import CatalogValidator
 from home_feed import has_downloadable_apk
@@ -53,6 +54,28 @@ def catalog_content_fingerprint(catalog: dict[str, Any]) -> str:
     """Stable hash of catalog content, ignoring version/timestamp noise."""
     body = _normalized_for_fingerprint(catalog)
     return hashlib.sha256(canonical_json(body).encode("utf-8")).hexdigest()
+
+
+def prune_legacy_baseline_apps(
+    baseline: dict[str, Any],
+) -> tuple[dict[str, Any], int]:
+    """Return a copy of [baseline] without legacy below-threshold apps.
+
+    This is only for the one-time cold-start migration where the published
+    catalog predates the download threshold. Apps with unknown download counts
+    are kept because they are not treated as zero by the threshold policy.
+    """
+    cleaned = copy.deepcopy(baseline) if isinstance(baseline, dict) else {}
+    apps = cleaned.get("apps")
+    if not isinstance(apps, list):
+        return cleaned, 0
+    kept = [
+        app
+        for app in apps
+        if not (isinstance(app, dict) and app_below_min_downloads(app))
+    ]
+    cleaned["apps"] = kept
+    return cleaned, len(apps) - len(kept)
 
 
 def validate_publish_candidate(

@@ -18,6 +18,7 @@ import refresh_catalog  # noqa: E402
 from discovery.github_client import GitHubClient  # noqa: E402
 from catalog_guard import (  # noqa: E402
     catalog_content_fingerprint,
+    prune_legacy_baseline_apps,
     validate_publish_candidate,
 )
 from generator.catalog_generator import compute_content_hash  # noqa: E402
@@ -135,6 +136,22 @@ class TestPublishGuard(unittest.TestCase):
         candidate = _catalog(2, [])
         self.assertEqual(validate_publish_candidate(candidate, None, validate_schema=True), [])
 
+    def test_migration_cleanup_only_removes_known_legacy_low_download_apps(self) -> None:
+        apps = [_app(f"a{i}") for i in range(5)]
+        apps[0]["popularity"] = {"downloads": 99}
+        apps[1]["popularity"] = {"downloads": 100}
+        apps[2]["popularity"] = {"downloads": None}
+        baseline = _catalog(5, apps)
+        cleaned, pruned = prune_legacy_baseline_apps(baseline)
+        self.assertEqual(pruned, 1)
+        self.assertEqual([a["id"] for a in cleaned["apps"]], ["a1", "a2", "a3", "a4"])
+        self.assertEqual(len(baseline["apps"]), 5)
+
+        # After cleanup the normal drop guard still applies to the cleaned baseline.
+        candidate = _catalog(6, [_app("a1")])
+        issues = validate_publish_candidate(candidate, cleaned, validate_schema=False)
+        self.assertTrue(any("app count dropped" in i for i in issues))
+
 
 class TestPublishCli(unittest.TestCase):
     def test_noop_and_publish_flow(self) -> None:
@@ -181,6 +198,44 @@ class TestPublishCli(unittest.TestCase):
             ])
             self.assertEqual(code, 1)
             self.assertEqual(json.loads(bootstrap_path.read_text(encoding="utf-8"))["homeFeed"]["algorithm"], "alg-b")
+
+    def test_cold_start_migration_allows_only_legacy_baseline_prune_drop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline_path = root / "baseline.json"
+            candidate_path = root / "candidate.json"
+            bootstrap_path = root / "bootstrap.json"
+            baseline_apps = [_app(f"a{i}") for i in range(4)]
+            for app in baseline_apps[2:]:
+                app["popularity"] = {"downloads": 50}
+            baseline = _catalog(5, baseline_apps)
+            candidate = _catalog(6, [_app("a0"), _app("a1")])
+            baseline_path.write_text(json.dumps(baseline), encoding="utf-8")
+            bootstrap_path.write_text(json.dumps(baseline), encoding="utf-8")
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+            # Schema shape is covered elsewhere; this test focuses on count-drop behavior.
+            with mock.patch("catalog_guard.CatalogValidator"):
+                # Without the migration flag, dropping 50% is still refused.
+                code = automation_publish.main([
+                    "--candidate", str(candidate_path),
+                    "--baseline", str(baseline_path),
+                    "--bootstrap", str(bootstrap_path),
+                ])
+                self.assertEqual(code, 1)
+                self.assertEqual(json.loads(bootstrap_path.read_text(encoding="utf-8"))["catalogVersion"], 5)
+
+                # With the explicit one-time migration flag, the legacy cleanup drop publishes.
+                code = automation_publish.main([
+                    "--candidate", str(candidate_path),
+                    "--baseline", str(baseline_path),
+                    "--bootstrap", str(bootstrap_path),
+                    "--allow-legacy-baseline-prune",
+                ])
+                self.assertEqual(code, 0)
+            published = json.loads(bootstrap_path.read_text(encoding="utf-8"))
+            self.assertEqual(published["catalogVersion"], 6)
+            self.assertEqual([a["id"] for a in published["apps"]], ["a0", "a1"])
 
 
 class TestApiBudgetAndBatching(unittest.TestCase):

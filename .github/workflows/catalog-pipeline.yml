@@ -59,6 +59,7 @@ jobs:
         run: python -m unittest discover -s tests -q
 
       - name: Restore automation state and baseline catalog
+        id: restore_state
         shell: bash
         run: |
           set -euo pipefail
@@ -70,8 +71,10 @@ jobs:
                 git show "FETCH_HEAD:$f" > "catalog-builder/output/$f"
               fi
             done
+            echo "cold_start=false" >> "$GITHUB_OUTPUT"
           else
             echo "automation-state branch not found; starting cold"
+            echo "cold_start=true" >> "$GITHUB_OUTPUT"
           fi
           cp android-app/app/src/main/assets/bootstrap_catalog.json catalog-builder/output/baseline_catalog.json
           cp android-app/app/src/main/assets/bootstrap_catalog.json catalog-builder/output/catalog.json
@@ -118,6 +121,7 @@ jobs:
         working-directory: catalog-builder
         env:
           DRY_RUN: ${{ inputs.dry_run || false }}
+          COLD_START: ${{ steps.restore_state.outputs.cold_start }}
         shell: bash
         run: |
           set -euo pipefail
@@ -127,6 +131,11 @@ jobs:
             --bootstrap ../android-app/app/src/main/assets/bootstrap_catalog.json
             --max-drop-ratio 0.10
           )
+          # The first run has no automation-state branch yet; clean legacy
+          # below-threshold apps from the baseline for this migration only.
+          if [ "$COLD_START" = "true" ]; then
+            args+=(--allow-legacy-baseline-prune)
+          fi
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           fi
