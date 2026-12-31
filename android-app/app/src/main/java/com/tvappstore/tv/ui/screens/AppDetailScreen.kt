@@ -682,13 +682,13 @@ fun AppDetailScreen(
                     StatRibbonItem(
                         label = strings.statPackage,
                         value = sizeLabel,
-                        sub = latestRelease?.versionName ?: strings.statNoRelease,
+                        sub = latestRelease?.versionName ?: app.versionName ?: strings.statNoRelease,
                         modifier = Modifier.weight(1f),
                     )
                     VerticalHairline()
                     StatRibbonItem(
                         label = strings.statVersion,
-                        value = app.versionName ?: strings.statNoRelease,
+                        value = app.versionName ?: latestRelease?.versionName ?: strings.statNoRelease,
                         sub = sourcesLabel,
                         modifier = Modifier.weight(1f),
                     )
@@ -944,7 +944,7 @@ fun AppDetailScreen(
                         InfoSpecRow(strings.infoLicense, app.license ?: strings.statUndeclared)
                     }
                     Column(modifier = Modifier.weight(1f)) {
-                        InfoSpecRow(strings.infoLatestVersion, latestRelease?.versionName ?: strings.statNoRelease)
+                        InfoSpecRow(strings.infoLatestVersion, latestRelease?.versionName ?: app.versionName ?: strings.statNoRelease)
                         InfoSpecRow(strings.infoSha, sha256Label)
                         InfoSpecRow(strings.infoUpdated, updatedDate)
                         InfoSpecRow(strings.infoSources, sourcesLabel)

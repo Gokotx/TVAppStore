@@ -51,6 +51,7 @@ class CatalogRepository(
     private val decodedCache = ConcurrentHashMap<String, DecodedApp>()
 
     private val feedPrefs = context.getSharedPreferences(FEED_PREFS, Context.MODE_PRIVATE)
+    private val dataPrefs = context.getSharedPreferences(DATA_PREFS, Context.MODE_PRIVATE)
     private val _homeFeed = MutableStateFlow(readStoredFeed()?.feed)
 
     /** Server-published home feed (catalog.homeFeed), persisted across launches. */
@@ -87,19 +88,39 @@ class CatalogRepository(
         storeFeed(catalog)
         val currentState = dao.getSyncState()
         val hasApps = dao.countApps() > 0
-        if (hasApps && currentState != null && currentState.catalogVersion >= catalog.catalogVersion) {
+        val storedSchema = dataPrefs.getInt(KEY_DATA_SCHEMA_VERSION, 0)
+        val schemaOutdated = hasApps && storedSchema < CatalogPersistence.DATA_SCHEMA_VERSION
+        if (hasApps && currentState != null &&
+            currentState.catalogVersion >= catalog.catalogVersion && !schemaOutdated
+        ) {
             return@withContext
         }
-        dao.replaceCatalogApps(catalog.apps.map { it.toEntity() })
-        dao.saveSyncState(
-            SyncStateEntity(
-                key = "default",
-                catalogVersion = catalog.catalogVersion,
-                etag = null,
-                lastModified = null,
-                lastSyncedAt = System.currentTimeMillis(),
+        if (!hasApps || currentState == null || catalog.catalogVersion >= currentState.catalogVersion) {
+            // Bundled catalog is current or newer: rebuild rows so newly added fields are
+            // populated even when catalogVersion is unchanged (e.g. app-level versionName).
+            dao.replaceCatalogApps(catalog.apps.map { it.toEntity() })
+            val sameVersion = currentState != null && currentState.catalogVersion == catalog.catalogVersion
+            dao.saveSyncState(
+                SyncStateEntity(
+                    key = "default",
+                    catalogVersion = catalog.catalogVersion,
+                    etag = if (sameVersion) currentState?.etag else null,
+                    lastModified = if (sameVersion) currentState?.lastModified else null,
+                    lastSyncedAt = System.currentTimeMillis(),
+                )
             )
-        )
+        } else {
+            // Persisted catalog is newer than the bundled one (e.g. pulled from remote).
+            // Re-encode rows with the current model and backfill derivable fields.
+            val migrated = dao.getAllApps().mapNotNull { row ->
+                val app = decodeApp(row.rawJson) ?: return@mapNotNull null
+                val normalized = CatalogPersistence.normalizeForCurrentSchema(app)
+                if (normalized == app) row
+                else row.copy(rawJson = json.encodeToString(normalized))
+            }
+            if (migrated.isNotEmpty()) dao.upsertApps(migrated)
+        }
+        dataPrefs.edit().putInt(KEY_DATA_SCHEMA_VERSION, CatalogPersistence.DATA_SCHEMA_VERSION).apply()
     }
 
     /**
@@ -247,5 +268,7 @@ class CatalogRepository(
         const val TAG = "CatalogRepository"
         const val FEED_PREFS = "catalog_home_feed"
         const val KEY_HOME_FEED = "feed_v1"
+        const val DATA_PREFS = "catalog_data_state"
+        const val KEY_DATA_SCHEMA_VERSION = "schema_version"
     }
 }

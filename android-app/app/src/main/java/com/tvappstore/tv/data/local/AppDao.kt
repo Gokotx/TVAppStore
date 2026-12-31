@@ -18,6 +18,9 @@ interface AppDao {
     @Query("SELECT COUNT(*) FROM apps")
     suspend fun countApps(): Int
 
+    @Query("SELECT * FROM apps")
+    suspend fun getAllApps(): List<AppEntity>
+
     @Query(
         """
         SELECT * FROM apps
