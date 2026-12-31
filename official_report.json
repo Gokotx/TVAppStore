@@ -1,0 +1,116 @@
+{
+  "kind": "official_build",
+  "generatedAt": "2026-12-31T16:23:32Z",
+  "summary": {
+    "attempted": 9,
+    "added": 0,
+    "replaced": 1,
+    "unchanged": 7,
+    "skipped": 0,
+    "errors": 1
+  },
+  "discovery": null,
+  "items": [
+    {
+      "id": "bilibili-tv",
+      "packageName": "com.xiaodianshi.tv.yst",
+      "name": "哔哩哔哩TV版",
+      "status": "unchanged",
+      "versionName": "1.9.0.2",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://app.bilibili.com/",
+      "message": null
+    },
+    {
+      "id": "stremio-android-tv",
+      "packageName": "com.stremio.one",
+      "name": "Stremio for Android TV",
+      "status": "unchanged",
+      "versionName": "1.10.4",
+      "assets": 4,
+      "compatibility": "T1",
+      "sourceUrl": "https://www.stremio.com/downloads",
+      "message": null
+    },
+    {
+      "id": "emby-android-tv",
+      "packageName": "tv.emby.embyatv",
+      "name": "Emby for Android TV",
+      "status": "unchanged",
+      "versionName": "2.5.14g",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://emby.media/emby-for-android-tv.html",
+      "message": null
+    },
+    {
+      "id": "iqiyi-tv",
+      "packageName": "com.gitvdemo.video",
+      "name": "银河奇异果",
+      "status": "replaced",
+      "versionName": "16.8.0.220459",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://www.iqiyi.com/appstore.html",
+      "message": null
+    },
+    {
+      "id": "tencent-video-tv",
+      "packageName": "com.ktcp.svideo",
+      "name": "云视听极光",
+      "status": "unchanged",
+      "versionName": "4.7.2.30000",
+      "assets": 1,
+      "compatibility": "T2",
+      "sourceUrl": "https://tv.qq.com/",
+      "message": null
+    },
+    {
+      "id": "youku-tv",
+      "packageName": "com.cibn.tv",
+      "name": "酷喵TV",
+      "status": "unchanged",
+      "versionName": "14.0.1.2",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://pd.youku.com/cibn",
+      "message": null
+    },
+    {
+      "id": "huya-tv",
+      "packageName": "com.huya.nftv",
+      "name": "云视听虎电竞",
+      "status": "unchanged",
+      "versionName": "2.8.0",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://tv.huya.com/",
+      "message": null
+    },
+    {
+      "id": "zspace-tv",
+      "packageName": "com.zentraedi.zspace.tv",
+      "name": "极空间TV版",
+      "status": "unchanged",
+      "versionName": "2.3.390",
+      "assets": 1,
+      "compatibility": "T1",
+      "sourceUrl": "https://download.zspace.cn/",
+      "message": null
+    },
+    {
+      "id": "kodi",
+      "packageName": "org.xbmc.kodi",
+      "name": "Kodi",
+      "status": "error",
+      "message": "no valid Android TV APK verified (https://mirrors.kodi.tv/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk?https=1\"],\"download_type\":[0,\"receipt_binary\"]}],[0,{\"name\":[0,\"ARMV8A: APK manifest unreadable; https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk?https=1\"],\"download_type\":[0,\"receipt_binary\"]}]]]}],[0,{\"name\":[0,\"Prerelease\"],\"title\":[0,\"Kodi: APK manifest unreadable)",
+      "sourceUrl": "https://kodi.tv/download/android/"
+    }
+  ],
+  "errors": [
+    "kodi: no valid Android TV APK verified (https://mirrors.kodi.tv/releases/android/arm/kodi-21.3-Omega-armeabi-v7a.apk?https=1\"],\"download_type\":[0,\"receipt_binary\"]}],[0,{\"name\":[0,\"ARMV8A: APK manifest unreadable; https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk?https=1\"],\"download_type\":[0,\"receipt_binary\"]}]]]}],[0,{\"name\":[0,\"Prerelease\"],\"title\":[0,\"Kodi: APK manifest unreadable)"
+  ],
+  "candidates": [],
+  "rejections": []
+}

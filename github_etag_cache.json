@@ -1,0 +1,2396 @@
+{
+  "yuliskov/SmartTube": {
+    "repoEtag": "W/\"6086e284fc172ce1162cf00b006940beb36192a914d17642fafc75f4fd9ee4bd\"",
+    "pushedAt": "2026-12-29T23:20:46Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"ce41efad1146865dc76376f5fd534c96fb0105e0bd7df1afa1ee9b60a44d7bab\""
+  },
+  "theothernt/AerialViews": {
+    "repoEtag": "W/\"8a3a4cddfdbfc919b1b3da951d115def32ec34a5a9983a4247bb24730e3967b3\"",
+    "pushedAt": "2026-12-31T12:56:16Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"a0e0760ec8ae463c8b4ca1dc08b31ff71acd76240f5cec086256655dbe8fd699\""
+  },
+  "truefedex/tv-bro": {
+    "repoEtag": "W/\"2975bb0d32079f57fad54c52567c90b2de32a6c31a4e61479a106e38169571fc\"",
+    "pushedAt": "2026-12-12T16:19:27Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"98d222b001ec80a0710c862d774283b54d087091abb4eb83b9ea97424f455e27\""
+  },
+  "nova-video-player/aos-AVP": {
+    "repoEtag": "W/\"d2ac8da6845dcd68e701910004b9d041b0f7e6f6f95ac59c12f9b5fa1ffce1d4\"",
+    "pushedAt": "2026-12-30T13:53:45Z",
+    "defaultBranch": "nova",
+    "releasesEtag": "W/\"c679ca27ba872258a4451a0e59e1a8ad84c7bb87a836e3061e07f0ba91ed4619\""
+  },
+  "jellyfin/jellyfin-androidtv": {
+    "repoEtag": "W/\"777cdf61c5d557f56737d0b1349e1cedb4b9a75c0ce47d33cefc0d2893aeea1c\"",
+    "pushedAt": "2026-12-31T14:14:00Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"701ea68a0dcdceecb2b96fb888915b94e452e17c2c9e356a0eab4cc474456c95\""
+  },
+  "moonlight-stream/moonlight-android": {
+    "repoEtag": "W/\"d33ff847b06dbed3622437851ec570bde3b29c9354a911634ace85700b5791fa\"",
+    "pushedAt": "2026-12-28T03:52:06Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"f2a6e95023390ff13dd966c0d27a321985021177bdb513b9e649ddf8047d1d24\""
+  },
+  "moneytoo/Player": {
+    "repoEtag": "W/\"520cfc54ee8ce3180b7e44d421b7bdbcf8a986d7a4410d46f9dfdec4100c30da\"",
+    "pushedAt": "2026-12-25T22:58:01Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"1df64eeae077dca8bab538ecd022b1a5764cd8c68d84b894daf016a0d2bac091\""
+  },
+  "mpv-android/mpv-android": {
+    "repoEtag": "W/\"7ff22b6f21dc810c1c7ab9a0062c80069352dee96fc1d8af3311770d7f9f0f74\"",
+    "pushedAt": "2026-12-28T14:30:21Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"0d8f49637161a6a875a1b14706931a520b1c533501492298ee4050a7e2ffea8a\""
+  },
+  "mytv-android/mytv-android": {
+    "repoEtag": "W/\"2653b3f21cca62df5ef2f4f63837e4b720f1802f28eeb08f840bb972e6bf1555\"",
+    "pushedAt": "2026-12-31T02:52:42Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"132eafe56aaec1179a6def678fea910c34ee5285523c087b9085aa19fdc9f7cd\""
+  },
+  "TeamAmaze/AmazeFileManager": {
+    "repoEtag": "W/\"6f21e7a0f89fc2c9ebb57c30133c922a056fcbb5a186355b173a697986ddc7df\"",
+    "pushedAt": "2026-12-31T15:35:01Z",
+    "defaultBranch": "release/4.0",
+    "releasesEtag": "W/\"7c8e0bc9b4af9ab3bc0604f988b8125c0377de287901fbdafa3c65a76a5480a5\""
+  },
+  "Null9797/halo-tv": {
+    "repoEtag": "W/\"3f4031bc9571f405b0d055e369121fa206187c4217a768b625b021e07c28eeec\"",
+    "pushedAt": "2026-12-31T13:09:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d08022c5c8b79a238dd9077d52c610f1375b8dbf4a4ec41b342ea4f87b7f6fa0\""
+  },
+  "mlm-games/flicky": {
+    "repoEtag": "W/\"cc860092edf7eeef10890fa381559ec8dfc4cef5d533cadb41ccbfdd0b99d7fe\"",
+    "pushedAt": "2026-12-31T02:24:38Z",
+    "defaultBranch": "kotlin",
+    "releasesEtag": "W/\"902ab9b17d857399e32e934cfa8aad3310df97306d64ffcca3db0722cd5dafcf\""
+  },
+  "mlm-games/fluffy": {
+    "repoEtag": "W/\"f21cc41c86f135b60d027ef75c6997d304d16f5f7c143202a056f4546b7d09ca\"",
+    "pushedAt": "2026-12-22T02:53:01Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"137abfbda8805dfb9c9e528e9ed61db7cb1c4efe47e1dd8b874bca42ebaeac49\""
+  },
+  "22pumba22/BlocksTV": {
+    "repoEtag": "W/\"ab10650bcefe12f2827a1129f28dc8dc649a5b1deb30904b60398ed199f7c2d4\"",
+    "pushedAt": "2026-12-14T23:03:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f49d71bc938277305e7fbf2d4eec36c3cb8220a4d97099783df315205f76ed92\""
+  },
+  "CraftWorksMC/Chora": {
+    "repoEtag": "W/\"2a9f432add3fe6396cbaf5d23a700d2af8bb37fd91033b7f8503686c41c91f79\"",
+    "pushedAt": "2026-12-24T11:41:19Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"ae2603946406d990c3ef25e7a9b74e13fad6dec99181becafc8abf40f19542eb\""
+  },
+  "CVasilakis/luncher": {
+    "repoEtag": "W/\"dfc620a2085e9a1652b40452a8a1bc989473f1e47cf7f199c7eb68a3e8e4f9ef\"",
+    "pushedAt": "2026-12-26T11:32:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d642b560b13ba3d6221ff8e75b0dab01bf956917b08276c80ca61257b9d3da87\""
+  },
+  "evilbunny2008/MX3ButtonMapper": {
+    "repoEtag": "W/\"f88b721d280b780fda0e347d14f624dcd7810ce9032974a7112acafc6a219d05\"",
+    "pushedAt": "2026-12-23T06:45:40Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b232dcc6f2de475487a947ef2789d8013a9faca05582c6a3d1aad11a7225435f\""
+  },
+  "evilbunny2008/MX3Launcher": {
+    "repoEtag": "W/\"c6a2bda27c3bd0b2a964b4265864488b6472eafd1c5d6b1cdc41d2312a2bd5d8\"",
+    "pushedAt": "2026-12-23T06:46:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b022201d9cdf6a273b42510813554bda7651d1894fbcf5418a13d5b3949aed1e\""
+  },
+  "rwsmith1234/kitty-launcher": {
+    "repoEtag": "W/\"c9c2966fd21b772ea3d21b87eb0a1e0565023111f89001acce3c935e33b44e5e\"",
+    "pushedAt": "2026-10-24T19:35:36Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e8b204531cb7860dec5dd77a7a3543dd71cb615b7d4a6ea75701b9d659683dd6\""
+  },
+  "samyak2403/IPTVMine-Pro": {
+    "repoEtag": "W/\"f0d0b9f6c230c0004c72e10bcd6c6c1cc00254ced0d792c5462ba6d18ddbebd1\"",
+    "pushedAt": "2026-12-30T18:16:16Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"2eaa901c59829174be7d43ef89a19edb4a5ba46f4efb06c9409b051883d2ec11\""
+  },
+  "wiiguy/lightweight_androidtv_launcher": {
+    "repoEtag": "W/\"b9a41b0b959f567779957ce3809c3702bb5d519ef953c14bb0481b5b2e2e20d4\"",
+    "pushedAt": "2026-12-03T19:11:39Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"690e179e86d5f797a5ddc4fb3fe03319d5ad2588fddec16629db1a97366ab6ec\""
+  },
+  "weenas/castbay": {
+    "repoEtag": "W/\"1952efc2a3a60c3ea1c9b79d5df2923e4afd48544a2337b75fdc18280bb83353\"",
+    "pushedAt": "2026-12-30T16:12:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"060998428fa90d89aea358658c9ca999fcf9cb400ee0283df30d3c118fd08506\""
+  },
+  "AsfhtgkDavid/davy": {
+    "repoEtag": "W/\"995bd6c7a9f9598df243076c7e1f8c3a7ab03190be406d3c284de4e20afe1455\"",
+    "pushedAt": "2026-12-29T11:52:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ce13796cd5f4288739ae5926bc11f8ccbac63be330b96ab977f0e38b255a7a26\""
+  },
+  "MadeinTaly/midnightbeam": {
+    "repoEtag": "W/\"07396c5fdd520d0f6e623d820323a8a103c1812f33dda78505f589b4271cbf2c\"",
+    "pushedAt": "2026-12-23T14:27:05Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"cf830d5a1c124413764694a4c54f6cd606444ba75d24a59c4111829c72b90ce5\""
+  },
+  "sfortis/massdroid_native": {
+    "repoEtag": "W/\"8643c8bcdf0b61ea379f5012ab7f0b2a9d475e6683e073fa9a78b992336261f5\"",
+    "pushedAt": "2026-12-31T06:45:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ab17cc762c0dc59cc2460c68136ec044722442d526ef709b84edaeef2f34ac26\""
+  },
+  "yeriomin/YalpStore": {
+    "repoEtag": "W/\"be528c0f275a4f94281ac9b2960f8d76ccd157630f33c12f33145c859a963d0a\"",
+    "pushedAt": "2022-09-27T22:22:25Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"2787924a0341c5f24b1d7e9c27a681686ec3e289ee4d707347708bb3665a8f06\""
+  },
+  "horsemail/yourtv": {
+    "repoEtag": "W/\"9164ab29ac625ae1900d39277144589acc715d5719c5ea4bf9efc41c19d15d0f\"",
+    "pushedAt": "2026-12-26T09:10:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"82ee028faa1fd85aa4562927e506398d2d92315220f3eb29e4e081a683cc84d5\""
+  },
+  "Pilipala9919/MarcoTV": {
+    "repoEtag": "W/\"7c05e0b7262b4403373fc7d00a33a270b7d593f1fde15d18ac1442cc06e9fb68\"",
+    "pushedAt": "2026-12-31T14:53:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"cde89b14aeb02de43ea44f888f3e82e1fee541312021627cd5c1157c5e939289\""
+  },
+  "codefaktor/FTVLaunchX": {
+    "repoEtag": "W/\"da57f4c6e9dc2cb54a0c8262978e287bc9157f6ba7414b3df2e94ad6926a36db\"",
+    "pushedAt": "2020-08-31T14:31:05Z",
+    "defaultBranch": "develop",
+    "releasesEtag": "W/\"ddf0a9b1c40e1166c7ac38360208c5f6a2d456cec11bf0ed0c864ddac23008df\""
+  },
+  "Fleker/CumulusTV": {
+    "repoEtag": "W/\"e95f17985df5b99c3e8e27cd053c9e1ce33e2690ff3f20bc6ad0339841b17f4a\"",
+    "pushedAt": "2018-08-06T02:17:20Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b14742b3078cfb028b525b8fd5be20ba772d9a6c979a7865b9ea7dca806c7f3d\""
+  },
+  "hariimurti/NontonTV": {
+    "repoEtag": "W/\"fe63f7ff1241cec6b335ceab53c1173d1d0c7705d0b2f28ab8596bbc06f78c00\"",
+    "pushedAt": "2024-07-09T05:28:42Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"c8406954f2aeff0c246d2a5029bd287bc622966c8e099e74bd4239e8a4239649\""
+  },
+  "gigabytedevelopers/FireFiles": {
+    "repoEtag": "W/\"1136b0f67a2f1b78c54a16a60212ad979b290db01224c06a3534e9df414f40cc\"",
+    "pushedAt": "2026-10-12T21:21:59Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"7c9e9004d262f9e369c2743edea24b73f10256e0032587288b175c66ae4b58c5\""
+  },
+  "kjbaker-uk/xctvplayer": {
+    "repoEtag": "W/\"f463bee332f50fea23b2a2711386378cd23f374bf3ae73d83bda2f633cc91d83\"",
+    "pushedAt": "2023-03-28T11:40:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6583236448af11a30ca6e0275922dd031ee42503a660bc500348446d66245d3b\""
+  },
+  "hugegreenbug/launchy": {
+    "repoEtag": "W/\"c0273c5978081e87197c99edf7a1b596bc2b0178397864ff01a53516ef252a50\"",
+    "pushedAt": "2022-08-02T07:21:49Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1f427fde9e9514ff1b0220f9a933e35132c09848fcaa7fa3885d36f6df671837\""
+  },
+  "ratanparai/moviedog": {
+    "repoEtag": "W/\"6a1e79ca4c9ede233277cf3af5e9b6fda08aa00f0e1d0a12c06c21d3c6a3adf4\"",
+    "pushedAt": "2021-12-29T04:19:47Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"d3fe1326f3c0f813b6267d23a77db968f2e435d9be16a751a0504e560f55cebb\""
+  },
+  "xdanik/android-fake-netflix": {
+    "repoEtag": "W/\"e223427d28f32902cbfbc963fd2947d91ca08f12a4b0ee1ea039ade18c932515\"",
+    "pushedAt": "2019-11-04T22:47:37Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"328448ab74ec9e8544057be4ec00895f610af0584baf000fd555e25f4c13502f\""
+  },
+  "neelts/coub-tv": {
+    "repoEtag": "W/\"c9e926c6833e1f04d9c03a825912e03914cc861371df6a550600840c47c45454\"",
+    "pushedAt": "2018-11-28T21:50:39Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"f115a6209d519845f3bc9ee3fdee96ca848f6f292d529a94b9936d8410852df1\""
+  },
+  "termux/termux-app": {
+    "repoEtag": "W/\"56af12b61be4ae54e26a2308b9dbeae0adfa94e18c8971332e29b34503ceaa3e\"",
+    "pushedAt": "2026-12-19T23:24:42Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"28d913c4a7f9cc19002c945cef7d2c9d752107d77788b6183e21ade6124d9989\""
+  },
+  "2dust/v2rayNG": {
+    "repoEtag": "W/\"00912650f3f2dbbaa9b9a027a85b05881eb112a266dc1e8037b25eb251bce14e\"",
+    "pushedAt": "2026-12-31T09:00:22Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"5f57b24641081457062776d48d173c67213040af9ede1020baca751a1d7dda9a\""
+  },
+  "shadowsocks/shadowsocks-android": {
+    "repoEtag": "W/\"dc5e3a3270b5a120eb84163817b3e616b6120acd31e82876305c78dd116cd849\"",
+    "pushedAt": "2026-08-09T11:06:54Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"90a6dcfb22e728c8be77f1281fa67dc0d3d8bdd7240ec98dd59f4d4082fbdf4f\""
+  },
+  "lizongying/my-tv": {
+    "repoEtag": "W/\"28006145e93fd568601d1ae397b1077a4ab26eb37616331242d340076097d4f6\"",
+    "pushedAt": "2024-06-20T06:21:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c97eb4dec2090387c525cf83d5952ee68a1584ddf0f9edcdae8de1f55ed1ea41\""
+  },
+  "ImranR98/Obtainium": {
+    "repoEtag": "W/\"d2be7a56424f4e95032a46a9947e426da871955da25e18092cb4819bdf84982a\"",
+    "pushedAt": "2026-12-23T19:05:21Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a22e99f841579f8ac36e3306b8e1190c4f3454d47965bedc73927971bc1fcdd8\""
+  },
+  "pengchujin/aerial-tv": {
+    "repoEtag": "W/\"f4d71763112edda41ae306d6f45d7702f2fa5bfa4438e93fe054698397e49edd\"",
+    "pushedAt": "2026-12-31T01:54:47Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"71163e5651ba4c826be82d4ab0c6f1458b5826254f8af00ca39865f9dfe49753\""
+  },
+  "open-ani/animeko": {
+    "repoEtag": "W/\"a16e0c7fd5af9ee5c65d1c4bda845b6cd1d47555a1ec6ab3527eee3480644aed\"",
+    "pushedAt": "2026-12-31T09:09:30Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c1e172ceb14651d18fa979d099b93aa2e9812d68e1b2691da4d9f3a294f26486\""
+  },
+  "zhanghai/MaterialFiles": {
+    "repoEtag": "W/\"03bdd23cffc46e9227ed3028a3c1d043529b5bb73920645d399c88b6b411a8c3\"",
+    "pushedAt": "2026-10-15T07:33:48Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"14b1ecc802062c4343f726a89c073c50348670e4255744b5329f167dbbd66d56\""
+  },
+  "simbasjungles/free-my-tv": {
+    "repoEtag": "W/\"6dba5078159c28a38aa9f2a7e9ffa539d1cb11b89692a001f5b6b0993b4ef30d\"",
+    "pushedAt": "2026-12-22T05:42:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"28983fbcc0c455c0b9f18e9b41e3ddd04710a76827399402aa0c3c5987bd6761\""
+  },
+  "lizongying/my-tv-0": {
+    "repoEtag": "W/\"0dcd7520225e7bb46dff7e0f51d33bc975070c8a3142207b9d90830352094331\"",
+    "pushedAt": "2025-05-12T12:50:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"58e22d68e6d33c43eb0fb5a8dad9d2834c6784bb6d1309962ee095079fb93e4b\""
+  },
+  "NuvioMedia/NuvioTV": {
+    "repoEtag": "W/\"92c93d3020b4eaf2f9aec984098e44fcbef03a59db9237a99d54702f5e2e17a4\"",
+    "pushedAt": "2026-12-31T11:31:23Z",
+    "defaultBranch": "dev",
+    "releasesEtag": "W/\"d81b54c5ab57b7347bd1f6680aaa25eb938772f9602223f527b57d8ed53abd91\""
+  },
+  "damontecres/Wholphin": {
+    "repoEtag": "W/\"0595f2a1cf3e4730c0d66f5ea7c84e7dceb78614e76112f647c4f9328819507f\"",
+    "pushedAt": "2026-12-23T02:22:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a5d97b52cfc1ee707528ef9e9e9cb1965e3ca94a01dc60c1de685d3de60caae6\""
+  },
+  "JackyAndroid/AndroidTVLauncher": {
+    "repoEtag": "W/\"a52d4713484339e5f2b66ddbc0cf67c443066a87dbd45b14e3ba4590912841b4\"",
+    "pushedAt": "2022-11-14T01:55:28Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"9b44fd9d48f21bcf5a4c511e368006951a3b3b1b16d2e2c5ae39969702d83f04\""
+  },
+  "yuliskov/SmartTubeLegacy": {
+    "repoEtag": "W/\"7d3e00dd0fae1f679cbf183ed8adb31b0403bf7de8376ae16d7df42dd70c25b2\"",
+    "pushedAt": "2023-10-16T00:11:40Z",
+    "defaultBranch": "main-branch",
+    "releasesEtag": "W/\"82d97d1e30e33f14565b003f90b1e1170bc5b8f0fc715115eeab9dd651293a52\""
+  },
+  "GhostenEditor/Ghosten-Player": {
+    "repoEtag": "W/\"035789b4de83e8105ca4a3342cce1c418c2a20641c359fbcbd757f1bb6971f4d\"",
+    "pushedAt": "2026-12-23T18:25:40Z",
+    "defaultBranch": "dev",
+    "releasesEtag": "W/\"80a17d6f9b497dc1835fb7b9d7d9337507b0edc294c17ad7eb7191dfa2623a9c\""
+  },
+  "udhaykumarbala/cleanyourtv-app": {
+    "repoEtag": "W/\"241b09d84f12e34ee6ea1da08fc02bdadf2e17502887eddf25541239d41ee326\"",
+    "pushedAt": "2026-11-03T17:11:51Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a11f96fc5f126f869175d4a7d219b3ec099d2b1078dc2269bf15628a8ceb6955\""
+  },
+  "Ansub/tv-detox": {
+    "repoEtag": "W/\"70b7a1126753297641113afa6b0decf1b63825a46ab14e798ad537bc9eef2c38\"",
+    "pushedAt": "2026-12-30T16:59:23Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4b32de398289e44a8c8405e5be6eb54b23dc8803f5cea8a9ef25d7f63efca768\""
+  },
+  "Pilipala9919/MarcoMovie": {
+    "repoEtag": "W/\"0818191a836bc7c8815a13bd6a25fbb6de6471df1aed7adc41bfd0808aedc483\"",
+    "pushedAt": "2026-12-31T15:55:10Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a7ec883299cc07ff7085298118e4fc7c611cb4c3cc9fd135be776d646f6f71dc\""
+  },
+  "Seagey/couch-tv": {
+    "repoEtag": "W/\"5b260e65439ec0e5aba6dee97774fe24f6ef900e6c704cbeda3310fb2105e359\"",
+    "pushedAt": "2026-12-31T14:53:01Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e0f244a7b6fe7407e045708376261e6ad2633300ecde85178f03447895c346f8\""
+  },
+  "7788dev/PandaTv": {
+    "repoEtag": "W/\"b5270632af8f143ab2d46c5a4a170656a4a3d4244f8074d5bba47d5ed5a3094e\"",
+    "pushedAt": "2026-12-31T15:08:58Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"f82d56464940ff3458989b3c5f792351d424b3228c9ab15fe36b8d5df0927629\""
+  },
+  "chadyi/StudyOnTV": {
+    "repoEtag": "W/\"004be16c8ecdee7f397d4aa6db44a981c3b6515a39a692018ac165558d7ee52a\"",
+    "pushedAt": "2026-12-31T16:20:03Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"662fc1878c0b37d1c7f15e563d6826c217cea5cab5b2bc12108c422e98a2bf67\""
+  },
+  "wingedpanther/openshelf": {
+    "repoEtag": "W/\"7dcb42bfa481203468d9efc725be5356d03a6e963583cfd471d59e7aac2db1e3\"",
+    "pushedAt": "2026-12-30T10:44:20Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"14ace6d6d51770d6a8f80d1b8bc95307d2c3a7d63bda1ab382e5aa331901b289\""
+  },
+  "zzyoxml/md3Music": {
+    "repoEtag": "W/\"eb2aa082ee92672605383cffb66ccc21449a294fc96defb68349c438bf055f9f\"",
+    "pushedAt": "2026-12-31T10:12:33Z",
+    "defaultBranch": "rust-local-force",
+    "releasesEtag": "W/\"3b24877f8440608fa9c20557d6c928601b536ba97c91206e42d3aca36ec8a8c6\""
+  },
+  "sdex/ActivityManager": {
+    "repoEtag": "W/\"a5179885243afe9c962008d5994637cdcffa51eb996fa1b7ad1777af19664619\"",
+    "pushedAt": "2026-12-31T08:31:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d0b10d98d9d6f69fb14c4e5fbaa4d36cc68cbd7f79c28881db44dbdef9ee72d2\""
+  },
+  "Moonfin-Client/Moonfin-Core": {
+    "repoEtag": "W/\"be6514363eb6d12f947b32f646634221756436b3cea8b9ea00fc4ca6835f0fce\"",
+    "pushedAt": "2026-12-31T09:59:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"66d2cfca18801800fab4e889591fba9045cfaa0fc11093f42f56bb5609752481\""
+  },
+  "CKopoer/BiliSail": {
+    "repoEtag": "W/\"7e4b502cf68f15841bc99200a4ce486728db615787a5b18a6b7f2457d30739be\"",
+    "pushedAt": "2026-12-31T14:51:24Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6960b73371a87868bf57575a9a32efdf02a13d90a2c778c7fc579f106b566176\""
+  },
+  "ktv668899/maidong-ktv": {
+    "repoEtag": "W/\"43da7018eca833d128f3607674f46a4a4dd41e30f64fcb30069a7852eadaca7d\"",
+    "pushedAt": "2026-10-27T12:11:41Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"8c4cd1f6c4f6f3010e47bec9528aed41c8b98591abad3268b0a691aaf95843ac\""
+  },
+  "Mahmud0808/TeleDrive": {
+    "repoEtag": "W/\"9b55b54f4379a8b3c18e01670e158fbde6c60318759469e926dabcba517d1d03\"",
+    "pushedAt": "2026-12-29T14:03:00Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"22447bf4cf1c3db2694875f58b936579f45f441bd4a573b799874b895e3d8b50\""
+  },
+  "Davidona/StreamVault-IPTV": {
+    "repoEtag": "W/\"b076b84c3c0a5b9eea705b59b7b761f13feff3857a39a733c65b5a113b90691e\"",
+    "pushedAt": "2026-12-30T17:42:09Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"342a5fd8432b71a512c7cd73857ef2e113c05ac42eb749ae9d6bb02331854eab\""
+  },
+  "oxyroid/M3UAndroid": {
+    "repoEtag": "W/\"3788a06fb0046293bf58836a73e332dd8de7c9f7ae2f78a73810eafbdf97923b\"",
+    "pushedAt": "2026-12-16T03:35:53Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"8924d1d668f8bb0e9162e19c135102eab8d264bf0281a34b0a137828e9f1bff0\""
+  },
+  "KeyRotate/LibreTV-App": {
+    "repoEtag": "W/\"7953eb8affa08b15a7c5748dc044801e3b82a90d9f4c5c06412031ffeb87735e\"",
+    "pushedAt": "2025-06-08T17:21:02Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"867036ed03a5c319ab382266ac1c6b0561e06b5b040a0d617616ee31f81c3672\""
+  },
+  "knighthat/Kreate": {
+    "repoEtag": "W/\"7a3e0977cd3529f1ef23740eecf39396203e7eae3b2b7b902fdb6cb5b33f81d0\"",
+    "pushedAt": "2026-12-26T04:00:35Z",
+    "defaultBranch": "kreate3",
+    "releasesEtag": "W/\"a707264d09e6e23527dd878093f51eabd774d959ab2d88c61031a576c41b1906\""
+  },
+  "Emrodev/IPVIO-Stream": {
+    "repoEtag": "W/\"ee17a35b4dfb9925095f274db3aed5d302fe935824933619082029085abcc382\"",
+    "pushedAt": "2026-12-31T11:50:05Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"79d77db1a67227332f147a7dd8e6d85e464841abd070a5dc62dcc4bee0a01cb6\""
+  },
+  "Materialious/Materialious": {
+    "repoEtag": "W/\"7a90e09aa389ca5f6b383a10287e8c1072ecdbfb9cb215721c49a21b7af09e8f\"",
+    "pushedAt": "2026-12-31T15:38:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"fd966146aa7eb079ee2fd7e99ea3f64f3732874f529859648c01ea92ac427f0e\""
+  },
+  "ahXN00/OwnTV": {
+    "repoEtag": "W/\"6e46a7e46c0cea1605548e0a73cda9c719c88743e7b35223cd2dad2cef23c4ed\"",
+    "pushedAt": "2026-12-31T15:03:09Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2e29085b7b330adf0cc5e07a60bd48b30f50535bf3d8d2a0205d509906460327\""
+  },
+  "aiyakuaile/easy_tv_live": {
+    "repoEtag": "W/\"6b0d8091e561fdbf7c17d195f93a3a5eab6ab0532b0a587f06f23a9acad4906c\"",
+    "pushedAt": "2026-12-30T14:54:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c0f855c34c50248e2d1a7451279e70290fc3ce643cad3f8b885be14c8e5733bd\""
+  },
+  "giejay/Immich-Android-TV": {
+    "repoEtag": "W/\"ece25c9b679d1475788b06629a96844d3f4a2b508d905d9110a59445de33df11\"",
+    "pushedAt": "2026-12-30T13:57:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"753d989c453c8af090834ef96f059536b7c4ee949d3f8d9514a681697e8aa343\""
+  },
+  "wingedpanther/cleanmytv": {
+    "repoEtag": "W/\"018ea53fbeaa35b7858cc493c998e3a215bb534c57ae7c9eea7663d2d463e83d\"",
+    "pushedAt": "2026-12-30T10:10:22Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e2cf87fbe155f79d04448e4e3a156540dcfc21b55cc2c6b9dae5f916ae4ee266\""
+  },
+  "Sam42a/DUNE": {
+    "repoEtag": "W/\"221f452028ec9bd01d78342f1ede2553d551cafa8141ce909e28180792c9f88d\"",
+    "pushedAt": "2026-01-21T13:28:56Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"fdca9a4be07f212f8fcd50aabbec1c91a4df4b958788f2357e154c0419b440ae\""
+  },
+  "mytv-android/myMusic": {
+    "repoEtag": "W/\"e4ec93f14682eccc3d4279ead104caae944610e0873ab093ba72b1f947516627\"",
+    "pushedAt": "2026-12-31T06:31:46Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"93d6bc12359e959dc690a36ebfab120c9303e2d300f07b61e74c302b4b9942c8\""
+  },
+  "Sxuan-Coder/open-apex-drama": {
+    "repoEtag": "W/\"b705ac6689c837616fba9f13deffc73dccd662c78ef2f5b7df0ab09519187230\"",
+    "pushedAt": "2026-12-31T13:54:44Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"9ab070799771e4f6565fa9f6baf4665f314d086b9586a5c0256991f5c23fd0f1\""
+  },
+  "yashoncode/meetube": {
+    "repoEtag": "W/\"e68bfdb63fd1e665d0500b9b14fd74eaf44f051ef97a8747c5a0aacb9f846d95\"",
+    "pushedAt": "2026-12-31T11:50:53Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6ffb2c38de12cc8190d2c2af3ba8e8904984f9892b384283ccc8cd866ab08ee1\""
+  },
+  "avdept/JellyBoxPlayer": {
+    "repoEtag": "W/\"9d88e937af56f19010130b9ada63fdfc5d31a92514543fba96f8dfbe3fab7eab\"",
+    "pushedAt": "2026-12-29T14:31:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"467ed2a52f9ff60bf8b9e238ba22dd56c8112b0d6fd31d89fd238cf1d2546b07\""
+  },
+  "dexterchock/101movies": {
+    "repoEtag": "W/\"016307dde852c9dd79cecb05aef247ef4c6042fcc10d34aed81a70f5451d6d3c\"",
+    "pushedAt": "2026-12-31T15:44:57Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1a2d16a8d57d66fb6ee85c4941a9674a1ff54aa1d2c2c45b676ca485ae17f3e3\""
+  },
+  "HTWMedia/HTV": {
+    "repoEtag": "W/\"ec3fda91b875b5c94aec6983476ba53357225e45be3dbae6d4fb36f96c0d0762\"",
+    "pushedAt": "2026-11-26T06:15:50Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"edf70475d6eba334d045b3129e3719b1c6415475f077c2d81b0d41a02cb7cb78\""
+  },
+  "techgenius1/tvOS-Launcher": {
+    "repoEtag": "W/\"c50ab1deef0ec36d9d47df2bbb6dcac141bc86ad380f7f3a439a1b8f7012d537\"",
+    "pushedAt": "2026-12-13T18:36:30Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7ee777fb9ee9717576f8484f5c47163235a1c98ad3266c071b165717ca715e9f\""
+  },
+  "lesnolie/Tigris": {
+    "repoEtag": "W/\"d4a81290d6b0c807770051e64add7365ae6009ce7873444e4e503e9f890b2189\"",
+    "pushedAt": "2026-12-02T06:07:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4818cc0aada372765be6628b56c3e9579438cbaf105312c9907de7a67759e020\""
+  },
+  "OOIUa/hongguo-android": {
+    "repoEtag": "W/\"01fa422a263147fdaae22d5cf0b26d21eb2a3ff4476432c1ba4fa17c4d478a7e\"",
+    "pushedAt": "2026-12-31T08:32:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"fdd33343a5364e9381353ae299fad1d12694c9b16010ee0cecacaaf01cfe15ef\""
+  },
+  "fgl27/SmartTwitchTV": {
+    "repoEtag": "W/\"4deb702ba50be65c68963928e1e3b077e837a23f80047edfa983376ea2cd92b1\"",
+    "pushedAt": "2026-06-06T00:04:11Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b86c4a1281fb2f36db14e12d1a45506b00a25b0610f5b58539af756ff10c7258\""
+  },
+  "umutxyp/Shroudly": {
+    "repoEtag": "W/\"7fcc95e5f297dd87bd8cf0b5faa9f9ddaf8ec6eae61aca21e999619e92152550\"",
+    "pushedAt": "2026-12-31T00:28:58Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a8f5885ee5a5eac4b38ec7077d8f1df9cb69ed572b9ada51c50889eb13abf4ef\""
+  },
+  "Spyou/Zangetsu": {
+    "repoEtag": "W/\"3f17e3793b56537b1493a8626bd466718ed1a9dbd2d3c339c6a3ba8be433f133\"",
+    "pushedAt": "2026-12-31T15:35:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0dc4f0ff3361ebb90cb45d239ae4f86b9a0e24d8f688dfadca297abe96887a6e\""
+  },
+  "varunsalian/debrify": {
+    "repoEtag": "W/\"fecdbb720e067ef2c958b16f244fe3c1c8228855666b2655b2e799c5311cc890\"",
+    "pushedAt": "2026-11-28T06:35:43Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0307fe7c3d3457a0b24f76068559c3690ab1f27e8b38599cb3bb086778763760\""
+  },
+  "piermark/omarchytv": {
+    "repoEtag": "W/\"763655ec9a7cd75a873ed0c51a152a99eb79394c71ae44a2f6fbb7e0081836af\"",
+    "pushedAt": "2026-12-29T15:29:21Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b87b12955f913075fb12f878f397229acd22957501019783820e6eb83070ad14\""
+  },
+  "BiglySoftware/BiglyBT-Android": {
+    "repoEtag": "W/\"dc9cec3057c4df6d18607d357c686fbb9686323a0a9b20ad2811d25f14837a16\"",
+    "pushedAt": "2026-01-12T22:49:00Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b4bda6eeb11b2905ad2fbaff585ee0d34ae7dc63f7fe7b7ee531cb001a703b13\""
+  },
+  "EdenwareApps/Megacubo": {
+    "repoEtag": "W/\"8ff24e59ae706addbf65acc748224eaa447eaacb70f7b05f9b9829921dbb48d9\"",
+    "pushedAt": "2026-12-30T18:35:32Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b0aefe793f5260c5b22722795d371c55d0332ababb0890e1781246960b289978\""
+  },
+  "jakepurple13/OtakuWorld": {
+    "repoEtag": "W/\"a81dc7682ad6dc60ac0dd33588faccb00df6239ef014fef7a260b63a17f65365\"",
+    "pushedAt": "2026-12-31T01:13:38Z",
+    "defaultBranch": "develop",
+    "releasesEtag": "W/\"32c8f164362658c89d237a059e5411d0d2dd49b172da74b0924daa1ab0c89e6c\""
+  },
+  "leanbitlab-org/LtvLauncher": {
+    "repoEtag": "W/\"353f9942cbe1a41ebfdb223616ec6b1b31d084db616227ec8f6dec218c04f79b\"",
+    "pushedAt": "2026-12-31T04:59:23Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"0cf7d78e2970f19b965e26a3126e7d241c51f1d8cca7d1fc73f68aa7bf322d55\""
+  },
+  "aradhyas8/Plume_Launcher": {
+    "repoEtag": "W/\"c46907ac0c0130092d2aec439f8bee268e392b1378e71fb0758be838df3769b6\"",
+    "pushedAt": "2026-12-31T09:49:56Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"fa5a0edc541b89cc568c2436fb6a350c94020b4a25a541b6e2ba80dce5f66119\""
+  },
+  "kbykb/CupO-X": {
+    "repoEtag": "W/\"e65860faff349649920438e9daf778746ff9cb1205af61836a8623358f910da7\"",
+    "pushedAt": "2026-12-31T06:25:36Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4857872476ceef5a4702026a8540693c8ed310fae2c2099d581b79b3179405df\""
+  },
+  "MoazSalem/litefin": {
+    "repoEtag": "W/\"ea8e1694c287ea560cc23d8ece2e97fa9e57c5b922591dd4da54b460893bdbaa\"",
+    "pushedAt": "2026-12-31T16:20:40Z",
+    "defaultBranch": "development",
+    "releasesEtag": "W/\"8b75d2a667888c4947e0889befc675c95ea20da3f8b633319097a9384cfff19c\""
+  },
+  "skydeadpeng/hongguo-android-cast": {
+    "repoEtag": "W/\"4cf9570d290ceeb25b9cbd097b147c92d0e9580aa26f85c55eab3309bd9111ec\"",
+    "pushedAt": "2026-12-31T00:53:53Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"940d589f9853c123c6ff73d64d0a6bd4958de3f30baf61e0503d39140ef38fed\""
+  },
+  "AnantPlay/android": {
+    "repoEtag": "W/\"a5f4ed43abadfc336987e49b512dcd5f937d20f2e655018a183fcfc5bba5e342\"",
+    "pushedAt": "2026-12-28T14:46:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c9aff0e3ecd7181320154ccb95fae3ff33f2621eda39ebb8f34ee35c5e54bca5\""
+  },
+  "imbbbbb/bb-cast": {
+    "repoEtag": "W/\"6d9cdf6c00a7050784f2aaf2f4874464db8ce8417e66819617edf341ac746186\"",
+    "pushedAt": "2026-12-31T04:40:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1155e0c665f73d28a8c50112e8a2dd9260d17b1064d44b1cccb31f9a44709b03\""
+  },
+  "sunweike/VisionMPV": {
+    "repoEtag": "W/\"7b76f91715b653a76c555c86e15dab77fd62ee3b72c12cd35cba14dca1fbe827\"",
+    "pushedAt": "2026-12-31T12:22:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2bbdccb32337a7d8cfe1d8af4470d44d2607d273d63941a9b6569cee10455d3d\""
+  },
+  "virresh/matvt": {
+    "repoEtag": "W/\"6a4b82b29121edcc665151dc37a45e2a110bcb877773e52ef74dd055e4847fd5\"",
+    "pushedAt": "2026-12-29T11:15:22Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6992ea3093e43e5031697926d96e915b9f33d4809867d5bf7089307f0354ce69\""
+  },
+  "playbridgeapp/playbridge": {
+    "repoEtag": "W/\"e84c7ad6739922d02c117fb0e3823e8d1cf06690cbc4f08ced708107e0c855ce\"",
+    "pushedAt": "2026-12-23T04:15:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"9f534c5036580523885b56a8abd2aba3f9f63d1e51123290a9fc03ec04dc715e\""
+  },
+  "yuliskov/LeanKeyboard": {
+    "repoEtag": "W/\"ba4ccf45383e612630e7f230107f72ac78044ce632e753950989e1d4a4df78fc\"",
+    "pushedAt": "2026-02-12T05:02:13Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"ccd137c74a43f29834fe090d7d27252774ae0540858417bb1481116e4ef16556\""
+  },
+  "ycngmn/NoTubeTV": {
+    "repoEtag": "W/\"2620ff034a1f8e23ddecf9b9bb0c95446f51e13059c3cf9dba1f789afa545205\"",
+    "pushedAt": "2025-06-09T12:28:04Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"717ae3f71007caa302886abddebd0fa66a1ce09ebaf208dfdcf2e0066e50e570\""
+  },
+  "cliuff/boundo": {
+    "repoEtag": "W/\"c6ed02c4f65359c486af0d3e4ec0bfa278fac878c0f53f6fb752403d05be5333\"",
+    "pushedAt": "2026-12-10T14:38:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6e2086cba07b6d31cfafc31c5337413ec8087fad8b1c2ffb5e0d934e99e8dee7\""
+  },
+  "ZxxXinI/tvbox": {
+    "repoEtag": "W/\"bad44fa27a1e48e46a4045d1fc75b9e55fcb222b331f9cbc320dd94f6c5ad993\"",
+    "pushedAt": "2026-12-29T03:05:04Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"68ed9421afa2d428155c1a6dfb7314ec0fea6e5e7220e11b1aca26fc1d128998\""
+  },
+  "BeatsAD/quiet-tv": {
+    "repoEtag": "W/\"b84745e71938890e9b1f0b3171f218f2979a7cf6d390a89cb2bfbd01cb72c4b0\"",
+    "pushedAt": "2026-12-23T08:51:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"184845bd7819bbdb511c227bb9a457bfb7b307fd9bfb9a0d590fae8e3b38def6\""
+  },
+  "kaosZL/ZL_Musicos": {
+    "repoEtag": "W/\"f5b640b7a5f3736032aee87bb6178bc29ad9887297459fad92c0d4b3e8af2d2d\"",
+    "pushedAt": "2026-12-30T06:44:09Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"2ae379e65ae3fb4685af602a8dcb0139c56b4461f806a6254700cb24f4d5f4c0\""
+  },
+  "mclhm8182/tvhome-zh": {
+    "repoEtag": "W/\"b3cdc58cdbe6a5061e11125ff864d9881e5bb2de2d8b0f2eb6428a8994820a46\"",
+    "pushedAt": "2026-10-27T11:36:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c59fd8c76461bd3c74e9c9de77bc1cd8d533eadfed3c57ff1fc0cd675c9d3fbf\""
+  },
+  "opentvproject/opentv": {
+    "repoEtag": "W/\"6e0959d248fbd0469f302fc8ad6d130d38767ecb7ead4df3c9db09fa4f2b10e5\"",
+    "pushedAt": "2026-12-31T13:43:21Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"3db3b8e836ba9ab0d0d9ac5348686113225c5d273ff955c4efe6899f5fe6ed54\""
+  },
+  "dracu-lah/TMPlayer": {
+    "repoEtag": "W/\"73df8eeed1a57ba9e0ed216d60162d338e1cb02c5cf16f9e63eb1da113bb65e4\"",
+    "pushedAt": "2026-12-31T04:51:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6d20fc6e132ee0c45a224182cbaeadf0db91b9502892023b0e8ebdac50128c11\""
+  },
+  "Knikt/APL-TV": {
+    "repoEtag": "W/\"13a86c007522efee78b9f0c854c8e7f51ef842087be346c1ae64cd0e39e4d5fc\"",
+    "pushedAt": "2026-12-31T14:23:37Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"30f6813f30739923c7ed4d47d51cebb25d425c7a0ef82b49b8b25f302b41c157\""
+  },
+  "op7418/guizang-tv": {
+    "repoEtag": "W/\"c2966cfc4d19c9bb296cda93aeb90d98e7b663245428da2f3837d9f92240d45e\"",
+    "pushedAt": "2026-10-22T03:49:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"68af153c57e24ee0757f54201f8635bc72146609d6b2de5ef02fc20b1fd490ac\""
+  },
+  "screentinker/screentinker": {
+    "repoEtag": "W/\"98a88e6e3af123a66a241e7a7374d6c1b5110de1bff1a17f799c6b480888194d\"",
+    "pushedAt": "2026-12-31T15:41:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"80ddc2ee2651d8a45be8ffc71f7e7ffb4acb2e23cb27ab2d3024305fbc316ecd\""
+  },
+  "damontecres/StashAppAndroidTV": {
+    "repoEtag": "W/\"98db7c25e7cac2ea9453db49d03628cd327e41f7fe032d1604aa804cd4dc3ab9\"",
+    "pushedAt": "2026-12-27T23:02:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"12cda8aa12683555ccb0db68675b8ca217b2ed6c2a1d4a6ae323d23e21af15d3\""
+  },
+  "neffex97/Tiwee": {
+    "repoEtag": "W/\"1d3129d5b1271488136fed0e19ff91461e8c2f43dff38e86c08749d01a4ff855\"",
+    "pushedAt": "2026-12-30T02:41:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"48028a3738d101e213d40fbb7c12e7044aedb9187810c424f8c9d2730e37a549\""
+  },
+  "mazer666/PhairPlay": {
+    "repoEtag": "W/\"adcdf7179d56c50543477a298ad2e974b548ae9782ed2545d82daaa91624e5ca\"",
+    "pushedAt": "2026-12-30T23:28:05Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"df44e1e6e0119a4bb0281b8b7edf2619c692ebd08aca68633ce3bf39fb36f9a1\""
+  },
+  "notdxbi/dxbi-stremio": {
+    "repoEtag": "W/\"905812ffdcae968e0cc8bcd527ea39550156827518742d744c79b271b47ac086\"",
+    "pushedAt": "2026-12-07T21:14:36Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"80501c64dc2d5ec864e85df4313a88e136cd6157f465e93906b98237627f82fb\""
+  },
+  "upchr/meow": {
+    "repoEtag": "W/\"51ccff00fcf1311f725abdd4f5a41408dd12aaebcaaf27d8d2b11ba74f42cb3a\"",
+    "pushedAt": "2026-12-31T08:49:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"cf638bd8250b44541a12d8d6ab123be8a56e580c4bddf295ce2af0c078be30d7\""
+  },
+  "Jaqennn/LiteCast": {
+    "repoEtag": "W/\"5f0844de61c872b10ec1fbb57bfc7e8e95c60a5c5053ca680c593881017ce3fe\"",
+    "pushedAt": "2026-12-31T15:19:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f8157e4a93afc9d77a59e59b19d1aa57613a1c5758d8ecad0590e4fdb87cea96\""
+  },
+  "DaoeZ/notflix": {
+    "repoEtag": "W/\"36d8c92aeb33ac418c4ee982ec725b844dc8af68a0c575a0798419d97c1224bd\"",
+    "pushedAt": "2026-12-29T10:58:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a0beec3835737356e46ec129e6c4e3cc8562d84e646d26c7d999579c151c75fb\""
+  },
+  "JioTV-Go/jiotv_go_app": {
+    "repoEtag": "W/\"7afc714069998caba71d39f1d34ba5398df49321ecd296344f9ef40fb4dfbb5e\"",
+    "pushedAt": "2026-12-26T20:54:12Z",
+    "defaultBranch": "develop",
+    "releasesEtag": "W/\"d20361e1e9441c2db17c9f242facc351dccd75e5680f8793292d268b9066173d\""
+  },
+  "wangshaojie/LibreTV-App": {
+    "repoEtag": "W/\"59f48e424db457ba7557378727f744f614e274ee4bafe74a9129a452f0adf5e9\"",
+    "pushedAt": "2026-12-31T01:55:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b8f5663163456f34a62c9d3fb793795ceff12f7350772c420e7aea48995f558a\""
+  },
+  "DodoraApp/DodoStream": {
+    "repoEtag": "W/\"72fe3d6e263a78c5cf0ce7146d55371df222d01cc0064a3c7d9103658bb01010\"",
+    "pushedAt": "2026-12-31T13:10:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"502c7b6eba5a77fe0fe04351cb9b5b1d5f5b227c8268d25e7fe66be35909fe3a\""
+  },
+  "0xProbabillity/luma-tv": {
+    "repoEtag": "W/\"4d97561360017c0f45762aaa8a743229814668a4c5ca03fbbf8b620526458397\"",
+    "pushedAt": "2026-12-06T18:17:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b61edb371b78fe57542e6554cde01966f14aedf156a35f06afdd618a1457745b\""
+  },
+  "tshi-dev/UrTV": {
+    "repoEtag": "W/\"b4f1242eea4ed53b5447936360b106b754f20f273975795cf224b6537b30433f\"",
+    "pushedAt": "2026-12-31T15:55:38Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"101d07ecf2ac110afa72816feb035e42bb0fe83756c7ac34c394380acb281b96\""
+  },
+  "w1lli4m666-droid/TVFileBox": {
+    "repoEtag": "W/\"0ba8ddb827b32cb895f48db36a0c7603671f5f1e2cfb34ca6ac0bd11a9916367\"",
+    "pushedAt": "2026-08-15T00:08:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"845906819068aa7250a599cf90efb9eb2a6aae67842cc8b082b72fccde92d765\""
+  },
+  "fk0u/once-home": {
+    "repoEtag": "W/\"f69734aaf62cbf8457cc8241a3b9554268479eb335a9643a92cd5b419ac578c5\"",
+    "pushedAt": "2026-12-31T16:01:39Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"49199602e9114eaf4c308c7d4001b33f1109be53229afa630a853f507101b67b\""
+  },
+  "Laskco/mpvNova": {
+    "repoEtag": "W/\"2c137e49737ea568dae6b9c44524f02e1a08b2bcdd06773ceab01d5d6349bce1\"",
+    "pushedAt": "2026-12-29T00:21:10Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"126980f358d78207af814312e7d56f4069ff240d97f69be064ab23f5bddf3154\""
+  },
+  "krishna3163/OmniShizuku": {
+    "repoEtag": "W/\"5ff78bdea21358bd40dc4af1e65774329251168db7746b533791b55cf5d3e694\"",
+    "pushedAt": "2026-12-31T16:20:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ab167b862877316d3cf57b364c0a68dad8dd89699b69dec372ea52592c1c6839\""
+  },
+  "cookedzera/aura-tv": {
+    "repoEtag": "W/\"13ec5c0cf58dd2fe7be12ffd48de45d32454c672f32132cffdb1b39be5fe4195\"",
+    "pushedAt": "2026-12-20T11:30:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f860fafc3d7702984243a5e3e0dce1ea1048aaf751a55dc82e22b1569970bc29\""
+  },
+  "yizhixiaoheigou/10RemoteHub": {
+    "repoEtag": "W/\"b939a4b1a0956d49aedf82f377c9548c6073fab7b57c4217ea87dcbb7358e739\"",
+    "pushedAt": "2026-12-24T16:33:01Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d694209fd935dbcdff367ee2b152271860a037b4d69c2a58c3bffdf4926091b9\""
+  },
+  "infinitel8p/Extreme-InfiniTV": {
+    "repoEtag": "W/\"9a8c3335fe7ca5c7111456f8ac8398351850a51821d9063372f2a59ef9a7c75b\"",
+    "pushedAt": "2026-12-24T09:28:37Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c02fb4ea1f9a7f653243d5a75a7f13fdaa4028b80bc1dbffbea5c3ffe826ab09\""
+  },
+  "SincereXing/walkman-tv": {
+    "repoEtag": "W/\"2d1c2bf3091c43d082f50746b50eeaca5e9225227919f4104426a1c9f7d93285\"",
+    "pushedAt": "2026-12-31T06:42:31Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7bc7b7af32caa11ee2c08ec944f02e7403cb9686dca2f2686cb846f1032a1190\""
+  },
+  "conreo/couchy-launcher": {
+    "repoEtag": "W/\"a99c51092328a7bd9c3235ff4c5f028b1fe1e4795003781f9cf7b5d7b8b039ca\"",
+    "pushedAt": "2026-08-01T14:01:18Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a3993b92283274791404800e6bda8c4d861df594b1f730763371fd839214cc64\""
+  },
+  "NineWorlds/serenity-android": {
+    "repoEtag": "W/\"8075991a4eb04184c2f073ef1bce156ac4f2605f9fc4c10b7d8df40e7e9fa025\"",
+    "pushedAt": "2026-12-30T20:28:57Z",
+    "defaultBranch": "develop",
+    "releasesEtag": "W/\"c03ef3d61ab4f20ce9a202321cd18654a2aa689b81e7ec4badce1bbc36e7fc60\""
+  },
+  "mohammadmrh12/glassio": {
+    "repoEtag": "W/\"a48bc115457d798b848c2cc1b42dada1af16ece7cb71da5c04ad25ef1928d44e\"",
+    "pushedAt": "2026-12-31T06:34:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"cf2bd278b814f0a866dc38ba391001e4e061fde55687c957548de19f58f0012e\""
+  },
+  "glukhsergey/altvOS": {
+    "repoEtag": "W/\"3162c88e43f6d87f29e13e45aaa6434b20d7e92c14b3b12ac93a3ae3a1f84835\"",
+    "pushedAt": "2026-12-30T21:41:50Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"74d5d1dbe8794d9097d5ee0c8cafb3e025a4fcaaddc1bd4099ec78183818ed86\""
+  },
+  "majorleeevil/imd-tv": {
+    "repoEtag": "W/\"b2b3b76a64c044c215d1c16b08648a4c23a7d9eecdcfcb0b01a27251e1a45dbd\"",
+    "pushedAt": "2026-12-30T01:36:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5a285d73b6e99007b60710831544e3b3f4caa9f37ac93a7519ad69445fa1dae6\""
+  },
+  "rajupp/talkies": {
+    "repoEtag": "W/\"11e5af60610dc711bdbfbcdabe6bdd252e6ed1460610b6a682698e4a49ed016f\"",
+    "pushedAt": "2026-12-29T11:23:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f35564cf42cd9a0ecb1b6322a55cfd75b98fae212bb180dece2456afbc6f25d8\""
+  },
+  "sumingyd/guangyu": {
+    "repoEtag": "W/\"af823ff0b80fd233a023a72943a30e8a4488efa5663901c483e07e1302796ae3\"",
+    "pushedAt": "2026-12-31T15:17:46Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"998f7ea32e611cc51a9cab869fb3023afeea3960a926b98a4a4eb2d394bbcb78\""
+  },
+  "coveninja/cove": {
+    "repoEtag": "W/\"a1bbdb80f98b04fd467eca2c99cd63b7b6ca38eb8bd0e49f7a54277a19866763\"",
+    "pushedAt": "2026-12-25T18:17:43Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"d5315122feceed642a92af99f48aa6566703d76d52601e1daa3404ab60fc508c\""
+  },
+  "yashoncode/meetube-tv": {
+    "repoEtag": "W/\"644dac76eae47b36725435cc200798b388035eab7e24b27c2e2b3281ff812c5d\"",
+    "pushedAt": "2026-12-29T14:19:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"61e2a2d61425987fae65ded6adc435bcaf8082c84fbd7d6c14690c69d2b6e2ea\""
+  },
+  "NareshJagriya/tv-town-launcher": {
+    "repoEtag": "W/\"f4c149b338d39afd9a52a74b42f554bfab13a9700c87b6ac61abf34e5dd2c6ee\"",
+    "pushedAt": "2026-12-01T15:30:26Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7af5918a8f059432d972528172ceefa830e1c68f873ecdd8f42ad70b51dd9011\""
+  },
+  "samdgea/idlix-androidtv": {
+    "repoEtag": "W/\"d1ef4a758c24618cb1e08c9eee1cd7031caf717b0c7dfd91d42838629eb5bd58\"",
+    "pushedAt": "2026-12-26T14:41:46Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"45ab5ede280420a17430ee25bd96af4370fae76502a7850f400424e861ef4ae2\""
+  },
+  "AbhishekKaisar/glassos-tv": {
+    "repoEtag": "W/\"f3e93a7c9224a630ce25ce7b1d57430ff605c64ce38f3c1fb816f7aa88ff7611\"",
+    "pushedAt": "2026-12-15T22:26:02Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"18f39dd5c08b358115753c23c8f01d1baa460f712ae9fde5aa47cd21fac97086\""
+  },
+  "getvelvet/velvet": {
+    "repoEtag": "W/\"a875ed83f98647c9b018857bca8cb27915309b9a6534a426f00a0c5757c84419\"",
+    "pushedAt": "2026-12-31T16:15:18Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6f913b5f8d72b858170e29213e9bcf7bb621d3db04f6b74eab7229e9a55f748d\""
+  },
+  "Jarvis322/matinee": {
+    "repoEtag": "W/\"e43ef2d131c6ad155cf69e73bafbe0f3ca0e80871e76090966b8cc3cb2c672fb\"",
+    "pushedAt": "2026-12-31T14:21:51Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4da9f214e4456bb0e484d5d30d0b4b5fae20ffa0af05afb19e0e9cb68edd859b\""
+  },
+  "muedsa/BilibiliLiveTV": {
+    "repoEtag": "W/\"02f35dbcc50b6fede2981807c571d8450f90e7800da29451b20ca7b6695e935c\"",
+    "pushedAt": "2024-12-03T01:28:48Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"efa421b47d6122716f819b42cb510a42802ad1bdc60dc5ee25f0ff9d729b1835\""
+  },
+  "ymlyyy/TVAuto": {
+    "repoEtag": "W/\"46524a8365477d45afa955c08474422de58eb41d9ff837d9a84dfb2218c26c32\"",
+    "pushedAt": "2026-06-10T04:53:29Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"97907b4d43da8e09ac330af275737a37104125349ac2091f4ddf4165d7efc266\""
+  },
+  "f102mithunysypdlcjr-pixel/BareLauncherv3": {
+    "repoEtag": "W/\"319df377cff76df307b4d202b520ac4edf2176a5687d510b177315d925df3ece\"",
+    "pushedAt": "2026-07-29T18:33:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"578db8fc0ac9489252e04d0414693580c63400722fa0f8a80cd6c83aae531001\""
+  },
+  "F-e-n-y-x/JioTV-AndroidTV-": {
+    "repoEtag": "W/\"03fa0974d0c46c38098ae70fedf53cbda99dddfbc915382f7b6a410bf8610a81\"",
+    "pushedAt": "2026-12-30T23:00:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"98b0772624747a801f276e3bf13d15117816cd6fa3743f9813c1ee53e9115b30\""
+  },
+  "aldrinzigmundv/digilogtv": {
+    "repoEtag": "W/\"6f859ea1408c701da92c54893695985c32b3e10d309ebe62cb7d92c692fbc370\"",
+    "pushedAt": "2026-03-29T04:49:15Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"7e1fb26b9ed3161dc6e349c13f07370544ac213376856b92ade6fa8f6821424a\""
+  },
+  "toolicious/home-on-fire": {
+    "repoEtag": "W/\"9e57267486679e252bece0af00f091a00f005f9b98363480c7722e90c19a7699\"",
+    "pushedAt": "2026-12-31T15:51:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4cf4cb5783a0f8ab2b2d7645176ee937185d7482e3acf4199ecfb6d76e0b79bc\""
+  },
+  "jonzey231/AerioTV-Android": {
+    "repoEtag": "W/\"6ec536e0bbf00a03a229f24dc69a65eea685299939d22863cc6e155430a23095\"",
+    "pushedAt": "2026-12-30T14:59:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4e4c33a44f3ca659bfd97eb49c74b6876b432d8adadae256f15531346d317928\""
+  },
+  "Gingerbreadfork/lounge": {
+    "repoEtag": "W/\"f95615a901ab8451dcbd588aa7997d8fab9629df3341bdb5a97fe2550f9cfd10\"",
+    "pushedAt": "2026-12-31T14:14:47Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f16f092e415f3005180f54b96faac1545a9fd51a8648bef11ac7371e0d2e7193\""
+  },
+  "NiciDieNase/chaosflix": {
+    "repoEtag": "W/\"14b99262bbd0bdcfad5691a12b7fcf5bb2869235733959a618ca2a7fa389cbc6\"",
+    "pushedAt": "2022-05-13T19:16:30Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"910d81eab245b550dcf4ecbd449eee50c355c664a72584afbe4802d05a156c6a\""
+  },
+  "mzhsy1/MzDKPlayer": {
+    "repoEtag": "W/\"5bb0b6f952f2a3560588e6094861d861ae554b863041c0fb29f12e19097d116b\"",
+    "pushedAt": "2026-12-31T13:12:09Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"15c06e6644053a8dc080c0bff66dac64a05c5e79a78ba5703bc36985555b2585\""
+  },
+  "KC900/vesper-home": {
+    "repoEtag": "W/\"8405139445955aa3d3278cb1b8179b33f2a8cab88a143ea8d07c28430acdf2ad\"",
+    "pushedAt": "2026-12-30T15:06:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d86755b2a39ef7c95856c573726d4eb8ae8c4e2f172f38d64bf63c9203dfd2f5\""
+  },
+  "Knikt/APL-Launcher": {
+    "repoEtag": "W/\"13973559a56ae31ab402b6347a2268c065f7d641bcc201cb0a0fff31671b8b8f\"",
+    "pushedAt": "2026-12-30T13:03:52Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"3f93c2e0a3c720e5f060268e928c67dc16681f0c82a613992ad6e209cf2ecb40\""
+  },
+  "NyanTV/NyanTV": {
+    "repoEtag": "W/\"1ab02b8f0661e2f0935521a52e3d130adf6c3d4e51a834bdeaa70852b13c108a\"",
+    "pushedAt": "2026-06-28T01:41:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c8ddf1fb6ee38a5dab80084e7646ac1d105120b57ec4ab1fc22285321f3b6e74\""
+  },
+  "sonalder-darlene/sofa-tv-browser": {
+    "repoEtag": "W/\"9bf832e5b76953d0de5463a779a1bc4ba732cdf8bd95e2b9e95262244674ca92\"",
+    "pushedAt": "2026-12-17T10:33:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a954a499f142da8ffd5c387382c9cd58456bb0a156620bb8aaf3cbd661d5c06d\""
+  },
+  "AresCNZJ/DpadTV": {
+    "repoEtag": "W/\"0cdccc89fd4342789366a41c65e3693dfe9a1df1fa3ebadbdbe0a9e4277083b8\"",
+    "pushedAt": "2026-11-17T12:04:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"debc51c634d8527b2497990c0ba89c8bf4733d39ef3714531ef739ad6725aa0a\""
+  },
+  "trbrnt/Veil": {
+    "repoEtag": "W/\"890c864cb6c387d64979fce6bc4c006379fdb945b6376d9cdd1fb7e712cfcf97\"",
+    "pushedAt": "2026-12-31T11:29:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a4c7f71be108326b3879e22e6de892693b850186ff8d7370b7b474c4d9893016\""
+  },
+  "alescdb/LauncherTV": {
+    "repoEtag": "W/\"4563cf6089820afd24382da478de63e0cc9dcf08c0972f2145c40ff1cd14ca91\"",
+    "pushedAt": "2026-10-28T09:48:19Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"92bdc029c832760b1a2e89f8830f706f39e6b28f47918b831b56ee29e9c49005\""
+  },
+  "anenasa/androidtv-news": {
+    "repoEtag": "W/\"e9898c550f087f3ad4241730a5f72c48cc37e246fca6a8fa30ee213dfb029a34\"",
+    "pushedAt": "2026-11-14T13:02:53Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"00a1ddd5ad8f839b06b155c7c3c5d658ae99df99fe85c9b0f54dc20eda99f88c\""
+  },
+  "m-salehi-v/mrowser": {
+    "repoEtag": "W/\"5536885e1821e83dd05c759629f1908e73b376e186a42323d1f935cc90ae1d6f\"",
+    "pushedAt": "2026-12-28T15:33:17Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c6580ab55732b714c0399fe0d37585a37f315a934577e890d8bb3b4a92412a85\""
+  },
+  "jichun29/glasstv": {
+    "repoEtag": "W/\"4b699646526462ff52741a07a8d61a0b057051fb4b4ab3fdf7e88385c786e777\"",
+    "pushedAt": "2026-10-27T04:11:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"fedfa6f4475a624e341c51cf8d0e95805644afab4f313afc96f338314965a2eb\""
+  },
+  "saieshshirodkar/Tele": {
+    "repoEtag": "W/\"f99946dc8527f01215f129f4b43a8b63ce3d69f66f4f29a09c910eb15b323af6\"",
+    "pushedAt": "2026-12-10T14:58:47Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"75444db187414c3792e24dd9186a0e8de55609860272f378d5b5a9e85cf7adbe\""
+  },
+  "saihgupr/AndroidTVBluetooth": {
+    "repoEtag": "W/\"baea3a17e9c32b7ccc80343c7592d0eccbfd302c3b5fcc7641ad30dbe5ab695f\"",
+    "pushedAt": "2026-12-14T13:59:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ed06fd32361f70eec121dc52dce65359d383b4998155613f217a9a9a86f5e13a\""
+  },
+  "usefulappmaker/beeb-android": {
+    "repoEtag": "W/\"bcf4be693d3023c6f029f20db8b805f61e2d7dbd5ea910cb8dfc6bef47b7132f\"",
+    "pushedAt": "2026-10-26T23:47:57Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"783aab6fa83e2c14419479025107e9a6dc19b39b6b9ca894195fc60278aa32b5\""
+  },
+  "mangeshghodke/DreamPlayer": {
+    "repoEtag": "W/\"d6c6f1b4ac411ffa93bf5fc969123ea0e35643a352ae8675dae0b34e888259f7\"",
+    "pushedAt": "2026-12-31T11:55:17Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d6e46e6ab30b11a02dd724c830aef27ec627bcca78e4fa87fa149a72858086b1\""
+  },
+  "0xRampey/material-tv-launcher": {
+    "repoEtag": "W/\"52002acb99e3d4ba68f469585568fb8420994637e43b084f8ed0877390fc3650\"",
+    "pushedAt": "2026-12-11T00:16:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f00c20c5724042c7d663c4a1efedd4b0aea81b82d1f8627a81137eb063d0f878\""
+  },
+  "anITer/utv": {
+    "repoEtag": "W/\"43956481c60f679f7bc6e40554c4d8b7cf039c25e95d4eb48bd964fa97b28656\"",
+    "pushedAt": "2026-12-22T23:59:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0d8f67b0b9d94041d2c861240b7e3c8746a6806a30d69e20610fe0132bef10ee\""
+  },
+  "LumoraPlayer/Lumora": {
+    "repoEtag": "W/\"7f19cbbb6ca3247d521b71032894c9b7230504de585d1136007dd9cc8be8af76\"",
+    "pushedAt": "2026-12-29T08:57:24Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5d44ae5c2cc7a6341451848a9cf48b04a4f072a0a1a0b320c7b88ac2a88d8a6e\""
+  },
+  "Stuey3D/VibeSDR": {
+    "repoEtag": "W/\"118df4ebf929538c2c7ed6f41c97ecede880bec8b0c2f4e2f96c4f44bdd95312\"",
+    "pushedAt": "2026-12-29T05:07:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"db5c72cd884c0b0a9e03457bf9d539bac3e4109f20c217ae3bf5412c0a9c06d2\""
+  },
+  "27Aaron/ZenTV": {
+    "repoEtag": "W/\"ac5eba09c019feb51e7779a127c6f47a05c6698e512444cee6dd6940ab50cd44\"",
+    "pushedAt": "2026-12-31T11:17:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8350594695813185874a4d875a15f9fa4fe63d7ba2f0df8affe4862aa0844623\""
+  },
+  "daig0rian/epcltvapp": {
+    "repoEtag": "W/\"7e79072a5ac6b8faf0e558594955a49b0e5c69519f9604500ab8d3a9bc1010e5\"",
+    "pushedAt": "2026-11-08T04:11:51Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"be2daa0a86d53370406d6a851167588fbd6d1b4918c292b343264199c5c40f16\""
+  },
+  "fastogt/fastotvlite_mobile": {
+    "repoEtag": "W/\"7e5b59bb5ecff26129c4ef8c49c26d659871475ded5583c9fcf95b5852010d6d\"",
+    "pushedAt": "2024-02-18T03:53:29Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"fbf8adebf26efafc12899a23650c7731a6858099bcc7567ec2b71c8680edfb2c\""
+  },
+  "petrobot-admin/hume-launcher": {
+    "repoEtag": "W/\"97ee3853abbd70c49bbf303cafe841f589d7237f5f1f2bc6776d2b487d359655\"",
+    "pushedAt": "2026-10-29T04:22:05Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"142c126ef820e25ca2e42fbfd370842fe7325a77c95b02c2994109b2dc295430\""
+  },
+  "spacesarmat/omp": {
+    "repoEtag": "W/\"57f91859595646ab4db99bc1741aa4c727b86fe0ba0d42d21adac9b4c6604531\"",
+    "pushedAt": "2026-12-30T23:29:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"54f61230a1044a89a55b02a5510067b74200d9ea15b2f491f8a3f641e9ded173\""
+  },
+  "muedsa/TvBox": {
+    "repoEtag": "W/\"4805cc3024ba3b05de8413416f06b985798eba3fd148dd6e7898a49391a3a8fe\"",
+    "pushedAt": "2026-12-31T08:28:10Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"94e4237b30b24f98227f5312ba9dc62000720cf9f6b8552f26af900451b88d43\""
+  },
+  "ohmybahgosh/TiviBro": {
+    "repoEtag": "W/\"1b8109df282d6483a3d3b5fb2d833f207b7052db0522f3995a304ad6c7fc9591\"",
+    "pushedAt": "2026-12-31T16:16:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b4bfe0a9e42ce9446720cce905326da63f93f5de9b0372314380f8ec43cafb31\""
+  },
+  "dakingeman/inlay": {
+    "repoEtag": "W/\"c4fa4fdcd6157a8ea5fe0f42849a6e843f01d67a7ae6ed8c94159625d661206a\"",
+    "pushedAt": "2026-12-27T19:42:53Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1b5bd9061cf4028240bddb1d6859ed0ff808033d21335a143779249aebc28ba6\""
+  },
+  "aktiwers/bolli-youtube": {
+    "repoEtag": "W/\"c839dd08be41be27f4d6b816be576cd0814108e72bbc62f79c472a18f906fae3\"",
+    "pushedAt": "2026-12-24T15:03:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"377dfe5cacb4aabf5d500765817f863ff384aee8a8c0c6ae72c89bc6b660ea36\""
+  },
+  "njm2360/epgstation-tv": {
+    "repoEtag": "W/\"fa39d967a71ab8995696fffcaf7d7af2a73a81ba553b1736e5f5d56e55af301c\"",
+    "pushedAt": "2026-12-31T05:41:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2802b26d9629264a460e10a644b699cde4c57ec3c93711c7be75c3d8c281ef7e\""
+  },
+  "Qutaiba-Khader/RecentAppsTV": {
+    "repoEtag": "W/\"84b78aa890511c2a8d2d418db63e24d15377a7fcbd5a7da6075041ed12e3f8c5\"",
+    "pushedAt": "2026-11-09T00:04:35Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"e84d31e44ed9a39e7e0f9bf8cb0b4c36ae8eac64d844c6cb1eb5946d7e120d37\""
+  },
+  "siumiu1968/AulamaAnime_TV": {
+    "repoEtag": "W/\"4b80fc6a8082d633fd8f43d3baba70e6bed5c8ec5b803b678ad80f91ecf03baa\"",
+    "pushedAt": "2026-12-31T14:14:37Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"05fe041b00d85b22a57444599e1c633a54a13f5f248e1570392ec633e95a024a\""
+  },
+  "mohammedbakri123/MPx-player": {
+    "repoEtag": "W/\"509bd3e4b1cbe1b8038493cf4961f93ae1a240a756faa755c0c09e687c0db763\"",
+    "pushedAt": "2026-12-29T05:18:25Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"69268724f2591661ce8ad033d01524dff73fc779db85d785be6d4e2d9f9274c3\""
+  },
+  "Legvan/tv-remote": {
+    "repoEtag": "W/\"58c6ee4c71ea9fc35588684b6d4f9556dc31b49b9faef05d7ffff5c25063d15a\"",
+    "pushedAt": "2026-12-21T20:50:23Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"9207816df06fa0c7c79704aaa876eebcf5f3078e7bf2700f6644355858715f6b\""
+  },
+  "vgscity/vgs-cleantv": {
+    "repoEtag": "W/\"6720c532466e8679039a8c0e44aa467cb4f02c7fbfbc03a737d721432235c9a2\"",
+    "pushedAt": "2026-12-27T04:40:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6205bc6975bc9641457d5dcff4837d1aad7fccee1487f1710f835bac6213d337\""
+  },
+  "fahadalijaved/Lumora": {
+    "repoEtag": "W/\"b07c45267a9b7a1903b9b55647a7cac2e97f9b06ad0246d97f6b05905e155a00\"",
+    "pushedAt": "2026-12-28T00:51:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d89bc3a4308ea9f6b9b34fa86b7a26f8f34184ac2a3e79cb29c2cd9b901e1590\""
+  },
+  "PYTHONKOR/alltv": {
+    "repoEtag": "W/\"bb81dc447114a98c6c8894f6e542de5cdf060e5b37dcf1567088124dcd7c8e01\"",
+    "pushedAt": "2019-09-23T03:21:58Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"392a7814b16ce1431d351c94ec3cb46b71c4b387fb5f6262c4924066c121975f\""
+  },
+  "siamform/yumeiro": {
+    "repoEtag": "W/\"4840b6785a0c5b87334f7a309e947d01cce5b04cfa0a47fd9830cdd82a9c38eb\"",
+    "pushedAt": "2026-12-31T15:51:51Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"129916bf0a1c57b433eb14f58518d7a3ec6bbf7681b5a70519ac6f4f8a57366b\""
+  },
+  "1zzzzzlll/GrowQuizLauncher": {
+    "repoEtag": "W/\"c70453ab3c90605140fcc8a66a44b56e5010dbf469c968be889279c1e290f4c0\"",
+    "pushedAt": "2026-12-28T09:59:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"adbbf8297e55f4f1e5cec248d0e9048f71c31053e6074ad64f3797b3db8ddb75\""
+  },
+  "paulherter/swiftly-player": {
+    "repoEtag": "W/\"ee8e5236b8810f250e442b48950c7ea6fc5dd119b53c5870ba83724d6bfc5b97\"",
+    "pushedAt": "2026-12-31T15:59:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bb7c471e0a9bc826e9f11702b19047b8065d2df7e8f9f7af46769a52e9a20a26\""
+  },
+  "bmlzootown/Hydravion-AndroidTV": {
+    "repoEtag": "W/\"c96dc4c3b580c4738da4330bf5696fc40df5cbac69841237bfde593065b1fb83\"",
+    "pushedAt": "2026-10-15T02:58:49Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"a4279bcdeca09e69f268aac0e5482339c3df4d1bb575e6086dc1c2ba3ddf3bd3\""
+  },
+  "XDanfr/Aperture": {
+    "repoEtag": "W/\"c82c85d52e19e74dbb56cac809871d1db841155865244b9d069ee28fce5b7ae9\"",
+    "pushedAt": "2026-12-31T04:24:17Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"3840448faf059e25761093afbe1da04a0b01e631d3f3008ec3dadfb106c394d5\""
+  },
+  "Mercandj/file-android": {
+    "repoEtag": "W/\"cb0173b2466e4c117631887a15eaf9746031754bb0c79558ba85e9441a8ca8f9\"",
+    "pushedAt": "2019-11-29T08:01:34Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"55e96a7f07c7b88ea48c8245d8e1b63082f05195c9e1fc6f1275c0977390c170\""
+  },
+  "egyjs/afnon-android-tv-launcher": {
+    "repoEtag": "W/\"085da58baa76d60c760be33ce9ee20210dfc56316dd139eb7912b489e85d71a9\"",
+    "pushedAt": "2026-12-31T15:50:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c366b65628aee7908869626dccb8a601cd8028684187de9b1ab4f59cee85fd89\""
+  },
+  "JObersi10/apple-music-tv": {
+    "repoEtag": "W/\"e6cc7ec3c7365258fd807c6cdd3d7783cfb69fc7128525eae14497707039adeb\"",
+    "pushedAt": "2026-12-22T19:50:40Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"45288c4a9244c5376d7460205f27056371c6bf497aac79b9ec705d58570d8139\""
+  },
+  "Kola96/BLive": {
+    "repoEtag": "W/\"09eaba74fea3551fe5425d90f0791befe42cde189b26cb0d3f2b818dd7c45d8d\"",
+    "pushedAt": "2026-12-28T07:29:50Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6bd525a36bf71fd681a42dc780e713de996e60cd512e20cf28af0a91efeddfad\""
+  },
+  "brevityA/CoreBuildsApps": {
+    "repoEtag": "W/\"37404e580e6c6bb3b169b36cf47a5736e750032bf11efd4bf3157b1a5473480d\"",
+    "pushedAt": "2026-12-31T14:24:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"3ce25c75d55ace7c9695dfa21c58e26bc4f501585c239e61b7b0c3d029afb93b\""
+  },
+  "raulshma/jellyplay": {
+    "repoEtag": "W/\"748cd06e310edd4c433d0282090a13dae54a956e5d838ff59ef0765788d2f5c5\"",
+    "pushedAt": "2026-12-28T19:43:43Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d1e2e1b59b1410d050f46c1ba6abb1f594354b64356debfc4f898566a1775c44\""
+  },
+  "feeerdihasan/something-tv": {
+    "repoEtag": "W/\"5fc6e895b68208ea6709fd52a850f45419bc58d5416f4f05224b3679aa99346c\"",
+    "pushedAt": "2026-11-11T12:17:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"093c0d64ed2f8537a661b20ddc9a6a800c7853630332420df00bb8cbbb9fb251\""
+  },
+  "zqs1qiwan/iqtvlite": {
+    "repoEtag": "W/\"3b86270a14f74c2e3104b0ebb4320bb356fdfe346cf473278850bc0bd0fc9bed\"",
+    "pushedAt": "2026-12-31T11:04:14Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"89316ec4186deca304356f5f061f8d1678d8307b42ea800947ee598203c91b9f\""
+  },
+  "TobiPeterG/tizentube-bridge": {
+    "repoEtag": "W/\"529a2204d46b82d9c7f11dd91e4cbdc893b00d048aa5463c085677fbff104d67\"",
+    "pushedAt": "2026-08-09T18:18:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"26f1cdd3018b185256096a0d9a6c4c52463f233fbbe96fb138fa9e2b9730d873\""
+  },
+  "sachit1751-art/Audify": {
+    "repoEtag": "W/\"8fbdd7bc257a337edb9bed23efa18462a9f397c707badbb91369934ea0ecc489\"",
+    "pushedAt": "2026-12-31T09:09:26Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"65ebb2efd2a2a3727b85e99bdab2837f10714dbd6a59f7632700e52a5c48f554\""
+  },
+  "EvoParseq/EvoParseq": {
+    "repoEtag": "W/\"c5cec598f2e7ca7ad3392687d913fad5305d39d4ba67b9978f3079ee8b26fb3a\"",
+    "pushedAt": "2026-12-31T16:09:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c5b8b8168ea5dcdb16194b609db25d57ed581714c003d6ea63eb8438894e6bcc\""
+  },
+  "hungmi/just-a-launcher": {
+    "repoEtag": "W/\"03f383e71af6966f6876e1acfc8560702172c28c8cf472ff617c1126b567746e\"",
+    "pushedAt": "2026-12-10T11:41:49Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6d2ebee166213310be92e7939dc515882347bfa63948e071bf4dcbb726440702\""
+  },
+  "Jeeesuuus/lumasync-hue-tcl-tv": {
+    "repoEtag": "W/\"7992298d005304ca333516063c6768b7e4f7f5db255a48d5980bca6961fb6c3c\"",
+    "pushedAt": "2026-12-30T00:42:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7a22ed5759a4a86179870d2b17839aedf7a0eb86c94eb20834d17016e08de94e\""
+  },
+  "tlfares/GlassLauncher": {
+    "repoEtag": "W/\"0f47594b6dac26bf14b9503564e81cdfbd7c297560addda69996c866b6f9e317\"",
+    "pushedAt": "2026-11-16T19:49:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"dd8062ce8e3271b066f08198a0a48c0770b16ce964d5c770097998af8b991126\""
+  },
+  "fplanque/HomeBoard": {
+    "repoEtag": "W/\"af59b7480ac4a7d26d6ff8c56990a9a8dfb2d01b314aa06b24f3d355aa76ca66\"",
+    "pushedAt": "2026-12-15T00:34:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6c8f311fe0d774f926e159851aae876ccaf2337ba6da5f2fca39a42ee2b16bbb\""
+  },
+  "m3ue/m3u-tv": {
+    "repoEtag": "W/\"2717109760575838071dbc25f20ae4db95c6ccade54e4f6fc912a85a7cdcf1aa\"",
+    "pushedAt": "2026-12-24T21:19:51Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"45139516c08804d29319330ac22301b823221e272039ad455e4f31b1cfad3436\""
+  },
+  "raman-codes-6368/Reikai": {
+    "repoEtag": "W/\"45f4f730115003a176d5043721e9559d1b369cb7e2366a4bdaf994dc760f1eae\"",
+    "pushedAt": "2026-12-22T09:49:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"44adbd06cabf35e2959a35f26cb018700b10327fb87f7999417abdbd52e530b0\""
+  },
+  "81199000/GuoDuo-TV": {
+    "repoEtag": "W/\"0300a5d0e1bdf3b3230a6b9e8f096ceead8a80cb8ac8e60ba963edca6e01b927\"",
+    "pushedAt": "2026-12-31T15:48:02Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2eb00b8885b4c27a2f4f319db8d62a9fb589ff3fe6894cf6b3aaaa0564d84eee\""
+  },
+  "DarkNamaTv/Tv": {
+    "repoEtag": "W/\"9da932c775aa9e9a7d881ab78df4197a6e8f32740c1365aaf0abeea94ba8c6ac\"",
+    "pushedAt": "2026-12-29T01:20:42Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"efb4bbc737065843c921c5728722013ee0d1709bb52e5444b790b6c4e8b8a654\""
+  },
+  "0xProbabillity/house-control-tv": {
+    "repoEtag": "W/\"f8210230e2e0d88e7b67dfb10d5e7f0050fcec36527eb1c5f5aeb2a39d873273\"",
+    "pushedAt": "2026-10-22T20:54:20Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7da3e9baa854d8c5c0cc199ff32647508ccecc8c228e8a0eb15cbdc3bdc6ee45\""
+  },
+  "xixogo5105/uiptv": {
+    "repoEtag": "W/\"90dd5d2dd7e078863d469d1a420146ed350f730f05400c383cc8445193066c11\"",
+    "pushedAt": "2026-12-31T14:32:49Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e56a5149b37829f4e4e9c43c1ac8814ad60fa688b9d482d03c048adaaaf9b5a3\""
+  },
+  "glidiandev/home-deck": {
+    "repoEtag": "W/\"f110cb070a3c48080fb1b66c5bd440f0441ba8b8a1592f50aae6b7dadffa8856\"",
+    "pushedAt": "2026-12-29T00:12:59Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"3de14afdd8c54410930c5a86f4c5fb6ec5dbd5e4b476c857791a90a146b8b1dd\""
+  },
+  "akshaynikhare/FireVisionIPTV": {
+    "repoEtag": "W/\"f47a620fef8076a017f8006d101b135f2d6f8110c85a99aab0bcc1e741ac9158\"",
+    "pushedAt": "2026-10-26T22:28:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b0175c28e2ac3e5ea9923f60830dec4b66d39c2f076e115141c18a80b530bfd1\""
+  },
+  "LuckyWDGS/YingShiCang": {
+    "repoEtag": "W/\"a12252bb47d69a8030e4e758609254cd0e14e40c2315ec6287860998b7578130\"",
+    "pushedAt": "2026-12-29T03:40:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"43020a5374a60bc5950bd517e589e0743a9d06eea40cc2aac9829c20f599fa67\""
+  },
+  "megarohas/apple-music-android-tv": {
+    "repoEtag": "W/\"7c5c135843d7279a130475798f75969458193d7467a2f8150c22b4db2e086c22\"",
+    "pushedAt": "2026-11-11T04:34:32Z",
+    "defaultBranch": "release",
+    "releasesEtag": "W/\"4eb15fc6dc5726daf28b25f2ffdc0e199a3f4cc75e9e5c89d97b7d3b5158b942\""
+  },
+  "MikrotikExe/headentclient": {
+    "repoEtag": "W/\"37c21035ade0b247a1fb6a0f3a31fcc8753130027815f699d22161f8c8789e60\"",
+    "pushedAt": "2026-12-31T08:53:24Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"39f51e4ec1ed6dbd98e9d6d33dcc8c33c82ecc5322642ca8d9826f7712645b85\""
+  },
+  "mdrzn/cleanframe-tv": {
+    "repoEtag": "W/\"9f5f8860658595c0aada6bf19ae0989bb3537e618a0119724ed54f979075151b\"",
+    "pushedAt": "2026-12-28T13:28:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b4df19ac068dc5044625853572aaf3d14b831c78ef4954949e6dfe47e2a3c8b3\""
+  },
+  "Seagey/guest-tv": {
+    "repoEtag": "W/\"ec473c9ffaff0b193f51ad70271ac9886c5135536d350b390e8bb9730d8f8f92\"",
+    "pushedAt": "2026-11-14T07:13:58Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"777e162da4354d7da2ada8f1c621ec429479377adfa6a1345ed8152efcac3551\""
+  },
+  "Zain-Imam/just-player-pro": {
+    "repoEtag": "W/\"474f5b3ad180886f9b823b408d737b38a13b9de5f01f8558921ffa588d8aff7a\"",
+    "pushedAt": "2026-12-29T15:21:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8b3c29da8cd2da3f3d0b41157f5f100c4fbefbc08f51dbada70744e81a8ba703\""
+  },
+  "goosepod/naviamp": {
+    "repoEtag": "W/\"ebc6b9f75af77e0b939ab1e4ec66a6bc3a83b82282dcab97b23ed925a28c2f1e\"",
+    "pushedAt": "2026-12-31T01:52:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4c1c3501771ab542ca3e3212e8aac32349ac7f2be2ec8019fa1b07176c2cf81f\""
+  },
+  "faizanahmedworld-fa/AerialTV": {
+    "repoEtag": "W/\"b6907d5fc233544de467436d44dcdb507a64fda6449005407548ce2e3bb1184f\"",
+    "pushedAt": "2026-11-01T14:52:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8dd118c6903554523eecc58529ce4c2d598a5d6cd8c67ddcd0d656a6143f4aa0\""
+  },
+  "Viciy2023/Onefilm": {
+    "repoEtag": "W/\"3b96edfabd162229c0d9e9bf335ad701b41062bc6d3bd26b89ee9c7750307e24\"",
+    "pushedAt": "2026-12-31T14:26:43Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e3d27bf17897c3fa23ab9c567217384fd70560b7092ef8c76f3ce1c83e2570fe\""
+  },
+  "xblackbytesx/bsfreetv": {
+    "repoEtag": "W/\"ab2925ee48558431745b4d5db240d713ec01cff9a2d62e907f76374150abf03d\"",
+    "pushedAt": "2026-10-25T00:35:53Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"c76ad4cfec7ed5594b32b71dfcdc72eace598ff0f4fbdbd88ac12bf592ec66fb\""
+  },
+  "envermeister/Zanzibarr": {
+    "repoEtag": "W/\"059a771f1650a2100251f085fe71153c47a0e1eb28f1d862b6a29bb869c2a196\"",
+    "pushedAt": "2026-12-30T10:59:48Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"feb758330f6e606e17700938adffe92a76e75f1452c60e8186821c64ce8b85b0\""
+  },
+  "jopsis/IPTV-Plugin-HaP": {
+    "repoEtag": "W/\"93501f803ad0771a72dba2137f7af8cc39571d27fb2f5386880d8c4528babb59\"",
+    "pushedAt": "2026-09-09T07:28:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a38bbf5a355a75c1905efffdf329d2c0b38fba70569edb58cdfe93eccdb87ef2\""
+  },
+  "asheeshsahu7300/Infinity-IPTV-Player": {
+    "repoEtag": "W/\"6539b8c4c17a1252c75d7f0c41becb927cc6f99e5966359e4b0a9908fcc0acd3\"",
+    "pushedAt": "2026-12-04T13:27:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5f6045b71943cbe7b13fabdc5f10f9640dde69150bab8061f784d3269f6ce82f\""
+  },
+  "Bansify/browser": {
+    "repoEtag": "W/\"9bd09aaa06e0a2310ba76935fa8ba61f80e62563c33167e5a9bbfb3af92206a9\"",
+    "pushedAt": "2026-12-31T05:30:26Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"56ff94282d6d75daefdef4a5edaec1bed81e3a320291e318d68a14402e42291e\""
+  },
+  "lieranderl/seedpipe": {
+    "repoEtag": "W/\"9ecf291e860fdcee0f5d69ca86f2caf4a913e1cbf35d9a211afcee83180b81d0\"",
+    "pushedAt": "2026-12-31T15:13:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8e8d1c02258241f00c3e2cfd81d9e15050477bc68a4f03a58153cacaafb0f713\""
+  },
+  "tinulica/tv-home": {
+    "repoEtag": "W/\"131a4ebb4808c1ec03924e1fbff60ff59dc27c499d497466dd3219683dbae67d\"",
+    "pushedAt": "2026-10-21T21:43:23Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"687826391c4c3349d5728ce7307661c9ba9f69a0483267a604700963045daad3\""
+  },
+  "lonelytransistor/LauncherAndroidTV": {
+    "repoEtag": "W/\"01a3496b917df8e8a759ac94c1f59fd369df2fd6b233e6e7f63af02a29a3891c\"",
+    "pushedAt": "2023-12-31T21:46:54Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"242be5b66659a0d795b3348c2af95d45c0844ad0dc31bb9b0ffaa70cb57e8a7c\""
+  },
+  "SrkianFardin25/Spider-Tv-Launcher": {
+    "repoEtag": "W/\"262365b7cc72bd454b42355b0a16d770eae4c68f6ea4ab9325fb44fe9651a01b\"",
+    "pushedAt": "2026-12-14T12:54:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7a55d581fe7acde4d7a461ae823c490a3767c25d11fcd08e632d32ec1629ef2a\""
+  },
+  "iwinties/herald": {
+    "repoEtag": "W/\"87133b9bf6ce7b0d236e5c420d8b110a68a771fdd941169c6a84a873a1d3888a\"",
+    "pushedAt": "2026-12-31T03:14:36Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"51564a678c9de6168a3c80d84b071a3cf77b451ac04bcbacf5e60cd8945b6f48\""
+  },
+  "visorcraft/Sinema": {
+    "repoEtag": "W/\"ce476f69ccecc55daa037880017863b500ffd5d19de58294145b8410bec5b853\"",
+    "pushedAt": "2026-11-21T18:23:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8d0cec36f21c4819c27de508ffcd1a10e4ca06eb57f73231f1a7f7d813cc11cc\""
+  },
+  "Braedennn/Koma-Stream": {
+    "repoEtag": "W/\"cc008bc72538f028e97446eaff455994f34bb390731d6c01882a72bdbff6423a\"",
+    "pushedAt": "2026-12-30T18:30:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7c3f43ce9e08421dec9d8a08f530e80a90952acf1973f23c68135dcf42fd1489\""
+  },
+  "HatriGt/flix-launcher": {
+    "repoEtag": "W/\"c4fef5b032e8b7c6c76088bd94b70278760046f3e000787f17eebaac1304b444\"",
+    "pushedAt": "2026-12-30T10:28:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0cf0b00c76078927ef9c3adb04cfcc3651e7c26db6658b0872aa82d2a7a0a9ac\""
+  },
+  "leonida92/wled-tv": {
+    "repoEtag": "W/\"9b693476a0b35f68603e5d91377f437cfd2e710c50a130fd1999abcb8d1a9c72\"",
+    "pushedAt": "2026-12-22T21:04:18Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4674cd5831a26816b27c6deb5a0deef21f66d347c50af43476c4bd76ec21a61f\""
+  },
+  "batjeciftci/openxcloud": {
+    "repoEtag": "W/\"a0a582e5bdf1832651b855b40249bad7ebf056181dd124e0eef41ef98ebf4c99\"",
+    "pushedAt": "2026-12-31T16:02:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"52e4129987678d89900f2ab720e7c1c3d40a8699ca38ffd64b9013b9c8f87d9e\""
+  },
+  "kbykb/CupO": {
+    "repoEtag": "W/\"36eb11f92ac88ece1c990749fabf480e6e5a80e57fb421d84e237bd7cbe47366\"",
+    "pushedAt": "2026-12-17T12:04:09Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6f9f1d6d1149341f0e1d6c4ae25249c1b667f8b6dc05a34e2c8c7e66023ff5e7\""
+  },
+  "hauxir/androidtv-live-screensaver": {
+    "repoEtag": "W/\"e068d5245b370d469a363d33595c26fe7121c8ed2a12fd6adaae9b3f646ff68a\"",
+    "pushedAt": "2026-08-23T20:22:51Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c475fead751418c6133c67a7af8077417c8f0b3753978f9ca997ff62acb3bf4d\""
+  },
+  "michaeldvinci/swiftshelf-androidtv": {
+    "repoEtag": "W/\"2c5db6316847c62ed3556e0cf834604d6542f64fe792ad15f974b9a0f33282aa\"",
+    "pushedAt": "2026-03-16T07:00:20Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a2d5b796c113cbdf430eaf82d7f35ebf7cc81f8440371796ddd9e94ebc0602fa\""
+  },
+  "aboodmohd/-Nava-TV": {
+    "repoEtag": "W/\"fba32a28cb20ee0bedbf6cbfa9b8e1ddc67839872082ca883fad34b639e8d707\"",
+    "pushedAt": "2026-12-03T19:08:39Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"58cb99f76354078b9045366b3b63de9499d9fbe224ef5a8b97ae943e63ea15af\""
+  },
+  "gitzero-io/FreeSail": {
+    "repoEtag": "W/\"ecb38f3003859eeff6c49171dfd8186b63e868495ab5fc261b915938ad6dc16f\"",
+    "pushedAt": "2026-12-31T10:11:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bbc3af0dc8c9bc7d3fc6300fe38a1d6fd7e6c30c05cf65d81177794d120bd9a3\""
+  },
+  "burnSYMBOL/PanGalacticMonkey": {
+    "repoEtag": "W/\"f6f4f07c7f96f7aadc6ae23f4f79815eb0470f24cb3ac20b9d7668583fa3b8d6\"",
+    "pushedAt": "2026-12-31T15:39:17Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e124ad487a0a7395dfffabb3c5cb010b701f4619fd48b195d9e81ad5a0b50b39\""
+  },
+  "VibeCodingAntagonist/opah-frigate-tv-app": {
+    "repoEtag": "W/\"fd5067075003a413f8763f7f671d576b0137df137551d3d73cad6d2c82f45a52\"",
+    "pushedAt": "2026-12-22T05:40:42Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"659ce2c7bccea9fdfe9237b499ec8c520ed026c77963ae1e7a2e425908f09593\""
+  },
+  "devxrohan/Nuvora": {
+    "repoEtag": "W/\"ddb606399c3e2f857f5c5272c272957f4683a52be86d969a0829638aee63bddf\"",
+    "pushedAt": "2026-12-30T17:36:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2779c6c63376b322aa435f563e3831c01bb068e2e91cc57d09b9a8ae19e27e49\""
+  },
+  "Luch-stream/luch-android": {
+    "repoEtag": "W/\"a6b2c35d64a4d6fc618dfaef3271d271148cd6bbc1e9e6d43e4b4d1e6b8b4bff\"",
+    "pushedAt": "2026-12-31T14:28:56Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"618c81d51bb35345b9671e21b25e0fd964a5d246ee94341b63a562d613fb49c7\""
+  },
+  "samtheruby/coreelec-android-dualboot-twilight": {
+    "repoEtag": "W/\"11c61492a88d0ef82010625f2f9221c56b1bc58e7d7f040a01b26f6c21d4b171\"",
+    "pushedAt": "2026-08-23T09:59:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5bab571008224ccf4b69a17ff84939eaa90af6c86f9b777c4313b58cabe474da\""
+  },
+  "NeoCarlos/ha-calm-tv": {
+    "repoEtag": "W/\"d5e9ecb8cc87767fc36dcf0c87a359464ddd8153aee6b885738276ad688799bb\"",
+    "pushedAt": "2026-12-04T05:47:03Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4f063e47f3f6e961810c8259c19fa888990d3335032efa8ef7971c2c72588d39\""
+  },
+  "anujmv/lite-tv-launcher": {
+    "repoEtag": "W/\"8aaf3120222192cede0d90706ed95b1f6180a4567a3aed7d18be95519dac165b\"",
+    "pushedAt": "2026-11-14T11:49:35Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"46ff1f76ce51c3fee8a689b46b2eaf5c4e714edf2352843233da5377693bbb27\""
+  },
+  "KoolestTVLauncher/Koolest-TV-Launcher": {
+    "repoEtag": "W/\"8611796c699cf0e98d59a0fffce206f6359090668b973f12e35ebfde7866c136\"",
+    "pushedAt": "2026-12-01T14:18:58Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"cc48eae4645b48632acf9f5ce12ea5da18511ca61c452ad9ab5c7440a4913a8b\""
+  },
+  "PyPiSan/Sanchitra": {
+    "repoEtag": "W/\"6f4dbfe4e9e4de39b880267ee17fc9db033bb9b3429751c6069ea3e96f7c6acd\"",
+    "pushedAt": "2026-12-10T20:08:29Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"338c99aec592ff88ac97e7543205f41240e2f088cdcdc661a939780d4787571f\""
+  },
+  "guiyyo/javboss-android": {
+    "repoEtag": "W/\"331cdbb70c4886c7435db735bda25d59d68bbc42ddf4501de963cbc2c65079f3\"",
+    "pushedAt": "2026-12-02T00:11:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"574c2ddac8515ad0a22c087e5b3a4fe6e46c8d468baeb309aef16f1e377b156a\""
+  },
+  "destradess/tv-home-universal": {
+    "repoEtag": "W/\"14643cf40288041751e4711a6a3bc1894d1ac0f97868afa6263d3c631cb1024c\"",
+    "pushedAt": "2026-10-25T08:11:09Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"63a2160e35b5b7b09fa92461817fc67028967d366ca19331fb74dfd5a562ae44\""
+  },
+  "deferino/FreshKey": {
+    "repoEtag": "W/\"85a6eaec35f94eaa67a625cf954f9064bd9ae41152937f1e4512f896cb9e9a23\"",
+    "pushedAt": "2026-12-25T21:19:55Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"be5b5182ae4bc25c2fbda514cd66de28269289bb6fef6f0913e10d8ac10e9da4\""
+  },
+  "levhakobyan/OpenTV-Cast": {
+    "repoEtag": "W/\"5b4b91a3fe6b295bf1ab8702e7452b33be399d0ee417076a8db52413a51ce91e\"",
+    "pushedAt": "2026-10-24T22:34:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"dba522ae0490c9e8e586d495ea0eb57a37369ed061d8b5b53212d1084feb1246\""
+  },
+  "Jie009/DouYin-TV": {
+    "repoEtag": "W/\"5dc38747850f5c936bb0a45d0f63659be21f0120a34e176b162afc4171b98921\"",
+    "pushedAt": "2026-12-05T08:53:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"458352cdcabb84fa98a229222bcd329ba7af43a7ef165fe6e2af35d24dd32644\""
+  },
+  "khaled-0/LeanStream": {
+    "repoEtag": "W/\"38cf1669835fc0e78a079e31705d46be5ca114a66767fc3283883ecd3a248a32\"",
+    "pushedAt": "2024-07-06T11:31:42Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4d28512e0ee28bd13ade9f5f71792ca64a5977514a9f9fdeca98c1c7d17fb64a\""
+  },
+  "Preclikos/tvhstream": {
+    "repoEtag": "W/\"06fddd4e76be5fd6cd51727d72ca62020e8f01c1de17c95f7e8e399677438144\"",
+    "pushedAt": "2026-11-20T18:07:18Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"d486fe23a63b30ed2af5a638b3e10081450d42d354f844f374981377479455e8\""
+  },
+  "shayanline/OpenIPTV": {
+    "repoEtag": "W/\"6f16624c137bb85efcb3ac91a806d955ee4717f94f97e43a86dcd8fba8c75064\"",
+    "pushedAt": "2026-12-26T01:40:20Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"f8efe350d0bd2cdf12171ce1e7f58faf704697dffc59fae457741bc3b731f841\""
+  },
+  "Divyaansh22312/ArgonMusic-releases": {
+    "repoEtag": "W/\"a1a4ba08165d7044311b05d90549c433e447149b2790b76e766173aa79243d82\"",
+    "pushedAt": "2026-12-31T16:18:14Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6b0dd95082da9e289ec75b22c710a39378d7f04c3ebb90756cf13e5d1a8143aa\""
+  },
+  "eddysangalli/CleanMyTCL-Android9": {
+    "repoEtag": "W/\"cc1afc91d5536d3dccd5a91bbb24455901f4ab7fd165766dda7d38f91c9007e5\"",
+    "pushedAt": "2026-11-17T19:16:58Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c5aa7f938ad0ec79ceaa69377cf8a655d39f850f1af44e8091a809dbac7a8198\""
+  },
+  "LeanBitLab/L2TvLauncher": {
+    "repoEtag": "W/\"049b9861f87c846ad434b304a3c01cb331cd29f38101ebc8ca4fbaefe7deb094\"",
+    "pushedAt": "2026-12-29T20:23:53Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"244027d567c3e82054987580ae99ca9f24f806c47293dd9164f20f9c9527ad66\""
+  },
+  "ArchFinder/One-Store": {
+    "repoEtag": "W/\"67422607684a29ac94b290797b4d0aeaf0e2ddfe7dc267d82471fed5ed5e2bb2\"",
+    "pushedAt": "2026-12-12T13:54:24Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"21e1d75eb96ff724295a014fc40318a6ab5deeabb75734ed809e7517e51f9d76\""
+  },
+  "TiviKit/tivikit": {
+    "repoEtag": "W/\"473c34665da33b817c476d43f10327600188b1869411fdf00b4044fdfe1004b4\"",
+    "pushedAt": "2026-12-28T07:58:43Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"42c50e5364d10077495512440920ababbc72a2118828df909551e3d3148599a4\""
+  },
+  "nileshchakraborty/AstraPlay": {
+    "repoEtag": "W/\"56edddea840479f5d482c8682eeeebbe4d287c0cf9206bd3867d85ec6c751936\"",
+    "pushedAt": "2026-12-29T22:05:19Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"0f584f590abdb74ce48a1314bcbef9977bc62cd2f9ca684af6f4b06a7d992f3d\""
+  },
+  "namillis/GlassLauncherTV": {
+    "repoEtag": "W/\"a8929c70541b5774563b2fe9d110fc4b5fe5b9646105465f0ea60d37826f0b9c\"",
+    "pushedAt": "2026-12-07T17:09:59Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"461c4ceafd9f0ca9a121f09fd2a3c34968ef1456cb72c9116b9635316995a3d0\""
+  },
+  "Ph-ill/Anon-TV": {
+    "repoEtag": "W/\"2b238d25bf838c138cfbc179d3bbf82f4357c91f72abfe03031e1583363e1759\"",
+    "pushedAt": "2025-08-11T23:42:02Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b41891f151757ba1d09a0f611ff1c91cb8358291c676fe80be576188ac7a546f\""
+  },
+  "GordonWang1878/UnitedU-launcher": {
+    "repoEtag": "W/\"10899b5efb6f7dd076ecca4b4534f549cbb6b9c5dacf593379880b513b1e6d60\"",
+    "pushedAt": "2026-11-25T08:40:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"01fbfe11565e54719ff3be2143d6e332dd570d4efb4cec0dea23f08dc9e1d450\""
+  },
+  "505e06b2/Chiaki-TV": {
+    "repoEtag": "W/\"a1debb1bd668caef760a8531b1997edf1e5d9d44d6f69ca7e99fd766ccbda49f\"",
+    "pushedAt": "2022-01-29T22:45:00Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6c6ca5f188ff9097aae1bd73d34ae175ab5cb781eb7bb960f8462f37241a60fb\""
+  },
+  "emircqn/CaenOS": {
+    "repoEtag": "W/\"89dc4e1d3a8ac115d1fc15dc16dab61fb5e49d431d03586ab0d15f65cb866dfa\"",
+    "pushedAt": "2026-12-28T14:31:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"edbf44730e62d78b24590d82647f44767dad0820fe6ca3fa4998f74645413429\""
+  },
+  "zqs1qiwan/qbox": {
+    "repoEtag": "W/\"fa84f48f7c6667bebeae142a16fbc0513c998e62049ecfe2da6723501d418e76\"",
+    "pushedAt": "2026-12-08T07:48:52Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"3045cc53c80b890e00fed8cf388ee05ed553604f146784948648c3062f9e150b\""
+  },
+  "nirajrajgor/cleantube": {
+    "repoEtag": "W/\"436bb34e91b54d41251b408740d46ebb7d2804000c976a67129d9fbb8fb751b7\"",
+    "pushedAt": "2026-12-29T04:17:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"62c8bbf53249bf096dcf5eeb2acf6fbf4745cf50c39ef8d0fc522db8c916dd5d\""
+  },
+  "deekshith0509/TvToolsPro": {
+    "repoEtag": "W/\"c111de18e986ea806e93a5a5d7b3f62a2acd155a3274ab111150dbe953c34da5\"",
+    "pushedAt": "2026-08-10T15:22:31Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"23041873e1e376841d9d1cce27624d1068e76454b8df956f212f2804f22899e8\""
+  },
+  "y4z1c1/opentiktok": {
+    "repoEtag": "W/\"f4d112dc0a319d71cc364600926f00974e01865bd22fc243ce99ec177ef7e756\"",
+    "pushedAt": "2026-12-16T10:08:16Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"fdcbcffae590dda8435fa7f84f14c56a7cb6b918fb8f4016f5f2ed7f28d3d58c\""
+  },
+  "viyiviyi/tv-browser": {
+    "repoEtag": "W/\"4086beb6ff1d059ef9cd47659e8257ad248d25a03630f445a645865660a512e6\"",
+    "pushedAt": "2026-09-17T15:14:36Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5ac5b65c21c501533c86e5a09d96a6ab94c222b0477e6e2ea801177fdabdd96e\""
+  },
+  "LucasLG92/vela-tv": {
+    "repoEtag": "W/\"34f628d91e9b1d261290033acf54093cc4d7107ccc47263f09fe99204572b874\"",
+    "pushedAt": "2026-12-30T15:29:10Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"59c7fc1cf577519a130a823f9accb1f7affebd3f1e6bddb50daf36d6e0f2460d\""
+  },
+  "konvar/Akari": {
+    "repoEtag": "W/\"4dbb40104606ee73bfaaf784604084bb2ad2dbe2a9765721c6e8f84edc7eee98\"",
+    "pushedAt": "2026-11-13T16:13:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8589301860b57cfb8c2630a434d4d4031b02ab3a463b2c83dcc165564f6fc2b5\""
+  },
+  "mcin7go/kassandra-tv": {
+    "repoEtag": "W/\"623b6951b1e90af523a2e64c61c0d8ed7a82d0431c6e0bc5b4376fa7e752f84e\"",
+    "pushedAt": "2026-12-26T13:40:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bcb0d9ce1dc6e0df2c4d8564df6dbdffeb218dc8fcec10560c51ae22a2f0652c\""
+  },
+  "abdulmominsakib/tapo-android-tv": {
+    "repoEtag": "W/\"bf0f25048c4a3fdd574bba2c0c87bb9b937eeabe8721356873e281caf70c71b8\"",
+    "pushedAt": "2026-12-11T12:43:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c75e6bed2055429dc213b2782f019553c6b243de6895ec491617216ae34751b9\""
+  },
+  "HelloWangXiangDong/fnAlbum": {
+    "repoEtag": "W/\"b0193c123c466282f4d6b5e2b00411513d6dce4a7cf16f26900b67a43bf9efa0\"",
+    "pushedAt": "2026-10-03T03:05:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d850f59bfa32fbf7e351e9d514362e9094e7c77a54f9e861fd365647d79332c0\""
+  },
+  "mk24x7/cleantv": {
+    "repoEtag": "W/\"c1afc8684c5ffd667a8f3ccaea42e533554e349dc0bd9199b6731f1aa20592b0\"",
+    "pushedAt": "2026-10-22T22:19:32Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"bbe7ef2fca3a9e709c6015273268814ea3610304e18a3baa779daafbbe5f9d90\""
+  },
+  "JituiLeet/TV-Mouse": {
+    "repoEtag": "W/\"1bf8d6a27ba2880a0ace4f4e16ad4f7f22ccbf99f9925e8cde85da6040574981\"",
+    "pushedAt": "2026-10-24T00:47:43Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6b064126656b874851500fcad0b9f2038c0f83945ca2db3760bb1c387192972e\""
+  },
+  "arpankubhandari/Koda": {
+    "repoEtag": "W/\"eb0b1173efc5b2e1f1caf66209bdab8507808c34c8ffc2135d8f195f6cb9b551\"",
+    "pushedAt": "2026-12-27T08:06:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"323171969c4f7790e466b6b637ba7322013e0198f096911548124048ac5d6a2a\""
+  },
+  "dnsalcedo01/AndSmartTV-launcher": {
+    "repoEtag": "W/\"965de9fc99a852e0b33f2167722437745e8f7d943c1f25d51752276cea50f4f3\"",
+    "pushedAt": "2026-09-01T02:14:48Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"9b6b8497764405db02f7305817f814635833dc08f8045fe3cc97d07bbc44a828\""
+  },
+  "uladzemer/Homie": {
+    "repoEtag": "W/\"14e5c0506a8db48aabd09609be4d2560e0a4dd89cd125944f027fb734481b9d9\"",
+    "pushedAt": "2026-10-31T11:25:08Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6e79db121caae95f0e6f25da4bf0edc93b848773327912371a75e782c82375e5\""
+  },
+  "TheJim03/Autodarts-TV": {
+    "repoEtag": "W/\"9e396eb07a29d2f2584754f4a9a290339ee3e54c1c3b9a9f7e6f7cd535c20a27\"",
+    "pushedAt": "2026-11-25T17:28:56Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"524d2ce2730e0fc286532198146320848f254c96f59c3b3cf3d6760d07ed8c7c\""
+  },
+  "Gulianrdgd/aerial-tv-launcher": {
+    "repoEtag": "W/\"76a5d55990e07cf90a458a4b103b3bf839cc5f1919a8705ff6c88a63ba131dc5\"",
+    "pushedAt": "2026-12-28T16:46:06Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ea7c4a96697ed89da1f9f01333785ea6e5d46f314c757663287d247c9574971d\""
+  },
+  "vryptt-ctrl/BlueLauncher": {
+    "repoEtag": "W/\"657cd959aa92a78e5322e8abe467573b1c0d0eee8f1872936733fc1210d0b120\"",
+    "pushedAt": "2026-11-27T06:11:37Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"db865a3d29473cb081ba5e955ee4327537302189bb246768f72387cff595d319\""
+  },
+  "Kuoyu-Dand/TVLiveLite-Android4.4": {
+    "repoEtag": "W/\"c5464ce404a36a0d91b8f099f06da068aa751e1998b92658b9070298621812bb\"",
+    "pushedAt": "2026-12-10T09:52:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4651374c93d2cdef35ee0b15269fc7578621b1945d742317c4ac7545a5994ab3\""
+  },
+  "RaysonStudio/cctv-view": {
+    "repoEtag": "W/\"159fd6bce32ebe0fc86c899b41e962ddeeba3262d0be752ccba32f01f8dfe42a\"",
+    "pushedAt": "2026-10-18T07:47:47Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bb2d5e3e436673e7888d2714123198f200e84cadc688295a23cb2cf604e4d8cb\""
+  },
+  "marui9819/LetvOfflineRemoteKey": {
+    "repoEtag": "W/\"4a52b6767f53f5d8b0b8f35356b698eb042211178327b19807f2e3d1f841b95b\"",
+    "pushedAt": "2026-10-23T21:17:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8d5674701bccd8d99ffd5c957a161f0dcfd4c8a3f4cbdabad200770b5d8cf25b\""
+  },
+  "vuegram/vuegram": {
+    "repoEtag": "W/\"82ac2619f3d5eae2a982d684718b89a627c2c8c2c21070b691dfa78292cebe68\"",
+    "pushedAt": "2026-11-16T12:56:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d0672ee5ca695bec3a3cd2c7678dad5300defe991a17ad18c73a5baf933a954b\""
+  },
+  "AmalkrishnaAS/tv-books": {
+    "repoEtag": "W/\"c0fb83304c5aef691f00bd22655149555649ae1627da43e73d8eec97ef0353d7\"",
+    "pushedAt": "2026-10-23T00:35:19Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"155581c9f98007b209557e1432c0de00c3ceb8e0a964a42e01e5f837c46d6ca5\""
+  },
+  "SimFone/kdeconnect-android-dpad": {
+    "repoEtag": "W/\"fc29adea7c620706cdf3c29bba15f7f1ee1269d06c6e6c79d22d58bfe391f443\"",
+    "pushedAt": "2026-11-25T21:27:25Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"93b5782beb3f6f4f49b8eddb825c79f470aaae6c3859c318b416686e2c549568\""
+  },
+  "Bansify/manager": {
+    "repoEtag": "W/\"047aa4d3d84f73a54452baa207c52a7cf61e7012ab9a5aae4dccef9c2e520516\"",
+    "pushedAt": "2026-10-09T03:33:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ff863feb754eb371dd2124a7a977917266241a543554f4c2b1ec3dcc1767d2ab\""
+  },
+  "xiaye13579/BBLL": {
+    "repoEtag": "W/\"36008b28d1dd261ae398db74f96a4676b9efc401be2aaa52984a03bda3493ce8\"",
+    "pushedAt": "2025-02-28T03:03:17Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8b49ae46e901b255f1913884056300a195903b65dbd9717a94d609efccf95d0e\""
+  },
+  "bannedbook/fanqiang": {
+    "repoEtag": "W/\"9ef92b257cc4ce2bcce3774e6b6262e683da9a8c917428e675b2b9fa29daad5e\"",
+    "pushedAt": "2026-12-01T06:56:06Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"5f4ecfa27eb97c01ee915314b91af99457ad426984e00d27b50d8a59e2a41f2b\""
+  },
+  "4gray/iptvnator": {
+    "repoEtag": "W/\"54df311b47f5c2fedc62bf1b75fb4d71ad890a2019b4e49bcbdebccfa2d1bb9e\"",
+    "pushedAt": "2026-12-31T14:50:47Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b303d06d9fa2df15e11b169ca7808884d66cd23ff7fae2b5007a116a4c6bc911\""
+  },
+  "margbug01/MyDouyin": {
+    "repoEtag": "W/\"901bde37b128cbf1632475df74b2d8f97862f830ad78a063cf6b131c75f877e0\"",
+    "pushedAt": "2026-12-31T15:30:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5bb87c3d43547a14282b68e105ef9419707513851f230618d3af238043a2bb26\""
+  },
+  "rukamori/ArchiveTune": {
+    "repoEtag": "W/\"deff9727ada63cfad57afb08ec2adccff2ec38860cf1519f2c9d472827d3d582\"",
+    "pushedAt": "2026-12-21T17:05:57Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"706d185f78387bf03da52814de217f2da9c4dbd8c9811a99440981b21598ddb9\""
+  },
+  "appshubcc/Bettbox": {
+    "repoEtag": "W/\"911505b69ce9e5754608ffae49998558d8012a6697e4dec12e5af2e1c02a9566\"",
+    "pushedAt": "2026-12-25T14:32:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a32cc5b65f070d4d09fab9cc245dc049ef2f216cccbe4dccbe990452b8a8ad72\""
+  },
+  "jay3-yy/BiliPai": {
+    "repoEtag": "W/\"f88583e05efb605e2ce4193b14fd7c650afb1974c6fe88af4522575ce537a0e3\"",
+    "pushedAt": "2026-12-31T16:11:09Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4f43773128142ef546cec15466641f9c100f7fb6ab1fd5900b02a3eff7043886\""
+  },
+  "cwuom/NeriPlayer": {
+    "repoEtag": "W/\"5e6f8089ba116ad2a471015f2cbe78d520b912229c1d71d7011e16850a06a916\"",
+    "pushedAt": "2026-12-31T16:14:09Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"036dfb1e0649ae2a568733923f513b81eaebcf89a415cafa58c948d0f7a8ecfa\""
+  },
+  "ngo5/IPTV": {
+    "repoEtag": "W/\"4969a26be150afdf670de00a96304dd0c6c2152400d0f9d9ad4a9341ab0c0559\"",
+    "pushedAt": "2026-08-31T15:14:51Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4c933cb4a842bc2dbc5a48a28d858c8437d9d6d8cad1ee600550164714aa30e9\""
+  },
+  "anilbeesetti/nextplayer": {
+    "repoEtag": "W/\"a3362818fe7cf69fdb4a5cb656a3aa82478f69f3bbf98844f59359cdc096d359\"",
+    "pushedAt": "2026-12-31T10:11:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c025d85918a2f4f3f5f40be925bf92948ea2c22fffccd8875fc0ef674787a14f\""
+  },
+  "Flow-Tube/Flow": {
+    "repoEtag": "W/\"24063dc4e099636b90a97c9a0882c5286ab7b603affb1b067841266d3716d09e\"",
+    "pushedAt": "2026-12-31T15:54:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0f2ce7f2d6403386dd7efc6b28390b9beaf49fdeddfda1063334275aa4890e5a\""
+  },
+  "LUC4N3X/Levyra-deepsound": {
+    "repoEtag": "W/\"a28c56e5d1aba89ad7c5753d2a0e80b9364ae9db266302fffe94b81601073616\"",
+    "pushedAt": "2026-12-31T15:38:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"36f05187ee210b4c8a89d3824cc5686cf4db5b006e7d3269b9cd81f1ab5712b0\""
+  },
+  "KuekHaoYang/KVideo": {
+    "repoEtag": "W/\"48a5ed78f87f5a30b8eba3ed0c3c102be96fe6b75b2f047dd2e74cb333b38bee\"",
+    "pushedAt": "2026-08-16T03:10:30Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d1f823f97e6a0ac265aa16f04c953e1b4a6890fc8293f0fcff76cf4ff7476988\""
+  },
+  "jarnedemeulemeester/findroid": {
+    "repoEtag": "W/\"bd7c7b59d9421eb46920d23e8bcaf6545a19b9cbc479adbaaf1610ce984e18ae\"",
+    "pushedAt": "2026-12-22T19:11:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"07fc077fae1f29816207def0c5e1045b60b8817b72c3cda63fa4f4e87d4909a2\""
+  },
+  "AttemptD/AfuseKt-release": {
+    "repoEtag": "W/\"aa4ea7b1c15a561077a0c7697c30146c2f4ee7399425771def76172232b34d07\"",
+    "pushedAt": "2026-12-23T07:50:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"80600d2aff537f182081813b466fd3d8d52737467f8869bb3244674feaa15407\""
+  },
+  "biolend83/tubehaus": {
+    "repoEtag": "W/\"0a98b107194ca95dfbabf247471abf5fe072a931cbbd7df9b007caa470f68bdb\"",
+    "pushedAt": "2026-12-31T15:32:10Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"92949ab05767364f81f9db699b431631c3967c20676cf15b894e0da788bdfb22\""
+  },
+  "CyrilPeng/Venera-Next": {
+    "repoEtag": "W/\"d1b83535c1bbb2f4a4d303045f204ba5fddbf37f8cc95792c05e59bc696202c5\"",
+    "pushedAt": "2026-12-31T16:16:41Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1876040ba14b278e28186087a934efed7e87951eadfc3b36acf4fcf1b4a97450\""
+  },
+  "chinasoul/BT": {
+    "repoEtag": "W/\"e86882b8b207e8ab1a9b32a8a43aee907a76dc3af290db0d938a70c64fa6ebbd\"",
+    "pushedAt": "2026-12-24T17:36:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2618c5b530359e1d36591736eb9cc13fdec5db627cad2f3fc0f9f5d422187adb\""
+  },
+  "Eanya-Tonic/CCTV_Viewer": {
+    "repoEtag": "W/\"755b64eab51721471d4fe5c608901bb0055c9821aafffa75cd8ebd7727a6087e\"",
+    "pushedAt": "2026-11-22T10:49:34Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"8f9094007c3028b2f7860de962f4e49a57c31cc58fecdd79f0330efd7d6fed2d\""
+  },
+  "DonutWare/Fladder": {
+    "repoEtag": "W/\"085bdcaae4a6d364b96ebe03c805426bed30c7635c814dd17cb96c1ce7e7df12\"",
+    "pushedAt": "2026-12-04T22:37:38Z",
+    "defaultBranch": "develop",
+    "releasesEtag": "W/\"f7545cd9144c57818c317d6091f7c1d8d58b4152734450586b55329ac83732d9\""
+  },
+  "N3urda/hongguoTV": {
+    "repoEtag": "W/\"799f5725eff8e3c8b5c8db0666820cb4d3278e76e38ecff8c9e85d2e97e099cc\"",
+    "pushedAt": "2026-12-31T12:46:40Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bd6f733b260a87d2f44f138828823c3606fbfc96c2ba2e2ecca5732fed394b65\""
+  },
+  "humblemuzzu/dumbtv": {
+    "repoEtag": "W/\"2b227b9a463180cbb2d1340e8321cbda3d42e65dc370839368bec2b1964ec880\"",
+    "pushedAt": "2026-12-28T11:13:50Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a45ffa8771333b92119c4231455230950a1f051e36ec92f98ebe5c6eb7ebdcf0\""
+  },
+  "MayaPosch/NymphCast": {
+    "repoEtag": "W/\"0019453bb30e9066c69a701118a57101d73c2a32d1b6917f079f6a9b082da985\"",
+    "pushedAt": "2026-01-10T14:12:17Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"851dc3b14d4efed3cade04483fd60645f86a274fe833f2df061345cdbd76ec32\""
+  },
+  "aleksilassila/reiverr": {
+    "repoEtag": "W/\"56bc9bf842afa0f252c87d8e4208a9f877bbde81fe492c1ebab2adfe2837562f\"",
+    "pushedAt": "2026-12-06T17:21:48Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"b6a7e824d932d904f923572d10472909d867cc33a9c8c4576ec68878ba3b3b92\""
+  },
+  "GeorgeXie2333/usque-app": {
+    "repoEtag": "W/\"673af3e8850a97421558322f13cb5017367ae982e9d93bf328d3ef0b25724a3d\"",
+    "pushedAt": "2026-12-31T05:37:13Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"97c03f2de2262ffa52c815b232225c5f85946fe04d6870f572730c52030111c1\""
+  },
+  "aston314/hongguo-tv-releases": {
+    "repoEtag": "W/\"3128519cd4610c64797a6121c95ddd140ae7ba362a4245cfd94364811f18a14a\"",
+    "pushedAt": "2026-12-31T01:36:04Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8cde1a17b44a39989db755b18e9733aef31a12c333688192197c382e53c57795\""
+  },
+  "mytv-android/myDV": {
+    "repoEtag": "W/\"941d7ff393208f56f0b2f8a5c203f07ae04d3a7c38bddda4a282d06900c1a400\"",
+    "pushedAt": "2026-12-31T13:59:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0029df77a6fca9720726070b8d63db5af0e305b43e73aef3cabcb694eb82333d\""
+  },
+  "Elaine-Lynn/GenTV": {
+    "repoEtag": "W/\"e79bfafd93e3541dda611425753760cb05cf6e613b198c803b5e04dd9530cf6c\"",
+    "pushedAt": "2026-12-31T10:14:42Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a0c43ef8f896fd4beddf1253ceb700b26c7f4c729f685b830f3f591dbc52fb0f\""
+  },
+  "pan8664716/HGTV": {
+    "repoEtag": "W/\"1b396ac03e25b656f0d5e1b93801fefe4ff07f0d86e8afb923fb08d897803bbd\"",
+    "pushedAt": "2026-12-29T11:24:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0cdb7d79a537f3c672c4e493986542cc685f43ed483df0ffe830e0602b5fa840\""
+  },
+  "dh374374/ChaiChaiEmbyTV": {
+    "repoEtag": "W/\"52c1055ff9e887851ce3bdcb7a663bbadc4ca0fe07ce573dc9543575228a748e\"",
+    "pushedAt": "2026-12-27T06:32:19Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"8bc6e2e09561616ad34cecb6cce60270e39de8eeb919042401a85b61ae9d6fdf\""
+  },
+  "MuwMx/YumaPlayer": {
+    "repoEtag": "W/\"7889d43bf0cb45a6e4a015a4df3e0119c9ecc61069c0ef96c9154f2c6db0a75d\"",
+    "pushedAt": "2026-12-31T16:15:55Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4e215ee2c5abb16a374408a9f0bbe05abc42cf733cddfe821b26d2ef10007c7b\""
+  },
+  "2dust/v2flyNG": {
+    "repoEtag": "W/\"8d571d2492df33ec8d35de31ee5feef5ff848894a16792e0a8d4a4c2a914a355\"",
+    "pushedAt": "2025-12-12T07:46:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4559a2db04690a36870f6aa98fa66365417b6817b7f0b3c87f7c29d2f6d7e7c9\""
+  },
+  "cosmictaserdev-creator/Convx": {
+    "repoEtag": "W/\"97239834446fbaef2bf909e897dfe6d854681f8382faa5669f546671a13229f4\"",
+    "pushedAt": "2026-12-26T02:04:03Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"caaf600b76870a1af520ce471540e90c63cfc9fe736d5490964f642e08e42a7b\""
+  },
+  "MoonTechLab/Selene-TV": {
+    "repoEtag": "W/\"9696ab7577889065ed9990feb20e8734597319b97626a260ad688125c4483546\"",
+    "pushedAt": "2026-06-22T07:50:38Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5c98013ea68af6a5a591ae6c1938e5d2a00bd78529704ec179c39cd2be99dc6f\""
+  },
+  "Ernani1234/musike": {
+    "repoEtag": "W/\"f4d41e74cb5301dd0b8865418deba947cdc611a8c57313bf9ed23f00e171930e\"",
+    "pushedAt": "2026-12-02T22:50:39Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"0eedc681a0881b5f377b62df7bf8ecf6da9e3a1fceb4e2c0b9c00d5da5023edd\""
+  },
+  "S0und/S0undTV": {
+    "repoEtag": "W/\"b0e90b8c6ce9b1f5d4ce446d29b20248669971762acc61ec2ab458d9649deada\"",
+    "pushedAt": "2026-12-05T15:43:36Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"d784b28606aaa9ec59c3bc8b8671484d645e5fee6ccb64e3cb7d44bdadb2bb98\""
+  },
+  "avadhesh18/at4k": {
+    "repoEtag": "W/\"29be99b25399186142bce563a1914d2ff1bb83cf5a28ba93bda342ba9a96f626\"",
+    "pushedAt": "2026-12-04T12:13:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"42a0dc324df9678fd3235d1a2450d53fb2d936cc79eab37c3a9b10defe3f4f3d\""
+  },
+  "aarush-io/melo": {
+    "repoEtag": "W/\"4161bf43fcc09c45bfcd8e3552bdc364dd4014c5c46171ad8c9cc3dca5c7a01a\"",
+    "pushedAt": "2026-12-27T08:21:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2e681b637f9cb4379f1d8ce00f2a6093e052ad57cff2033495951cfb686edf0f\""
+  },
+  "AfalpHy/sylvakru": {
+    "repoEtag": "W/\"8ce2190e35aaef4650605b4f9d2ca9492713d391b227fbc6b7a55ef674a4395c\"",
+    "pushedAt": "2026-11-24T04:12:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4639fa61eb15c7e885e840d5cfa2a6b81865d6e2549e3048191d0a189230f84b\""
+  },
+  "yangxiaoge/tvbox_cust": {
+    "repoEtag": "W/\"ec30e9162828ff432a13d6c9e34cb19c9b90d95894a22f5b77f45d418bb64146\"",
+    "pushedAt": "2026-12-30T21:59:16Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"e0c9c6cf6398c6cdb86bbc8ebeb55a1beb542058613cb176eea21aa4736c4533\""
+  },
+  "TeamAmaze/AmazeFileUtilities": {
+    "repoEtag": "W/\"593e94fe746c6806fcee71cd65bfc9c685e7e2d6501c83c9c88f92bf86aa3928\"",
+    "pushedAt": "2026-01-12T07:39:10Z",
+    "defaultBranch": "feature",
+    "releasesEtag": "W/\"3fc578e9f30500bf8a536382089ded63e494c2694a0f2336d0921a27fb8dfe78\""
+  },
+  "RamazanKara/nightjar": {
+    "repoEtag": "W/\"676e38e66830df2772e267072b57fb6f8cd84c0f13fc6ab4fe1f46dd1afc0aa8\"",
+    "pushedAt": "2026-12-31T09:53:21Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"70390ad06a3a85a62ac93c9116d281c21e72e4086a580d0a053cfc8d4a556781\""
+  },
+  "dupitydumb/Audion": {
+    "repoEtag": "W/\"b21c0210931bfd8d05af2c6cc1b1655e654a6cf5249720ecb5a29818404e4af0\"",
+    "pushedAt": "2026-12-31T07:57:30Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"03dd7947def406b6d5bb17fc346aa02185a6037e6678f553452abf11fb6f121b\""
+  },
+  "MrBoomDeveloper/Awery": {
+    "repoEtag": "W/\"432b930b1e26baeb43050811fa7e88d6b22799e2377b577f7fee67f43a421e3c\"",
+    "pushedAt": "2026-12-29T13:00:08Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"fcb8224526a4daf20d87f6101f1b41aeaf77cdb5ea8c4b1c2242b71ddb644fa4\""
+  },
+  "jellyflix-app/jellyflix": {
+    "repoEtag": "W/\"ac2b8b24f74752665e709e1a18ca4ceee5a6cd2354f4a7848d222b421b775d45\"",
+    "pushedAt": "2026-12-31T01:40:44Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d09753c31b527d520bc07680cd8f8e773073c68a5eeb63fc01975772ab409dfe\""
+  },
+  "mouldybread/adb-auto-enable": {
+    "repoEtag": "W/\"51c504decdb7805258d0b4e714dc2f19227eb0b16376a910722d4c94f89d0a87\"",
+    "pushedAt": "2026-12-22T21:25:03Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f017fb0109d30928f1c08c116f63ea8b34fbc3cb56426b0b27f7fecf8ba769e4\""
+  },
+  "peacefulprogram/sakura-animation": {
+    "repoEtag": "W/\"215ed2d388ea68f3287ef644d1c3d0a43ca7761155355ee583bd4d7cd9b49a99\"",
+    "pushedAt": "2026-12-31T09:37:05Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"2705ffd1b0ad938e0111e7fcb546c164a1f37cdf12d4227a9b001efc507d5b2c\""
+  },
+  "kukuqi666/TVboxOSC": {
+    "repoEtag": "W/\"439e70b2fa7f37d00087e66ed4705a95d69849337ace8facd169819d6c66d864\"",
+    "pushedAt": "2026-12-23T16:28:29Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"4c7055f757da6e6772a998a4d89c505e5cef44172952c4964a6f2dbdb86fbece\""
+  },
+  "yagami-hue/MisaTV": {
+    "repoEtag": "W/\"6aef65baf0311b9e55ab112e1ae19ed4193d0fb428d980d208f6a79fb7ad9b94\"",
+    "pushedAt": "2026-12-31T05:39:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"5b71c4dcbc46a0c8eb44fba88231a529dc9ab62de170a7011f1eab4af3b5181b\""
+  },
+  "Klevico/Monet-Launcher": {
+    "repoEtag": "W/\"0a620df3b4bead7ee0fc028365a0b8809d4f4982cf469ce662f04cfcac120aec\"",
+    "pushedAt": "2026-12-22T13:54:50Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e24a0e485be6fd2b49e42698fe29b551e5f70259af4f6f51ba2850c974fc90c1\""
+  },
+  "MakD/AFinity": {
+    "repoEtag": "W/\"4fa7935fd44f4662ca7af0ae35b10cc0fcb59481d0735750fb3804c88712ab76\"",
+    "pushedAt": "2026-12-31T07:29:22Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"f4e5aacd620a1b86b25db565148e731e71735692b7a48ba388f8d917848ee80e\""
+  },
+  "ITVlab/TvAppRepo": {
+    "repoEtag": "W/\"439aa4ee10f757e25edec1f4c705af680c6cbdd3c4e2297a3147818ed55add17\"",
+    "pushedAt": "2021-12-30T08:18:19Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"6ece82c1fb054ac7763cf058eb1705c57f84a42c6953ea3f7a389e6cb1e1da44\""
+  },
+  "VortXTV/VortX": {
+    "repoEtag": "W/\"1caf613bc18fe0f848641165b455464334fafb1a713db5913bb54d2ee6c95f10\"",
+    "pushedAt": "2026-12-29T01:53:54Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"adb31912de5a9573bac5e3606f9234a493634b25c4068f9d732bd61cb1e269a1\""
+  },
+  "mozilla-mobile/firefox-tv": {
+    "repoEtag": "W/\"383473fb5ac023610fcd18ab61d6a9bba7041d2ff7d89b4dbea1e46d83e540b7\"",
+    "pushedAt": "2021-04-08T18:40:24Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"fad8f14d49c1729845654eefa799ecb40ac253a1042794731db91c68f038174e\""
+  },
+  "lizongying/my-tv-1": {
+    "repoEtag": "W/\"0f2262c8e2f71d7b6f3a8d9d1acf7b96b24228818eb6118dcf4ee79e155a264c\"",
+    "pushedAt": "2025-03-05T11:21:14Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d5b58eb610d5b1c11fce84c0daf69afa12dcf6f1c1ccf18a5dfb53d56853ff4c\""
+  },
+  "Amitk2108/tiviate": {
+    "repoEtag": "W/\"a8b8cc73a6fd428d517005d7bcce55177a3d0f501e23eb951046b59feaa29d6e\"",
+    "pushedAt": "2026-12-31T06:15:52Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"38317aff72d87ca3d86dbf435f247bc868dc1ae684fad8c5ff2daf32e5f2c215\""
+  },
+  "aradhyas8/Alder": {
+    "repoEtag": "W/\"d6412a7c375fa2158c667b48ea22f158e62560390607ef49193054155727cb15\"",
+    "pushedAt": "2026-12-25T08:32:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"a7ce575f66967c5eb8088340242666c59d0751cd098114a63a0445058d59b202\""
+  },
+  "pangtugg/easytv-partner": {
+    "repoEtag": "W/\"4640b4f73412783dd5c54c40abb7eea513c506e6646412c38c0fb127f2a4d8ae\"",
+    "pushedAt": "2026-12-26T07:49:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"7fc5481a282a4312239a3a18a0ee330d7abbd78110ecabf87736edf132e85ca0\""
+  },
+  "LumeraD3v/Lumera": {
+    "repoEtag": "W/\"7110ee73b0536d2d293b2a635ea892e369e7fa4f2bf88eb0163d73b9de9eeb3f\"",
+    "pushedAt": "2026-04-08T12:47:19Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"417fff0ab18d03ec1544f78c3e80dc67df51ea6e26d009f8212492b16c08e639\""
+  },
+  "pley-media-server/pley": {
+    "repoEtag": "W/\"6b7cc66903f45135945e385a5e93699ebfe9b8a17d1c30c9a2415873aba8c3c0\"",
+    "pushedAt": "2026-12-31T09:59:53Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"39eb0aa4f05822f35ccf7dc046dcec26d009b0351ba2b4a86a90f4625b04e589\""
+  },
+  "mistertest/xcloud-shield": {
+    "repoEtag": "W/\"fadb49044f182ef8cc15a9f951bb5a5ff273b0091ea4c3cffb42cebd026f4a15\"",
+    "pushedAt": "2022-05-12T16:14:34Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"7ece6d8c75941c8e6b8354b0e60d941e7180b8b9c245a9225e192388a8966eb5\""
+  },
+  "uamo11/OpenManager": {
+    "repoEtag": "W/\"02c8b680a6aa9810932ce3fcb240ff2aaf28a6258d4e771c41c1375fec26b599\"",
+    "pushedAt": "2026-12-31T16:13:47Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bd4bed3fd9f7e9dd280e8528bf0b680f940764a13eccc688e4b16255b9770658\""
+  },
+  "hritwikjohri/VoidTV-for-jellyfin": {
+    "repoEtag": "W/\"fcaf8925565bc6c969ecc04ba9c982c7b8c67ffd153e0290209c89cb4a22db78\"",
+    "pushedAt": "2026-04-24T12:56:20Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"89be40b2e9dd426d2c523e5d027bcc685235ba44965355121ae8a4154e20ae92\""
+  },
+  "HoangTran0410/tv-remote": {
+    "repoEtag": "W/\"b41b2b186cbacf566c0d9e2c51b3bca17bc83b2a1204117121b5ecdf53871f12\"",
+    "pushedAt": "2026-12-31T16:01:34Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1ade67e634f687cd50158227b0bbd75c191696f2f5303b5b9d86ad6fafa6f673\""
+  },
+  "ventic/ventic": {
+    "repoEtag": "W/\"b61e798c755c2c9379b242f23d584455c96ce99e2aaa074028eb4327807c191b\"",
+    "pushedAt": "2026-12-26T12:07:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"bfdedf1f493271b9e37ec6fda91791ee26bbfa0d1a19269439e9aaabec7c9ef2\""
+  },
+  "YuSheng-Jack/Entryway_Release": {
+    "repoEtag": "W/\"f40361145cc74113695033864ddd69abe15030a6519ae653f1cddf1bb5a76f71\"",
+    "pushedAt": "2026-12-29T17:05:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f11f786d68afcec894a54370017825ac4660b0558ccb3338682ce3a5dd9fbb09\""
+  },
+  "zongchenghuan0318/TVBox-fashion-UI": {
+    "repoEtag": "W/\"265ad97bf9d59c7a6332d4143cd847c92798c27752e613b4165903b0be575b58\"",
+    "pushedAt": "2026-12-22T15:59:27Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"6e754f8fe0f245fa563fa33cd025c6cb62b37fb0c2c13cb13d0fbdbbcd195e9c\""
+  },
+  "NoXqc/VesperTV": {
+    "repoEtag": "W/\"5d7263b5d7c465cca9090826263294397518487967aee27a23cdece653faade5\"",
+    "pushedAt": "2026-12-31T16:07:37Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"dab7b8af2ba03d321c293c9e111c572c550d807e482336855c824938c2014d36\""
+  },
+  "brunochanrio/DangoPlayer": {
+    "repoEtag": "W/\"4fa422055f88dc12fd065237e9d16868d4d650433023a64737d2a3103d147189\"",
+    "pushedAt": "2026-10-11T21:19:39Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"b750c499871e0ecf164f499104122dfa580cf0b919de18545a7e8357b2e6a1bd\""
+  },
+  "gg-shub/anikentv": {
+    "repoEtag": "W/\"3ef96ccb5190d4287d2b6f6c67e73fafff8082ccb8499e452970f2de6e2fef25\"",
+    "pushedAt": "2026-10-19T07:37:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"20adbd1d24c804fc28e8b00bfa1fc564fbe62fb64d4e10c03835767f1ca4b6b7\""
+  },
+  "ILikeVideo/HongGuoTV": {
+    "repoEtag": "W/\"425a787931c57dfe2d5b4fb4c39bf45a2eb846718476212dc5bc107d07159279\"",
+    "pushedAt": "2026-12-30T07:10:18Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"5c91de6df5402e8d8c8d499bb22dfefe2033f21c45884d6e1479b6a8f418f5e7\""
+  },
+  "kinotvapp/kino-light": {
+    "repoEtag": "W/\"20fc626a1547d3bf930bc0490354ff98e443fd81deba1d6f619d96f89f680eb5\"",
+    "pushedAt": "2026-12-31T05:01:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"89dfdf3b6d687ffd8bcda7b774bb811e256532af40dd88bf39f90f7a0b700b6e\""
+  },
+  "visnkmr/backgroundappslist": {
+    "repoEtag": "W/\"062d2c1a2ddce705ead6a416069f50c719149d4074ace2b89ba168526af71e22\"",
+    "pushedAt": "2026-11-10T20:34:02Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"9ce5f4a9a90bbaf9bbc81e635c1690b0795eac5c4f56d52764fb2d9626fab478\""
+  },
+  "dyascj/FireFrame": {
+    "repoEtag": "W/\"c9628218ff5020eba6db70a2bc641cb10b5b6906c3e74f7fa53d10ad8f48e169\"",
+    "pushedAt": "2026-12-27T05:52:25Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ac490432e84e357f02663fa990097563f8536df4b4b43fcab5909b18d099488d\""
+  },
+  "lizongying/screening-room": {
+    "repoEtag": "W/\"58694be8b1521f899db4c7fec5a0034bdb98d0dea678b726a5bc158c70c3aab7\"",
+    "pushedAt": "2024-11-19T07:45:32Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"d192ed3a1c7f0695f742ff7907fff0e39806e12770f90c2d4328257db8311e2b\""
+  },
+  "mytv-android/myHotpot": {
+    "repoEtag": "W/\"5b529315758537c16619907a1ea1c9a9b2260ebb4f5e73d51281513717f5d617\"",
+    "pushedAt": "2026-12-31T02:10:00Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"480254b162d991a16a7ca0483f211f768647c1e8aebcbb870bc4a1594b7c01ec\""
+  },
+  "vantaflow/ultra-tv": {
+    "repoEtag": "W/\"a936fe6db46bca0b769ba57947f58bd2da72ce74b2c7e3a1c9acd75511d94f12\"",
+    "pushedAt": "2026-12-29T23:59:08Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"26596d8eb91284a294d1535ae95130a4f5095d960b8fa659d15854095681b7bd\""
+  },
+  "sureshfizzy/JellyCine": {
+    "repoEtag": "W/\"24d1cd64b0672cd9f8c54c6c0b2a91a70f19c59ff01f48e1c9565cbbeeb06b85\"",
+    "pushedAt": "2026-12-27T21:25:19Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"feeeb696211d36b8d3403a4fbcd1ad88c652b05ab41fc48c1542c40785f82d89\""
+  },
+  "yizhixiaoheigou/DashPlay": {
+    "repoEtag": "W/\"210b2da0c4a80168c6069770db89890b934b7d7bb6b417d932ae524cd5b04277\"",
+    "pushedAt": "2026-11-13T10:30:17Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"105ba79eddb7a8a76928eafd7bafa1e90391be6589fe6351e85428242fbbeb7d\""
+  },
+  "pscj/streaming-media-subtitle": {
+    "repoEtag": "W/\"d8fb35c10fe3df92c10520551595f9a36304273b46b2d407503a69baed0fa874\"",
+    "pushedAt": "2022-07-05T06:35:11Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"f40e64a016ab04b0e294064ff4a97203a63575d4d9434675f36400a0a8a99bb0\""
+  },
+  "dexsper/cinebox": {
+    "repoEtag": "W/\"4e5d93cb739839534297d98ee9157faf2cfc9957a967bf7d7589403b887cfee4\"",
+    "pushedAt": "2026-12-26T19:23:34Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"13647863e35f914c5ea6f056f34f0bd77b84469d2d62a3c678a70316ae39f49d\""
+  },
+  "heimi51168/planyourtv": {
+    "repoEtag": "W/\"2d146471b8fa4de5262e41a56b019ea19bcef7eff7e984dfc687d41625c86fee\"",
+    "pushedAt": "2026-12-28T08:59:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"ab73f8155de0d8c9303c518bd4c329dba246b219bcc1e4fb6ecd7bfdbb5b49ab\""
+  },
+  "leonwu85/HDBYvv": {
+    "repoEtag": "W/\"ea2a8a5d78a93d3a84e2970dfb6441c7d55643454a73334d9ee179deaf8c31ca\"",
+    "pushedAt": "2026-12-30T02:52:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"24b1711de00de4876afb7026771e8dac17068c0b16c85d48b54564de75056b8d\""
+  },
+  "hazymorning/Klangbild": {
+    "repoEtag": "W/\"ff89ff5844f554bd7135d252d8f62e8aa1faa92c929f2754e82a9d12775474d9\"",
+    "pushedAt": "2026-12-27T12:17:49Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e6046e38d9cd963023d6d354e377aec4c65846f01889aa11cedd528c45a213bf\""
+  },
+  "rfmarcos/sofadrop": {
+    "repoEtag": "W/\"c21de0d344b125513d5d5173b386ab2952198350dc35871386b4e977e170f33c\"",
+    "pushedAt": "2026-12-29T17:47:33Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"640e0450f0c3fa98caadef6056cecafb5b69f329a73de81413e6f8559b101902\""
+  },
+  "MVLStudio/cojibrowser": {
+    "repoEtag": "W/\"a818d447ccbeb42e7fd0c5146b65f7635b9b51ffab46e76961e5a37214c783f3\"",
+    "pushedAt": "2025-12-29T08:20:49Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"c871a4bfc417526bb707d68c445c4516117423076757f1f8c9e65e4fd5ecc9d1\""
+  },
+  "silirim/VodMax": {
+    "repoEtag": "W/\"ff5ed59bbf184a90b6068e8e6038094e944cc7cdfd4cd0bb41590a0884a79e35\"",
+    "pushedAt": "2026-12-29T17:07:07Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"02dbf6848b7b91ce5d1dd8384fff467df7d725a1beb0aa97d3f811bb538eecce\""
+  },
+  "cwe88108/BLBL-ZD": {
+    "repoEtag": "W/\"646743f496989b3b291bb360b9a216e60e7d75c7a87093c867ff428b499ff2cf\"",
+    "pushedAt": "2026-12-19T07:16:52Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"244f98c079f6f25c50e23e75c5e25333f1a9a6e7227f04d11f7aa5ca0a6bf23f\""
+  },
+  "timoknapp/sound-on-fire": {
+    "repoEtag": "W/\"71baffcbcb906e58196841a0c69969b1193f8d751eef59465581ac91988ff468\"",
+    "pushedAt": "2026-10-20T01:36:45Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"817f8202a7803c8338992e47fd1d98701ba3ca3b8d13a5148267a0d66d22d25b\""
+  },
+  "ahXN00/OwnTV_Mobile": {
+    "repoEtag": "W/\"9d1fba632ddb02e87b04ba3738fa2f2fa9977a3fb6e0d25ae3750952eb152bb2\"",
+    "pushedAt": "2026-12-31T15:03:12Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"26cccf3fb343e58296bf127f61fa94da92bdc2eb959e12699b4bef528c7cabc6\""
+  },
+  "itbelikethatbruh/MKCinema": {
+    "repoEtag": "W/\"6ea322aa62be73a070331a672462a58ed5ddd14eea2259cd0d8fc3dac663a35d\"",
+    "pushedAt": "2026-12-31T07:26:28Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"e79991e48d9bfe3cf03ce1c5d6985774934a4be8aac87232835b3cd00f121872\""
+  },
+  "basswaves/skrin": {
+    "repoEtag": "W/\"2786aafa1cc316aebfaef6e48ad828c988da8bc9632e22e11e7116814718eb40\"",
+    "pushedAt": "2026-12-30T00:18:25Z",
+    "defaultBranch": "master",
+    "releasesEtag": "W/\"20fdd329c5d22034627a78a16afe62b75214248b930ab7d5747cbfc4e0fd38df\""
+  },
+  "AppleChillVibez/ChillHub": {
+    "repoEtag": "W/\"0379ae8e73cdd09094e4f5dfab863a88622525f814fd2650eb69f10e0a34ee92\"",
+    "pushedAt": "2026-10-09T04:25:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"be32c400910b3b39d94f8b9c33ec5d31ec165e7f60b9fcb381512c5d0cfb27c5\""
+  },
+  "Latrixz/streamlah": {
+    "repoEtag": "W/\"baa001263cccb184502ad7eb8e5823c4864857f07181ff1f4160aa763ff44fce\"",
+    "pushedAt": "2026-12-31T13:42:45Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"57ffd45b0a77576fa23dcfe7d5b553a5d5346f02da3ddc4829b899dc61c139a0\""
+  },
+  "SysAdminDoc/FileExplorer": {
+    "repoEtag": "W/\"d6e57569547eddabefca12eb25ec1505342eb7f4b490685c26396b63a8b7f167\"",
+    "pushedAt": "2026-12-27T21:00:15Z",
+    "defaultBranch": "main",
+    "releasesEtag": "W/\"1c4f3b278ffb46dd651b596606afda1b8e7113ea32d2a90ed508860298b79381\""
+  }
+}
