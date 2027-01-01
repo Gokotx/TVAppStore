@@ -208,12 +208,18 @@ fun InstalledScreen(
     // while a refresh runs in the background.
     val loading = !snapshot.loaded && installedStore != null && installController != null
 
+    // Entering the tab refreshes in the background while cached items stay on screen.
     LaunchedEffect(installedStore) {
-        installedStore?.ensureLoaded()
+        installedStore?.refresh()
     }
+    var observedFirstResume by remember { mutableStateOf(false) }
     DisposableEffect(lifecycleOwner, installedStore) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) installedStore?.ensureLoaded()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                // The initial resume coincides with LaunchedEffect above; refresh only on
+                // later resumes (e.g. returning from the system installer or background).
+                if (observedFirstResume) installedStore?.refresh() else observedFirstResume = true
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
@@ -292,7 +298,7 @@ fun InstalledScreen(
                     onSelectInstalled = {},
                     onSelectSearch = onNavigateSearch,
                     onOpenSettings = onOpenSettings,
-                    onRefresh = installedStore?.let { store -> { store.refresh() } },
+                    onRefresh = null,
                 )
             } else {
                 Spacer(modifier = Modifier.height(TvTopNavBarHeight - 24.dp))

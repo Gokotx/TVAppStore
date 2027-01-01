@@ -654,11 +654,7 @@ class MainActivity : ComponentActivity() {
                                 navigateTopTab("search")
                             },
                             onOpenSettings = {},
-                            onRefresh = if (activeTopTab == TopNavTab.INSTALLED) {
-                                { app.installedAppsStore.refresh() }
-                            } else {
-                                null
-                            },
+                            onRefresh = null,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
                                 .graphicsLayer {

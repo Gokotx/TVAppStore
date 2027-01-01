@@ -11,6 +11,7 @@ import android.os.StrictMode
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
+import java.util.Locale
 
 data class InstalledAppInfo(
     val versionCode: Long,
@@ -208,6 +209,69 @@ class InstallManager(private val context: Context) {
             )
         }
     }.getOrDefault(emptyList())
+
+    /**
+     * Packages that provide the system Settings UI. Hidden from the Installed list so users
+     * cannot uninstall or disable core device settings by mistake.
+     *
+     * TV vendors name their settings app very differently, so several independent
+     * strategies are combined; every match is restricted to system apps.
+     */
+    fun getSystemSettingsPackages(): Set<String> {
+        val packages = mutableSetOf(
+            "com.android.settings",
+            "com.android.tv.settings",
+            "com.android.providers.settings",
+        )
+        runCatching {
+            val pm = context.packageManager
+            // 1. Activities that answer the standard Settings intents.
+            listOf(
+                Intent(Settings.ACTION_SETTINGS).addCategory(Intent.CATEGORY_DEFAULT),
+                Intent(Settings.ACTION_SETTINGS),
+            ).forEach { intent ->
+                runCatching {
+                    pm.queryIntentActivities(intent, 0).forEach { resolved ->
+                        val info = resolved.activityInfo ?: return@forEach
+                        val appInfo = info.applicationInfo ?: return@forEach
+                        if (isSystemApp(appInfo) && info.packageName.isNotBlank()) {
+                            packages.add(info.packageName)
+                        }
+                    }
+                }
+            }
+            // 2. Every system package: package-name keyword (e.g. com.xiaomi.mitv.settings)
+            //    or a settings-like app label (e.g. "电视设置", "TV Settings").
+            pm.getInstalledPackages(0).forEach { pkgInfo ->
+                val appInfo = pkgInfo.applicationInfo ?: return@forEach
+                if (!isSystemApp(appInfo)) return@forEach
+                val pkg = pkgInfo.packageName.orEmpty()
+                if (pkg.contains("setting", ignoreCase = true)) {
+                    packages.add(pkg)
+                    return@forEach
+                }
+                val label = runCatching { pm.getApplicationLabel(appInfo)?.toString()?.trim() }
+                    .getOrNull()
+                    .orEmpty()
+                if (looksLikeSettingsLabel(label)) packages.add(pkg)
+            }
+        }
+        return packages
+    }
+
+    private fun isSystemApp(appInfo: android.content.pm.ApplicationInfo): Boolean =
+        (appInfo.flags and (
+            android.content.pm.ApplicationInfo.FLAG_SYSTEM or
+                android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP
+            )) != 0
+
+    private fun looksLikeSettingsLabel(label: String): Boolean {
+        if (label.isEmpty()) return false
+        val lower = label.lowercase(Locale.ROOT)
+        if (lower == "settings" || lower.endsWith(" settings")) return true
+        if (label == "设置" || label.endsWith("设置") || label == "设置中心") return true
+        return false
+    }
 
     /** Launcher icon of an installed package, or null when unavailable. */
     fun getInstalledAppIcon(packageName: String): android.graphics.drawable.Drawable? = runCatching {

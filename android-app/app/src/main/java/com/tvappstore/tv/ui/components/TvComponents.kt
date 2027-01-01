@@ -256,8 +256,8 @@ fun TvTopNavBar(
             options = listOf(
                 TopNavTab.HOME to strings.tabHome,
                 TopNavTab.CATEGORIES to strings.tabCategories,
-                TopNavTab.INSTALLED to strings.tabInstalled,
                 TopNavTab.SEARCH to strings.tabSearch,
+                TopNavTab.INSTALLED to strings.tabInstalled,
             ),
             selected = activeTab,
             onSelect = { tab ->

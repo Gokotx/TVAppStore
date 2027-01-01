@@ -101,9 +101,11 @@ class InstalledAppsStore(
     private suspend fun scanNow() = scanMutex.withLock {
         if (!dirty && _state.value.loaded) return@withLock
         dirty = false
+        val settingsPackages = runCatching { installManager.getSystemSettingsPackages() }
+            .getOrDefault(emptySet())
         val records = runCatching { installManager.getAllInstalledPackages() }
             .getOrDefault(emptyList())
-            .filter { it.packageName != context.packageName }
+            .filter { it.packageName != context.packageName && it.packageName !in settingsPackages }
         val previous = _state.value
         val previousVersions = previous.records.associate { it.packageName to it.versionCode }
         val existingIcons = previous.icons
