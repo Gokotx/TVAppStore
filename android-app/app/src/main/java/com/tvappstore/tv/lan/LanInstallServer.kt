@@ -43,7 +43,7 @@ class LanInstallServer(
         private const val MAX_CONNECTIONS = 24
         private const val READ_TIMEOUT_MS = 20_000
         private const val UPLOAD_READ_TIMEOUT_MS = 60_000
-        private const val PROGRESS_INTERVAL_MS = 80L
+        private const val PROGRESS_INTERVAL_MS = 200L
         private const val LAN_HEADER = "x-tvappstore-lan"
         private const val CONTENT_SECURITY_POLICY =
             "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; " +

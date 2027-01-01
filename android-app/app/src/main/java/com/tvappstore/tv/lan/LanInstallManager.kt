@@ -756,7 +756,7 @@ class LanInstallManager(
                             }
                             out.write(buffer, 0, read)
                             val now = System.currentTimeMillis()
-                            if (now - lastUpdate > 80L || read < buffer.size) {
+                            if (now - lastUpdate >= 200L || read < buffer.size) {
                                 lastUpdate = now
                                 val total = headerLength
                                 val progress = if (total != null && total > 0L) {

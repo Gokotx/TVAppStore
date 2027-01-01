@@ -1,11 +1,5 @@
 package com.tvappstore.tv.ui.screens
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -43,7 +37,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -208,23 +201,15 @@ fun ScanInstallScreen(
         }
     }
 
-    val showProgress = serverReady && !qrStep && phase in setOf(
+    // Only show a progress bar while we actually have byte progress. Avoids continuous
+    // frame-by-frame animations (which stall slow devices/emulators) during verify/install.
+    val showProgress = serverReady && !qrStep && state.progress != null && phase in setOf(
         LanInstallPhase.RECEIVING,
         LanInstallPhase.DOWNLOADING,
         LanInstallPhase.VERIFYING,
         LanInstallPhase.INSTALLING,
     )
-    val indeterminate = showProgress && state.progress == null
-    val rawProgress = when {
-        state.progress != null -> state.progress!!.coerceIn(0f, 1f)
-        phase == LanInstallPhase.SUCCESS -> 1f
-        else -> 0f
-    }
-    val animatedProgress by animateFloatAsState(
-        targetValue = rawProgress,
-        animationSpec = tween(durationMillis = 240),
-        label = "lanInstallProgress",
-    )
+    val rawProgress = state.progress?.coerceIn(0f, 1f) ?: 0f
     val progressPercent = (rawProgress * 100f).toInt().coerceIn(0, 100)
     val progressLeft = when (phase) {
         LanInstallPhase.RECEIVING, LanInstallPhase.DOWNLOADING -> {
@@ -306,7 +291,9 @@ fun ScanInstallScreen(
                         label = strings.scanInstallStartOver,
                         primary = true,
                         onClick = {
-                            manager.resetState()
+                            // Start over = fresh server + token, so the QR step is shown again
+                            // even when the phone page was closed after a cancel/failure.
+                            manager.stopServer()
                             startServer()
                         },
                     ),
@@ -359,6 +346,18 @@ fun ScanInstallScreen(
         info?.url?.let { generateQrBitmap(it, 480) }
     }
 
+    val glowColor = TvColors.Primary
+    val backgroundBrush = remember(glowColor, darkTheme) {
+        Brush.radialGradient(
+            colors = listOf(
+                glowColor.copy(alpha = if (darkTheme) 0.16f else 0.10f),
+                glowColor.copy(alpha = if (darkTheme) 0.04f else 0.03f),
+                Color.Transparent,
+            ),
+            radius = 900f,
+        )
+    }
+
     // --- Layout --------------------------------------------------------------
     Box(
         modifier = Modifier
@@ -369,14 +368,7 @@ fun ScanInstallScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.radialGradient(
-                        colors = listOf(
-                            TvColors.Primary.copy(alpha = if (darkTheme) 0.16f else 0.10f),
-                            TvColors.Primary.copy(alpha = if (darkTheme) 0.04f else 0.03f),
-                            Color.Transparent,
-                        ),
-                        radius = 900f,
-                    ),
+                    backgroundBrush,
                 ),
         )
 
@@ -544,42 +536,34 @@ fun ScanInstallScreen(
 
                         if (showProgress) {
                             Spacer(modifier = Modifier.height(20.dp))
-                            if (indeterminate) {
-                                LanIndeterminateBar(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp),
+                            LanCapsuleProgressBar(
+                                progress = rawProgress,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp),
+                            )
+                            Spacer(modifier = Modifier.height(9.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    text = progressLeft,
+                                    color = TvColors.OnSurfaceMuted,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
                                 )
-                            } else {
-                                LanCapsuleProgressBar(
-                                    progress = animatedProgress,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(6.dp),
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = progressPercent.toString() + "%",
+                                    color = TvColors.OnSurface,
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
                                 )
-                                Spacer(modifier = Modifier.height(9.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Text(
-                                        text = progressLeft,
-                                        color = TvColors.OnSurfaceMuted,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(
-                                        text = progressPercent.toString() + "%",
-                                        color = TvColors.OnSurface,
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                    )
-                                }
                             }
                         }
 
@@ -695,37 +679,6 @@ private fun LanCapsuleProgressBar(
             drawRoundRect(
                 color = fillColor,
                 size = Size(maxOf(size.width * clamped, size.height), size.height),
-                cornerRadius = radius,
-            )
-        }
-    }
-}
-
-@Composable
-private fun LanIndeterminateBar(modifier: Modifier = Modifier) {
-    val transition = rememberInfiniteTransition(label = "lanInstallIndeterminate")
-    val head by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1300, easing = LinearEasing),
-        ),
-        label = "lanInstallIndeterminateHead",
-    )
-    val trackColor = TvColors.ProgressTrack
-    val fillColor = TvColors.ProgressFill
-    Canvas(modifier = modifier) {
-        val radius = CornerRadius(size.height / 2f, size.height / 2f)
-        drawRoundRect(color = trackColor, cornerRadius = radius)
-        val segmentWidth = size.width * 0.36f
-        val startX = -segmentWidth + (size.width + segmentWidth) * head
-        val visibleLeft = startX.coerceAtLeast(0f)
-        val visibleRight = (startX + segmentWidth).coerceAtMost(size.width)
-        if (visibleRight > visibleLeft) {
-            drawRoundRect(
-                color = fillColor,
-                topLeft = Offset(visibleLeft, 0f),
-                size = Size(visibleRight - visibleLeft, size.height),
                 cornerRadius = radius,
             )
         }
