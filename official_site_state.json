@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T09:55:49Z",
+  "updatedAt": "2027-01-01T21:24:02Z",
   "pages": {
     "https://kodi.tv/download/android/": {
       "etag": null,
@@ -124,7 +124,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com",
         "https://kodi.tv/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js",
-        "https://kodi.tv/download/android/12cf213bd9113290715ac376-|49",
+        "https://kodi.tv/download/android/7e46392fe87d55c45888dcc4-|49",
         "https://kodi.tv/images/kodi_og_default.webp",
         "http://www.w3.org/2000/svg",
         "http://kodi.wiki/view/Android\"],\"releases\":[1,[[0,{\"name\":[0,\"Recommended\"],\"title\":[0,\"Kodi",
@@ -201,7 +201,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com"
       ],
-      "fetchedAt": "2027-01-01T09:55:40Z"
+      "fetchedAt": "2027-01-01T21:23:43Z"
     },
     "https://emby.media/emby-for-android-tv.html": {
       "etag": "W/\"6b147315-3e12\"",
@@ -505,7 +505,7 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#69060f0f000a0c291a1d1b0c040006470a0604",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#92fdf4f4fbf1f7d2e1e6e0f7fffbfdbcf1fdff",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy",
@@ -614,12 +614,12 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#69060f0f000a0c291a1d1b0c040006470a0604",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#92fdf4f4fbf1f7d2e1e6e0f7fffbfdbcf1fdff",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy"
       ],
-      "fetchedAt": "2027-01-01T09:55:41Z"
+      "fetchedAt": "2027-01-01T21:23:44Z"
     },
     "https://app.bilibili.com/": {
       "etag": null,
@@ -1170,10 +1170,10 @@
         "https://www.iqiyi.com/common/legalhistory.html",
         "https://www.iqiyi.com/common/announce.html"
       ],
-      "fetchedAt": "2027-01-01T09:55:43Z"
+      "fetchedAt": "2027-01-01T21:23:46Z"
     },
     "https://tv.qq.com/": {
-      "etag": "W/\"59ad-70GxEqAZbSFZAwS8GL3koIWKoEA\"",
+      "etag": "W/\"51c0-+LSF9ncpLX2ng6ZkfRsfwsG1OQg\"",
       "lastModified": null,
       "httpLastModified": null,
       "finalUrl": "https://tv.qq.com/",
@@ -1274,11 +1274,10 @@
         "https://vmat.gtimg.com/kt2/material/offwebsite/services.js",
         "https://pingjs.qq.com/tcss.ping.js?max_age=31536000",
         "https://vm.gtimg.cn/tencentvideo/script/3.5.2/universal-report.min.js",
-        "https://tv.qq.com/' + data[i].link + '",
-        "https://tv.qq.com/' + data[_i].link + '",
+        "https://tv.qq.com/'+t[n].link+'",
+        "https://tv.qq.com/'+t[r].link+'",
         "https://hm.baidu.com/hm.js?9ab9b2153f9202b41249f799e6a674f7",
-        "https://zz.bdstatic.com/linksubmit/push.js",
-        "https://push.zhanzhang.baidu.com/push.js",
+        "https://tv.qq.com/https",
         "https://support.microsoft.com/zh-cn/help/17621/internet-explorer-downloads",
         "https://tv.qq.com/osite/assets/js/download-guard.js?v=140971366",
         "https://tv.qq.com/osite/assets/js/index.js?v=140971366",
@@ -1318,7 +1317,7 @@
         "https://weibo.com/qietvtencent",
         "https://weibo.com/u/6510949403"
       ],
-      "fetchedAt": "2027-01-01T09:55:42Z"
+      "fetchedAt": "2027-01-01T21:23:46Z"
     },
     "https://pd.youku.com/cibn": {
       "etag": "W/\"phone-1a24e63e9db\"",

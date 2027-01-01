@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T09:55:49Z",
+  "updatedAt": "2027-01-01T21:24:02Z",
   "repoBranches": {
     "theothernt/AerialViews": "master",
     "yuliskov/SmartTube": "master",
@@ -536,7 +536,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "smarttube": {
       "readmeFound": true,
@@ -546,7 +546,7 @@
       "releaseScreenshots": 3,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "nova-video-player": {
       "readmeFound": true,
@@ -726,7 +726,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": false,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "com-tvlauncher": {
       "readmeFound": true,
@@ -746,7 +746,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "nl-neerdael-projectmtv": {
       "readmeFound": false,
@@ -956,7 +956,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "materialfiles": {
       "readmeFound": true,
@@ -1066,7 +1066,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "couch-tv": {
       "readmeFound": true,
@@ -1076,7 +1076,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "pandatv": {
       "readmeFound": true,
@@ -1086,7 +1086,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "studyontv": {
       "readmeFound": true,
@@ -1096,7 +1096,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "openshelf": {
       "readmeFound": true,
@@ -1126,7 +1126,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "moonfin-core": {
       "readmeFound": true,
@@ -1136,7 +1136,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "bilisail": {
       "readmeFound": true,
@@ -1146,7 +1146,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "maidong-ktv": {
       "readmeFound": true,
@@ -1226,7 +1226,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "ipvio-stream": {
       "readmeFound": true,
@@ -1236,7 +1236,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "easy-tv-live": {
       "readmeFound": true,
@@ -1286,7 +1286,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "open-apex-drama": {
       "readmeFound": true,
@@ -1296,7 +1296,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "meetube": {
       "readmeFound": true,
@@ -1306,7 +1306,7 @@
       "releaseScreenshots": 1,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "101movies": {
       "readmeFound": true,
@@ -1316,7 +1316,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "htv": {
       "readmeFound": true,
@@ -1371,12 +1371,12 @@
     "shroudly": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 122185,
+      "readmeChars": 124634,
       "readmeScreenshots": 3,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "zangetsu": {
       "readmeFound": true,
@@ -1386,7 +1386,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "debrify": {
       "readmeFound": true,
@@ -1436,7 +1436,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "ltvlauncher": {
       "readmeFound": true,
@@ -1466,7 +1466,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "hongguo-android-cast": {
       "readmeFound": true,
@@ -1566,7 +1566,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "quiet-tv": {
       "readmeFound": true,
@@ -1616,7 +1616,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "apl-tv": {
       "readmeFound": true,
@@ -1626,7 +1626,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "guizang-tv": {
       "readmeFound": true,
@@ -1696,7 +1696,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "litecast": {
       "readmeFound": true,
@@ -1746,7 +1746,7 @@
       "releaseScreenshots": 2,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "luma-tv": {
       "readmeFound": true,
@@ -1761,12 +1761,12 @@
     "urtv": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 12756,
+      "readmeChars": 19475,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tvfilebox": {
       "readmeFound": true,
@@ -1786,7 +1786,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "mpvnova": {
       "readmeFound": true,
@@ -1796,7 +1796,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "omnishizuku": {
       "readmeFound": true,
@@ -1806,7 +1806,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "aura-tv": {
       "readmeFound": true,
@@ -1856,7 +1856,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "serenity-android": {
       "readmeFound": true,
@@ -1896,7 +1896,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "talkies": {
       "readmeFound": true,
@@ -1966,7 +1966,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "matinee": {
       "readmeFound": true,
@@ -2016,7 +2016,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "digilogtv": {
       "readmeFound": true,
@@ -2036,7 +2036,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "aeriotv-android": {
       "readmeFound": true,
@@ -2051,12 +2051,12 @@
     "lounge": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 38755,
+      "readmeChars": 38839,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "chaosflix": {
       "readmeFound": true,
@@ -2076,7 +2076,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "vesper-home": {
       "readmeFound": true,
@@ -2136,7 +2136,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "launchertv": {
       "readmeFound": true,
@@ -2216,7 +2216,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "material-tv-launcher": {
       "readmeFound": true,
@@ -2246,7 +2246,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "zentv": {
       "readmeFound": true,
@@ -2311,12 +2311,12 @@
     "tivibro": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 86842,
+      "readmeChars": 87570,
       "readmeScreenshots": 23,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "inlay": {
       "readmeFound": true,
@@ -2416,7 +2416,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "growquizlauncher": {
       "readmeFound": true,
@@ -2436,7 +2436,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T21:06:17Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "hydravion-androidtv": {
       "readmeFound": true,
@@ -2456,7 +2456,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "file-android": {
       "readmeFound": true,
@@ -2506,17 +2506,17 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "iqtvlite": {
       "readmeFound": true,
       "readmeZhFound": true,
-      "readmeChars": 16459,
+      "readmeChars": 16017,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "something-tv": {
       "readmeFound": true,
@@ -2576,7 +2576,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "reikai": {
       "readmeFound": true,
@@ -2626,7 +2626,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "home-deck": {
       "readmeFound": true,
@@ -2786,7 +2786,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tv-home": {
       "readmeFound": true,
@@ -2856,7 +2856,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "wled-tv": {
       "readmeFound": true,
@@ -2876,7 +2876,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "cupo": {
       "readmeFound": true,
@@ -2921,22 +2921,22 @@
     "freesail": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 10839,
+      "readmeChars": 11114,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "pangalacticmonkey": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 25760,
+      "readmeChars": 30569,
       "readmeScreenshots": 0,
-      "releaseScreenshots": 9,
+      "releaseScreenshots": 11,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "opah-frigate-tv-app": {
       "readmeFound": true,
@@ -2966,7 +2966,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "ha-calm-tv": {
       "readmeFound": true,
@@ -3076,7 +3076,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "openiptv": {
       "readmeFound": true,
@@ -3101,12 +3101,12 @@
     "l2tvlauncher": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 10296,
+      "readmeChars": 10866,
       "readmeScreenshots": 5,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "one-store": {
       "readmeFound": true,
@@ -3311,12 +3311,12 @@
     "andsmarttv-launcher": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 4537,
+      "readmeChars": 4532,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "autodarts-tv": {
       "readmeFound": true,
@@ -3396,7 +3396,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "archivetune": {
       "readmeFound": true,
@@ -3406,7 +3406,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "mydouyin": {
       "readmeFound": true,
@@ -3416,17 +3416,17 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "bettbox": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 9717,
+      "readmeChars": 10326,
       "readmeScreenshots": 2,
       "releaseScreenshots": 1,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "bilipai": {
       "readmeFound": true,
@@ -3436,17 +3436,17 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "neriplayer": {
       "readmeFound": true,
       "readmeZhFound": true,
-      "readmeChars": 63373,
+      "readmeChars": 63319,
       "readmeScreenshots": 8,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "iptv": {
       "readmeFound": true,
@@ -3466,7 +3466,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "flow": {
       "readmeFound": true,
@@ -3476,17 +3476,17 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "levyra-deepsound": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 31123,
+      "readmeChars": 31841,
       "readmeScreenshots": 6,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "kvideo": {
       "readmeFound": true,
@@ -3526,7 +3526,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "venera-next": {
       "readmeFound": true,
@@ -3536,7 +3536,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "bt": {
       "readmeFound": true,
@@ -3606,7 +3606,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "usque-app": {
       "readmeFound": true,
@@ -3616,7 +3616,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "mydv": {
       "readmeFound": true,
@@ -3631,12 +3631,12 @@
     "hongguo-tv-releases": {
       "readmeFound": true,
       "readmeZhFound": true,
-      "readmeChars": 3438,
+      "readmeChars": 3455,
       "readmeScreenshots": 1,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "gentv": {
       "readmeFound": true,
@@ -3676,7 +3676,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T21:06:17Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "convx": {
       "readmeFound": true,
@@ -3771,12 +3771,12 @@
     "nightjar": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 28777,
+      "readmeChars": 28759,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "amazefileutilities": {
       "readmeFound": true,
@@ -3826,7 +3826,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tvboxosc": {
       "readmeFound": true,
@@ -3866,7 +3866,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tvapprepo": {
       "readmeFound": true,
@@ -3928,16 +3928,6 @@
       "hasChineseCopy": false,
       "fetchedAt": "2026-12-31T18:54:05Z"
     },
-    "easytv-partner": {
-      "readmeFound": true,
-      "readmeZhFound": true,
-      "readmeChars": 2220,
-      "readmeScreenshots": 0,
-      "releaseScreenshots": 0,
-      "changelogPresent": true,
-      "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
-    },
     "lumera": {
       "readmeFound": true,
       "readmeZhFound": false,
@@ -3961,12 +3951,12 @@
     "pley": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 6288,
+      "readmeChars": 6291,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "voidtv-for-jellyfin": {
       "readmeFound": true,
@@ -3986,7 +3976,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tv-remote-2": {
       "readmeFound": true,
@@ -3996,17 +3986,17 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T21:06:17Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "ventic": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 56546,
+      "readmeChars": 56727,
       "readmeScreenshots": 1,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "entryway-release": {
       "readmeFound": true,
@@ -4046,7 +4036,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "anikentv": {
       "readmeFound": true,
@@ -4066,7 +4056,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "kino-light": {
       "readmeFound": true,
@@ -4076,7 +4066,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "backgroundappslist": {
       "readmeFound": true,
@@ -4246,7 +4236,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "skrin": {
       "readmeFound": true,
@@ -4266,7 +4256,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "chillhub": {
       "readmeFound": true,
@@ -4316,7 +4306,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "airclone": {
       "readmeFound": true,
@@ -4376,7 +4366,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "lightningbrowser": {
       "readmeFound": true,
@@ -4406,7 +4396,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "channelbox": {
       "readmeFound": true,
@@ -4496,7 +4486,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "stickman": {
       "readmeFound": true,
@@ -4506,7 +4496,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tvbox-3": {
       "readmeFound": true,
@@ -4516,7 +4506,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "hyperionbox": {
       "readmeFound": true,
@@ -4566,7 +4556,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "kido": {
       "readmeFound": true,
@@ -4621,12 +4611,12 @@
     "aniultimatium": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 51746,
+      "readmeChars": 53690,
       "readmeScreenshots": 0,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "smarttvkick": {
       "readmeFound": true,
@@ -4726,7 +4716,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "atvnotif": {
       "readmeFound": true,
@@ -4906,7 +4896,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tv-2": {
       "readmeFound": true,
@@ -4936,7 +4926,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "streamx-public": {
       "readmeFound": true,
@@ -4976,7 +4966,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "tmplayer-music": {
       "readmeFound": true,
@@ -5031,12 +5021,12 @@
     "saikou-neo": {
       "readmeFound": true,
       "readmeZhFound": false,
-      "readmeChars": 12635,
+      "readmeChars": 12540,
       "readmeScreenshots": 1,
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2027-01-01T09:55:49Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "bbc": {
       "readmeFound": true,
@@ -5256,7 +5246,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": false,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "androidvirtualgamepad": {
       "readmeFound": true,
@@ -5426,7 +5416,7 @@
       "releaseScreenshots": 0,
       "changelogPresent": true,
       "hasChineseCopy": true,
-      "fetchedAt": "2026-12-31T18:54:05Z"
+      "fetchedAt": "2027-01-01T21:24:02Z"
     },
     "oriontv": {
       "readmeFound": true,
@@ -5602,120 +5592,120 @@
   "downloadGrowth": {
     "jellyfin-androidtv": {
       "baseline": 7999,
-      "current": 8633,
-      "delta": 634,
+      "current": 9353,
+      "delta": 1354,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "smarttube": {
       "baseline": 146143,
-      "current": 143296,
-      "delta": -2847,
+      "current": 151546,
+      "delta": 5403,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nova-video-player": {
       "baseline": 11897,
-      "current": 12533,
-      "delta": 636,
+      "current": 13221,
+      "delta": 1324,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "moonlight-android": {
       "baseline": 178417,
-      "current": 180321,
-      "delta": 1904,
+      "current": 182072,
+      "delta": 3655,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-bro": {
       "baseline": 44704,
-      "current": 46473,
-      "delta": 1769,
+      "current": 48282,
+      "delta": 3578,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aerial-views": {
       "baseline": 6609,
-      "current": 6886,
-      "delta": 277,
+      "current": 7166,
+      "delta": 557,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "just-player": {
       "baseline": 16728,
-      "current": 17068,
-      "delta": 340,
+      "current": 17448,
+      "delta": 720,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mpv-android": {
       "baseline": 79485,
-      "current": 80064,
-      "delta": 579,
+      "current": 80688,
+      "delta": 1203,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mytv-android": {
       "baseline": 26145,
-      "current": 20332,
-      "delta": -5813,
+      "current": 21393,
+      "delta": -4752,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "halo-tv": {
       "baseline": 31439,
-      "current": 39669,
-      "delta": 8230,
+      "current": 45351,
+      "delta": 13912,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "amaze-file-manager": {
       "baseline": 12598,
-      "current": 12850,
-      "delta": 252,
+      "current": 13044,
+      "delta": 446,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "com-craftworks-music": {
       "baseline": 429,
-      "current": 452,
-      "delta": 23,
+      "current": 464,
+      "delta": 35,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "com-weenas-castbay": {
       "baseline": 1540,
-      "current": 1749,
-      "delta": 209,
+      "current": 1911,
+      "delta": 371,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yalpstore": {
       "baseline": 663244,
-      "current": 663257,
-      "delta": 13,
+      "current": 663267,
+      "delta": 23,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yourtv": {
       "baseline": 28156,
-      "current": 28304,
-      "delta": 148,
+      "current": 28453,
+      "delta": 297,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "marcotv": {
       "baseline": 2523,
-      "current": 2662,
-      "delta": 139,
+      "current": 2785,
+      "delta": 262,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ftvlaunchx": {
       "baseline": 54090,
-      "current": 54104,
-      "delta": 14,
+      "current": 54112,
+      "delta": 22,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -5728,8 +5718,8 @@
     },
     "nontontv": {
       "baseline": 37469,
-      "current": 37484,
-      "delta": 15,
+      "current": 37499,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -5777,960 +5767,960 @@
     },
     "termux-app": {
       "baseline": 6314266,
-      "current": 6327050,
-      "delta": 12784,
+      "current": 6338360,
+      "delta": 24094,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "v2rayng": {
       "baseline": 83313,
-      "current": 93969,
-      "delta": 10656,
+      "current": 103758,
+      "delta": 20445,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "shadowsocks-android": {
       "baseline": 269754,
-      "current": 40819,
-      "delta": -228935,
+      "current": 40869,
+      "delta": -228885,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "my-tv": {
       "baseline": 473242,
-      "current": 473849,
-      "delta": 607,
+      "current": 474356,
+      "delta": 1114,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "obtainium": {
       "baseline": 756027,
-      "current": 767016,
-      "delta": 10989,
+      "current": 775390,
+      "delta": 19363,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aerial-tv": {
       "baseline": 17441,
-      "current": 21618,
-      "delta": 4177,
+      "current": 25059,
+      "delta": 7618,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "animeko": {
       "baseline": 32286,
-      "current": 4502,
-      "delta": -27784,
+      "current": 4624,
+      "delta": -27662,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "materialfiles": {
       "baseline": 347352,
-      "current": 348808,
-      "delta": 1456,
+      "current": 349909,
+      "delta": 2557,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "free-my-tv": {
       "baseline": 28987,
-      "current": 29578,
-      "delta": 591,
+      "current": 29990,
+      "delta": 1003,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "my-tv-0": {
       "baseline": 54956,
-      "current": 55244,
-      "delta": 288,
+      "current": 55474,
+      "delta": 518,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nuviotv": {
       "baseline": 134330,
-      "current": 176564,
-      "delta": 42234,
+      "current": 189098,
+      "delta": 54768,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "wholphin": {
       "baseline": 3894,
-      "current": 4491,
-      "delta": 597,
+      "current": 4792,
+      "delta": 898,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "androidtvlauncher": {
       "baseline": 18406,
-      "current": 18443,
-      "delta": 37,
+      "current": 18467,
+      "delta": 61,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "smarttubelegacy": {
       "baseline": 22196087,
-      "current": 22204964,
-      "delta": 8877,
+      "current": 22211753,
+      "delta": 15666,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ghosten-player": {
       "baseline": 15826,
-      "current": 16106,
-      "delta": 280,
+      "current": 16353,
+      "delta": 527,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleanyourtv-app": {
       "baseline": 12544,
-      "current": 12607,
-      "delta": 63,
+      "current": 12691,
+      "delta": 147,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-detox": {
       "baseline": 21818,
-      "current": 21936,
-      "delta": 118,
+      "current": 22060,
+      "delta": 242,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "marcomovie": {
       "baseline": 4412,
-      "current": 5027,
-      "delta": 615,
+      "current": 5610,
+      "delta": 1198,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "couch-tv": {
       "baseline": 3552,
-      "current": 1080,
-      "delta": -2472,
+      "current": 1162,
+      "delta": -2390,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "pandatv": {
       "baseline": 11404,
-      "current": 7859,
-      "delta": -3545,
+      "current": 8695,
+      "delta": -2709,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "studyontv": {
       "baseline": 2619,
-      "current": 2562,
-      "delta": -57,
+      "current": 2922,
+      "delta": 303,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "openshelf": {
       "baseline": 12930,
-      "current": 13778,
-      "delta": 848,
+      "current": 14712,
+      "delta": 1782,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "md3music": {
       "baseline": 28226,
-      "current": 3832,
-      "delta": -24394,
+      "current": 3878,
+      "delta": -24348,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "activitymanager": {
       "baseline": 7842,
-      "current": 8091,
-      "delta": 249,
+      "current": 8280,
+      "delta": 438,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "moonfin-core": {
       "baseline": 14463,
-      "current": 14851,
-      "delta": 388,
+      "current": 15038,
+      "delta": 575,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bilisail": {
       "baseline": 4425,
-      "current": 5320,
-      "delta": 895,
+      "current": 8114,
+      "delta": 3689,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "maidong-ktv": {
       "baseline": 29320,
-      "current": 30064,
-      "delta": 744,
+      "current": 30632,
+      "delta": 1312,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "teledrive": {
       "baseline": 12111,
-      "current": 12642,
-      "delta": 531,
+      "current": 13036,
+      "delta": 925,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "streamvault-iptv": {
       "baseline": 9362,
-      "current": 10435,
-      "delta": 1073,
+      "current": 11334,
+      "delta": 1972,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "m3uandroid": {
       "baseline": 52281,
-      "current": 2289,
-      "delta": -49992,
+      "current": 2300,
+      "delta": -49981,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "libretv-app": {
       "baseline": 43128,
-      "current": 43302,
-      "delta": 174,
+      "current": 43461,
+      "delta": 333,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "kreate": {
       "baseline": 8150,
-      "current": 8136,
-      "delta": -14,
+      "current": 8340,
+      "delta": 190,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "materialious": {
       "baseline": 1177,
-      "current": 416,
-      "delta": -761,
+      "current": 429,
+      "delta": -748,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "owntv": {
       "baseline": 53362,
-      "current": 54229,
-      "delta": 867,
+      "current": 55539,
+      "delta": 2177,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ipvio-stream": {
       "baseline": 8700,
-      "current": 9187,
-      "delta": 487,
+      "current": 9634,
+      "delta": 934,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "easy-tv-live": {
       "baseline": 445,
-      "current": 515,
-      "delta": 70,
+      "current": 575,
+      "delta": 130,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "immich-android-tv": {
       "baseline": 464,
-      "current": 547,
-      "delta": 83,
+      "current": 589,
+      "delta": 125,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleanmytv": {
       "baseline": 9063,
-      "current": 9661,
-      "delta": 598,
+      "current": 10196,
+      "delta": 1133,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dune": {
       "baseline": 12447,
-      "current": 12456,
-      "delta": 9,
+      "current": 12458,
+      "delta": 11,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mymusic": {
       "baseline": 37037,
-      "current": 22106,
-      "delta": -14931,
+      "current": 23648,
+      "delta": -13389,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "open-apex-drama": {
       "baseline": 12071,
-      "current": 14488,
-      "delta": 2417,
+      "current": 15968,
+      "delta": 3897,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "meetube": {
       "baseline": 84749,
-      "current": 97282,
-      "delta": 12533,
+      "current": 103222,
+      "delta": 18473,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "101movies": {
       "baseline": 156,
-      "current": 183,
-      "delta": 27,
+      "current": 212,
+      "delta": 56,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "htv": {
       "baseline": 12846,
-      "current": 13365,
-      "delta": 519,
+      "current": 13842,
+      "delta": 996,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvos-launcher": {
       "baseline": 53224,
-      "current": 54042,
-      "delta": 818,
+      "current": 54729,
+      "delta": 1505,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tigris": {
       "baseline": 6707,
-      "current": 6800,
-      "delta": 93,
+      "current": 6874,
+      "delta": 167,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguo-android": {
       "baseline": 4404,
-      "current": 4743,
-      "delta": 339,
+      "current": 4963,
+      "delta": 559,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "smarttwitchtv": {
       "baseline": 83826,
-      "current": 83982,
-      "delta": 156,
+      "current": 84096,
+      "delta": 270,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "shroudly": {
       "baseline": 5164,
-      "current": 5845,
-      "delta": 681,
+      "current": 6599,
+      "delta": 1435,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "zangetsu": {
       "baseline": 8838,
-      "current": 9676,
-      "delta": 838,
+      "current": 10375,
+      "delta": 1537,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "debrify": {
       "baseline": 853,
-      "current": 860,
-      "delta": 7,
+      "current": 866,
+      "delta": 13,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "omarchytv": {
       "baseline": 243,
-      "current": 271,
-      "delta": 28,
+      "current": 299,
+      "delta": 56,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "biglybt-android": {
       "baseline": 15409,
-      "current": 15496,
-      "delta": 87,
+      "current": 15539,
+      "delta": 130,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "megacubo": {
       "baseline": 810,
-      "current": 838,
-      "delta": 28,
+      "current": 845,
+      "delta": 35,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "litefin": {
       "baseline": 1733,
-      "current": 1896,
-      "delta": 163,
+      "current": 1975,
+      "delta": 242,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ltvlauncher": {
       "baseline": 5615,
-      "current": 6015,
-      "delta": 400,
+      "current": 6295,
+      "delta": 680,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "plume-launcher": {
       "baseline": 16524,
-      "current": 16619,
-      "delta": 95,
+      "current": 16710,
+      "delta": 186,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cupo-x": {
       "baseline": 2085,
-      "current": 2495,
-      "delta": 410,
+      "current": 2888,
+      "delta": 803,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguo-android-cast": {
       "baseline": 7480,
-      "current": 3315,
-      "delta": -4165,
+      "current": 3586,
+      "delta": -3894,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bb-cast": {
       "baseline": 538,
-      "current": 614,
-      "delta": 76,
+      "current": 659,
+      "delta": 121,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "android": {
       "baseline": 2885,
-      "current": 3288,
-      "delta": 403,
+      "current": 3610,
+      "delta": 725,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "visionmpv": {
       "baseline": 4010,
-      "current": 1444,
-      "delta": -2566,
+      "current": 1627,
+      "delta": -2383,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "matvt": {
       "baseline": 191583,
-      "current": 191698,
-      "delta": 115,
+      "current": 191808,
+      "delta": 225,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "playbridge": {
       "baseline": 2705,
-      "current": 1172,
-      "delta": -1533,
+      "current": 1210,
+      "delta": -1495,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "leankeyboard": {
       "baseline": 29457,
-      "current": 29593,
-      "delta": 136,
+      "current": 29740,
+      "delta": 283,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "notubetv": {
       "baseline": 96795,
-      "current": 96870,
-      "delta": 75,
+      "current": 96911,
+      "delta": 116,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "boundo": {
       "baseline": 1464,
-      "current": 1542,
-      "delta": 78,
+      "current": 1582,
+      "delta": 118,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox": {
       "baseline": 2244,
-      "current": 2536,
-      "delta": 292,
+      "current": 2899,
+      "delta": 655,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "quiet-tv": {
       "baseline": 4036,
-      "current": 4324,
-      "delta": 288,
+      "current": 4475,
+      "delta": 439,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "zl-musicos": {
       "baseline": 13093,
-      "current": 14154,
-      "delta": 1061,
+      "current": 14777,
+      "delta": 1684,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvhome-zh": {
       "baseline": 6006,
-      "current": 6086,
-      "delta": 80,
+      "current": 6133,
+      "delta": 127,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "opentv": {
       "baseline": 6679,
-      "current": 7525,
-      "delta": 846,
+      "current": 8264,
+      "delta": 1585,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tmplayer": {
       "baseline": 6270,
-      "current": 6964,
-      "delta": 694,
+      "current": 7743,
+      "delta": 1473,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "apl-tv": {
       "baseline": 1768,
-      "current": 2038,
-      "delta": 270,
+      "current": 2223,
+      "delta": 455,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "guizang-tv": {
       "baseline": 1945,
-      "current": 1957,
-      "delta": 12,
+      "current": 1964,
+      "delta": 19,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "screentinker": {
       "baseline": 356,
-      "current": 383,
-      "delta": 27,
+      "current": 395,
+      "delta": 39,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "stashappandroidtv": {
       "baseline": 1024,
-      "current": 1329,
-      "delta": 305,
+      "current": 1475,
+      "delta": 451,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tiwee": {
       "baseline": 544,
-      "current": 638,
-      "delta": 94,
+      "current": 690,
+      "delta": 146,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "phairplay": {
       "baseline": 4316,
-      "current": 1921,
-      "delta": -2395,
+      "current": 1942,
+      "delta": -2374,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dxbi-stremio": {
       "baseline": 2890,
-      "current": 896,
-      "delta": -1994,
+      "current": 917,
+      "delta": -1973,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "meow": {
       "baseline": 14388,
-      "current": 7994,
-      "delta": -6394,
+      "current": 9266,
+      "delta": -5122,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "litecast": {
       "baseline": 5336,
-      "current": 5742,
-      "delta": 406,
+      "current": 6098,
+      "delta": 762,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "notflix": {
       "baseline": 6418,
-      "current": 4860,
-      "delta": -1558,
+      "current": 5109,
+      "delta": -1309,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "jiotv-go-app": {
       "baseline": 266,
-      "current": 281,
-      "delta": 15,
+      "current": 299,
+      "delta": 33,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "libretv-app-2": {
       "baseline": 15519,
-      "current": 15823,
-      "delta": 304,
+      "current": 16171,
+      "delta": 652,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dodostream": {
       "baseline": 584,
-      "current": 677,
-      "delta": 93,
+      "current": 713,
+      "delta": 129,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "luma-tv": {
       "baseline": 1041,
-      "current": 1107,
-      "delta": 66,
+      "current": 1141,
+      "delta": 100,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "urtv": {
       "baseline": 296,
-      "current": 168,
-      "delta": -128,
+      "current": 174,
+      "delta": -122,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvfilebox": {
       "baseline": 4131,
-      "current": 4174,
-      "delta": 43,
+      "current": 4205,
+      "delta": 74,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "once-home": {
       "baseline": 1422,
-      "current": 743,
-      "delta": -679,
+      "current": 757,
+      "delta": -665,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mpvnova": {
       "baseline": 2376,
-      "current": 2526,
-      "delta": 150,
+      "current": 2632,
+      "delta": 256,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "omnishizuku": {
       "baseline": 5460,
-      "current": 6477,
-      "delta": 1017,
+      "current": 7344,
+      "delta": 1884,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aura-tv": {
       "baseline": 14867,
-      "current": 15102,
-      "delta": 235,
+      "current": 15281,
+      "delta": 414,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "10remotehub": {
       "baseline": 274,
-      "current": 287,
-      "delta": 13,
+      "current": 300,
+      "delta": 26,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "walkman-tv": {
       "baseline": 1004,
-      "current": 1122,
-      "delta": 118,
+      "current": 1186,
+      "delta": 182,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "couchy-launcher": {
       "baseline": 29031,
-      "current": 29128,
-      "delta": 97,
+      "current": 29218,
+      "delta": 187,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glassio": {
       "baseline": 1381,
-      "current": 1487,
-      "delta": 106,
+      "current": 1536,
+      "delta": 155,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "serenity-android": {
       "baseline": 2976,
-      "current": 2982,
-      "delta": 6,
+      "current": 2986,
+      "delta": 10,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "altvos": {
       "baseline": 808,
-      "current": 952,
-      "delta": 144,
+      "current": 1026,
+      "delta": 218,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "imd-tv": {
       "baseline": 10919,
-      "current": 11445,
-      "delta": 526,
+      "current": 12499,
+      "delta": 1580,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "guangyu": {
       "baseline": 1203,
-      "current": 1288,
-      "delta": 85,
+      "current": 1314,
+      "delta": 111,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "talkies": {
       "baseline": 1251,
-      "current": 1283,
-      "delta": 32,
+      "current": 1299,
+      "delta": 48,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cove": {
       "baseline": 3378,
-      "current": 3397,
-      "delta": 19,
+      "current": 3414,
+      "delta": 36,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "meetube-tv": {
       "baseline": 22394,
-      "current": 23036,
-      "delta": 642,
+      "current": 24410,
+      "delta": 2016,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-town-launcher": {
       "baseline": 2600,
-      "current": 2633,
-      "delta": 33,
+      "current": 2640,
+      "delta": 40,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "idlix-androidtv": {
       "baseline": 1947,
-      "current": 1381,
-      "delta": -566,
+      "current": 1416,
+      "delta": -531,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glassos-tv": {
       "baseline": 2873,
-      "current": 2900,
-      "delta": 27,
+      "current": 2912,
+      "delta": 39,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "velvet": {
       "baseline": 444,
-      "current": 470,
-      "delta": 26,
+      "current": 485,
+      "delta": 41,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "matinee": {
       "baseline": 390,
-      "current": 437,
-      "delta": 47,
+      "current": 460,
+      "delta": 70,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bilibililivetv": {
       "baseline": 1021,
-      "current": 1025,
-      "delta": 4,
+      "current": 1026,
+      "delta": 5,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvauto": {
       "baseline": 4410,
-      "current": 4459,
-      "delta": 49,
+      "current": 4488,
+      "delta": 78,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "barelauncherv3": {
       "baseline": 11031,
-      "current": 11061,
-      "delta": 30,
+      "current": 11085,
+      "delta": 54,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "jiotv-androidtv": {
       "baseline": 1884,
-      "current": 2100,
-      "delta": 216,
+      "current": 2405,
+      "delta": 521,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "digilogtv": {
       "baseline": 3629,
-      "current": 3632,
-      "delta": 3,
+      "current": 3633,
+      "delta": 4,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "home-on-fire": {
       "baseline": 27044,
-      "current": 27235,
-      "delta": 191,
+      "current": 27440,
+      "delta": 396,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aeriotv-android": {
       "baseline": 2001,
-      "current": 2020,
-      "delta": 19,
+      "current": 2031,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lounge": {
       "baseline": 1289,
-      "current": 1630,
-      "delta": 341,
+      "current": 1802,
+      "delta": 513,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "chaosflix": {
       "baseline": 1447,
-      "current": 1458,
-      "delta": 11,
+      "current": 1460,
+      "delta": 13,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mzdkplayer": {
       "baseline": 559,
-      "current": 427,
-      "delta": -132,
+      "current": 440,
+      "delta": -119,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "vesper-home": {
       "baseline": 976,
-      "current": 1093,
-      "delta": 117,
+      "current": 1277,
+      "delta": 301,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "apl-launcher": {
       "baseline": 621,
-      "current": 693,
-      "delta": 72,
+      "current": 722,
+      "delta": 101,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nyantv": {
       "baseline": 8950,
-      "current": 8972,
-      "delta": 22,
+      "current": 8980,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sofa-tv-browser": {
       "baseline": 4308,
-      "current": 4397,
-      "delta": 89,
+      "current": 4495,
+      "delta": 187,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dpadtv": {
       "baseline": 4125,
-      "current": 4207,
-      "delta": 82,
+      "current": 4278,
+      "delta": 153,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "veil": {
       "baseline": 607,
-      "current": 626,
-      "delta": 19,
+      "current": 647,
+      "delta": 40,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "launchertv": {
       "baseline": 2859,
-      "current": 2916,
-      "delta": 57,
+      "current": 2973,
+      "delta": 114,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "androidtv-news": {
       "baseline": 1350,
-      "current": 1370,
-      "delta": 20,
+      "current": 1380,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mrowser": {
       "baseline": 5895,
-      "current": 5949,
-      "delta": 54,
+      "current": 6018,
+      "delta": 123,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glasstv": {
       "baseline": 3534,
-      "current": 3632,
-      "delta": 98,
+      "current": 3718,
+      "delta": 184,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tele": {
       "baseline": 2208,
-      "current": 2219,
-      "delta": 11,
+      "current": 2235,
+      "delta": 27,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "androidtvbluetooth": {
       "baseline": 939,
-      "current": 964,
-      "delta": 25,
+      "current": 980,
+      "delta": 41,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "beeb-android": {
       "baseline": 4015,
-      "current": 4060,
-      "delta": 45,
+      "current": 4093,
+      "delta": 78,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dreamplayer": {
       "baseline": 1068,
-      "current": 1149,
-      "delta": 81,
+      "current": 1188,
+      "delta": 120,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "material-tv-launcher": {
       "baseline": 2141,
-      "current": 2152,
-      "delta": 11,
+      "current": 2165,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "utv": {
       "baseline": 673,
-      "current": 682,
-      "delta": 9,
+      "current": 685,
+      "delta": 12,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lumora": {
       "baseline": 1363,
-      "current": 1508,
-      "delta": 145,
+      "current": 1663,
+      "delta": 300,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "zentv": {
       "baseline": 1352,
-      "current": 1641,
-      "delta": 289,
+      "current": 1824,
+      "delta": 472,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -6750,127 +6740,127 @@
     },
     "hume-launcher": {
       "baseline": 4357,
-      "current": 4373,
-      "delta": 16,
+      "current": 4381,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "omp": {
       "baseline": 173,
-      "current": 188,
-      "delta": 15,
+      "current": 190,
+      "delta": 17,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox-2": {
       "baseline": 375,
-      "current": 397,
-      "delta": 22,
+      "current": 398,
+      "delta": 23,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tivibro": {
       "baseline": 467,
-      "current": 604,
-      "delta": 137,
+      "current": 691,
+      "delta": 224,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "inlay": {
       "baseline": 2151,
-      "current": 2291,
-      "delta": 140,
+      "current": 2361,
+      "delta": 210,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bolli-youtube": {
       "baseline": 846,
-      "current": 941,
-      "delta": 95,
+      "current": 1016,
+      "delta": 170,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "epgstation-tv": {
       "baseline": 468,
-      "current": 483,
-      "delta": 15,
+      "current": 495,
+      "delta": 27,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "recentappstv": {
       "baseline": 1440,
-      "current": 1458,
-      "delta": 18,
+      "current": 1480,
+      "delta": 40,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aulamaanime-tv": {
       "baseline": 707,
-      "current": 778,
-      "delta": 71,
+      "current": 834,
+      "delta": 127,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mpx-player": {
       "baseline": 306,
-      "current": 344,
-      "delta": 38,
+      "current": 372,
+      "delta": 66,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-remote": {
       "baseline": 928,
-      "current": 979,
-      "delta": 51,
+      "current": 1026,
+      "delta": 98,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "vgs-cleantv": {
       "baseline": 172,
-      "current": 199,
-      "delta": 27,
+      "current": 224,
+      "delta": 52,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "alltv": {
       "baseline": 11685,
-      "current": 11689,
-      "delta": 4,
+      "current": 11690,
+      "delta": 5,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yumeiro": {
       "baseline": 2728,
-      "current": 2831,
-      "delta": 103,
+      "current": 2895,
+      "delta": 167,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "growquizlauncher": {
       "baseline": 137,
-      "current": 142,
-      "delta": 5,
+      "current": 146,
+      "delta": 9,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "swiftly-player": {
       "baseline": 265,
-      "current": 289,
-      "delta": 24,
+      "current": 299,
+      "delta": 34,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hydravion-androidtv": {
       "baseline": 143,
-      "current": 146,
-      "delta": 3,
+      "current": 147,
+      "delta": 4,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aperture": {
       "baseline": 1109,
-      "current": 426,
-      "delta": -683,
+      "current": 436,
+      "delta": -673,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -6883,106 +6873,106 @@
     },
     "afnon-android-tv-launcher": {
       "baseline": 258,
-      "current": 171,
-      "delta": -87,
+      "current": 181,
+      "delta": -77,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "apple-music-tv": {
       "baseline": 968,
-      "current": 1017,
-      "delta": 49,
+      "current": 1069,
+      "delta": 101,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "blive": {
       "baseline": 674,
-      "current": 687,
-      "delta": 13,
+      "current": 698,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "corebuildsapps": {
       "baseline": 456,
-      "current": 381,
-      "delta": -75,
+      "current": 423,
+      "delta": -33,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "iqtvlite": {
       "baseline": 327,
-      "current": 370,
-      "delta": 43,
+      "current": 390,
+      "delta": 63,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "something-tv": {
       "baseline": 612,
-      "current": 614,
-      "delta": 2,
+      "current": 618,
+      "delta": 6,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tizentube-bridge": {
       "baseline": 4199,
-      "current": 4218,
-      "delta": 19,
+      "current": 4229,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "just-a-launcher": {
       "baseline": 1190,
-      "current": 1203,
-      "delta": 13,
+      "current": 1215,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glasslauncher": {
       "baseline": 1917,
-      "current": 1933,
-      "delta": 16,
+      "current": 1942,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "homeboard": {
       "baseline": 611,
-      "current": 619,
-      "delta": 8,
+      "current": 622,
+      "delta": 11,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "m3u-tv": {
       "baseline": 483,
-      "current": 495,
-      "delta": 12,
+      "current": 500,
+      "delta": 17,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "reikai": {
       "baseline": 797,
-      "current": 814,
-      "delta": 17,
+      "current": 830,
+      "delta": 33,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "guoduo-tv": {
       "baseline": 579,
-      "current": 812,
-      "delta": 233,
+      "current": 916,
+      "delta": 337,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv": {
       "baseline": 1767,
-      "current": 1782,
-      "delta": 15,
+      "current": 1791,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "house-control-tv": {
       "baseline": 247,
-      "current": 251,
-      "delta": 4,
+      "current": 253,
+      "delta": 6,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -6995,120 +6985,120 @@
     },
     "home-deck": {
       "baseline": 1621,
-      "current": 1643,
-      "delta": 22,
+      "current": 1659,
+      "delta": 38,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "firevisioniptv": {
       "baseline": 2004,
-      "current": 2012,
-      "delta": 8,
+      "current": 2021,
+      "delta": 17,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yingshicang": {
       "baseline": 2574,
-      "current": 3219,
-      "delta": 645,
+      "current": 3861,
+      "delta": 1287,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "apple-music-android-tv": {
       "baseline": 3077,
-      "current": 3164,
-      "delta": 87,
+      "current": 3222,
+      "delta": 145,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "headentclient": {
       "baseline": 271,
-      "current": 277,
-      "delta": 6,
+      "current": 285,
+      "delta": 14,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleanframe-tv": {
       "baseline": 783,
-      "current": 791,
-      "delta": 8,
+      "current": 797,
+      "delta": 14,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "guest-tv": {
       "baseline": 205,
-      "current": 208,
-      "delta": 3,
+      "current": 209,
+      "delta": 4,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "naviamp": {
       "baseline": 533,
-      "current": 560,
-      "delta": 27,
+      "current": 574,
+      "delta": 41,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "just-player-pro": {
       "baseline": 1448,
-      "current": 1514,
-      "delta": 66,
+      "current": 1554,
+      "delta": 106,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aerialtv": {
       "baseline": 798,
-      "current": 837,
-      "delta": 39,
+      "current": 869,
+      "delta": 71,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "onefilm": {
       "baseline": 409,
-      "current": 304,
-      "delta": -105,
+      "current": 327,
+      "delta": -82,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bsfreetv": {
       "baseline": 204,
-      "current": 207,
-      "delta": 3,
+      "current": 210,
+      "delta": 6,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "iptv-plugin-hap": {
       "baseline": 2897,
-      "current": 2911,
-      "delta": 14,
+      "current": 2921,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "infinity-iptv-player": {
       "baseline": 1085,
-      "current": 617,
-      "delta": -468,
+      "current": 620,
+      "delta": -465,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "browser": {
       "baseline": 167,
-      "current": 226,
-      "delta": 59,
+      "current": 229,
+      "delta": 62,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "seedpipe": {
       "baseline": 1417,
-      "current": 1609,
-      "delta": 192,
+      "current": 1836,
+      "delta": 419,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-home": {
       "baseline": 552,
-      "current": 561,
-      "delta": 9,
+      "current": 567,
+      "delta": 15,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7121,57 +7111,57 @@
     },
     "herald": {
       "baseline": 675,
-      "current": 599,
-      "delta": -76,
+      "current": 634,
+      "delta": -41,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "spider-tv-launcher": {
       "baseline": 1133,
-      "current": 1139,
-      "delta": 6,
+      "current": 1143,
+      "delta": 10,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sinema": {
       "baseline": 201,
-      "current": 205,
-      "delta": 4,
+      "current": 212,
+      "delta": 11,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "koma-stream": {
       "baseline": 1398,
-      "current": 504,
-      "delta": -894,
+      "current": 537,
+      "delta": -861,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "flix-launcher": {
       "baseline": 237,
-      "current": 265,
-      "delta": 28,
+      "current": 305,
+      "delta": 68,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "wled-tv": {
       "baseline": 335,
-      "current": 343,
-      "delta": 8,
+      "current": 351,
+      "delta": 16,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "openxcloud": {
       "baseline": 417,
-      "current": 565,
-      "delta": 148,
+      "current": 614,
+      "delta": 197,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cupo": {
       "baseline": 686,
-      "current": 744,
-      "delta": 58,
+      "current": 833,
+      "delta": 147,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7184,71 +7174,71 @@
     },
     "swiftshelf-androidtv": {
       "baseline": 1854,
-      "current": 1859,
-      "delta": 5,
+      "current": 1861,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nava-tv": {
       "baseline": 1396,
-      "current": 1399,
-      "delta": 3,
+      "current": 1401,
+      "delta": 5,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "freesail": {
       "baseline": 728,
-      "current": 836,
-      "delta": 108,
+      "current": 887,
+      "delta": 159,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "pangalacticmonkey": {
       "baseline": 6394,
-      "current": 233,
-      "delta": -6161,
+      "current": 276,
+      "delta": -6118,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "opah-frigate-tv-app": {
       "baseline": 284,
-      "current": 294,
-      "delta": 10,
+      "current": 297,
+      "delta": 13,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nuvora": {
       "baseline": 1575,
-      "current": 1696,
-      "delta": 121,
+      "current": 1814,
+      "delta": 239,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "luch-android": {
       "baseline": 819,
-      "current": 891,
-      "delta": 72,
+      "current": 962,
+      "delta": 143,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ha-calm-tv": {
       "baseline": 119,
-      "current": 123,
-      "delta": 4,
+      "current": 125,
+      "delta": 6,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lite-tv-launcher": {
       "baseline": 2264,
-      "current": 2298,
-      "delta": 34,
+      "current": 2327,
+      "delta": 63,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "koolest-tv-launcher": {
       "baseline": 829,
-      "current": 844,
-      "delta": 15,
+      "current": 851,
+      "delta": 22,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7261,15 +7251,15 @@
     },
     "javboss-android": {
       "baseline": 1956,
-      "current": 2012,
-      "delta": 56,
+      "current": 2045,
+      "delta": 89,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "freshkey": {
       "baseline": 775,
-      "current": 360,
-      "delta": -415,
+      "current": 375,
+      "delta": -400,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7289,8 +7279,8 @@
     },
     "douyin-tv": {
       "baseline": 1932,
-      "current": 1956,
-      "delta": 24,
+      "current": 1987,
+      "delta": 55,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7303,64 +7293,64 @@
     },
     "argonmusic-releases": {
       "baseline": 262,
-      "current": 345,
-      "delta": 83,
+      "current": 365,
+      "delta": 103,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "openiptv": {
       "baseline": 206,
-      "current": 215,
-      "delta": 9,
+      "current": 229,
+      "delta": 23,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleanmytcl-android9": {
       "baseline": 340,
-      "current": 346,
-      "delta": 6,
+      "current": 347,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "l2tvlauncher": {
       "baseline": 1070,
-      "current": 1179,
-      "delta": 109,
+      "current": 1326,
+      "delta": 256,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "one-store": {
       "baseline": 1887,
-      "current": 1907,
-      "delta": 20,
+      "current": 1921,
+      "delta": 34,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tivikit": {
       "baseline": 736,
-      "current": 751,
-      "delta": 15,
+      "current": 768,
+      "delta": 32,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "astraplay": {
       "baseline": 138,
-      "current": 143,
-      "delta": 5,
+      "current": 145,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glasslaunchertv": {
       "baseline": 507,
-      "current": 514,
-      "delta": 7,
+      "current": 520,
+      "delta": 13,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "unitedu-launcher": {
       "baseline": 717,
-      "current": 723,
-      "delta": 6,
+      "current": 725,
+      "delta": 8,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7380,78 +7370,78 @@
     },
     "caenos": {
       "baseline": 546,
-      "current": 591,
-      "delta": 45,
+      "current": 633,
+      "delta": 87,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "qbox": {
       "baseline": 544,
-      "current": 591,
-      "delta": 47,
+      "current": 619,
+      "delta": 75,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleantube": {
       "baseline": 499,
-      "current": 555,
-      "delta": 56,
+      "current": 593,
+      "delta": 94,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvtoolspro": {
       "baseline": 699,
-      "current": 716,
-      "delta": 17,
+      "current": 725,
+      "delta": 26,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "opentiktok": {
       "baseline": 943,
-      "current": 964,
-      "delta": 21,
+      "current": 985,
+      "delta": 42,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-browser": {
       "baseline": 375,
-      "current": 387,
-      "delta": 12,
+      "current": 393,
+      "delta": 18,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "vela-tv": {
       "baseline": 135,
-      "current": 161,
-      "delta": 26,
+      "current": 163,
+      "delta": 28,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "akari": {
       "baseline": 130,
-      "current": 135,
-      "delta": 5,
+      "current": 137,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "kassandra-tv": {
       "baseline": 142,
-      "current": 147,
-      "delta": 5,
+      "current": 150,
+      "delta": 8,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tapo-android-tv": {
       "baseline": 355,
-      "current": 373,
-      "delta": 18,
+      "current": 377,
+      "delta": 22,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "fnalbum": {
       "baseline": 153,
-      "current": 163,
-      "delta": 10,
+      "current": 166,
+      "delta": 13,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7464,470 +7454,463 @@
     },
     "tv-mouse": {
       "baseline": 194,
-      "current": 206,
-      "delta": 12,
+      "current": 211,
+      "delta": 17,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "andsmarttv-launcher": {
       "baseline": 139,
-      "current": 141,
-      "delta": 2,
+      "current": 142,
+      "delta": 3,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "autodarts-tv": {
       "baseline": 215,
-      "current": 228,
-      "delta": 13,
+      "current": 229,
+      "delta": 14,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "homie": {
       "baseline": 283,
-      "current": 289,
-      "delta": 6,
+      "current": 292,
+      "delta": 9,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bluelauncher": {
       "baseline": 101,
-      "current": 106,
-      "delta": 5,
+      "current": 107,
+      "delta": 6,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cctv-view": {
       "baseline": 209,
-      "current": 248,
-      "delta": 39,
+      "current": 283,
+      "delta": 74,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvlivelite-android4-4": {
       "baseline": 169,
-      "current": 194,
-      "delta": 25,
+      "current": 217,
+      "delta": 48,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "fanqiang": {
       "baseline": 28085,
-      "current": 28374,
-      "delta": 289,
+      "current": 28626,
+      "delta": 541,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bbll": {
       "baseline": 159723,
-      "current": 159923,
-      "delta": 200,
+      "current": 160125,
+      "delta": 402,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "iptvnator": {
       "baseline": 13984,
-      "current": 14145,
-      "delta": 161,
+      "current": 14320,
+      "delta": 336,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "archivetune": {
       "baseline": 513100,
-      "current": 515927,
-      "delta": 2827,
+      "current": 517985,
+      "delta": 4885,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mydouyin": {
       "baseline": 16269,
-      "current": 19482,
-      "delta": 3213,
+      "current": 21529,
+      "delta": 5260,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bettbox": {
       "baseline": 31860,
-      "current": 33684,
-      "delta": 1824,
+      "current": 39432,
+      "delta": 7572,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bilipai": {
       "baseline": 31378,
-      "current": 36970,
-      "delta": 5592,
+      "current": 42165,
+      "delta": 10787,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "neriplayer": {
       "baseline": 4701,
-      "current": 5372,
-      "delta": 671,
+      "current": 5865,
+      "delta": 1164,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "iptv": {
       "baseline": 8093,
-      "current": 7877,
-      "delta": -216,
+      "current": 7896,
+      "delta": -197,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nextplayer": {
       "baseline": 16980,
-      "current": 17678,
-      "delta": 698,
+      "current": 18298,
+      "delta": 1318,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "flow": {
       "baseline": 136364,
-      "current": 141839,
-      "delta": 5475,
+      "current": 145747,
+      "delta": 9383,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "levyra-deepsound": {
       "baseline": 12280,
-      "current": 13642,
-      "delta": 1362,
+      "current": 14377,
+      "delta": 2097,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "kvideo": {
       "baseline": 2985,
-      "current": 2996,
-      "delta": 11,
+      "current": 2997,
+      "delta": 12,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "findroid": {
       "baseline": 16167,
-      "current": 16464,
-      "delta": 297,
+      "current": 16651,
+      "delta": 484,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "afusekt-release": {
       "baseline": 1958,
-      "current": 2075,
-      "delta": 117,
+      "current": 2161,
+      "delta": 203,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tubehaus": {
       "baseline": 25622,
-      "current": 26333,
-      "delta": 711,
+      "current": 26926,
+      "delta": 1304,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "venera-next": {
       "baseline": 13109,
-      "current": 1619,
-      "delta": -11490,
+      "current": 1696,
+      "delta": -11413,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bt": {
       "baseline": 56522,
-      "current": 58381,
-      "delta": 1859,
+      "current": 59674,
+      "delta": 3152,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cctv-viewer": {
       "baseline": 58982,
-      "current": 59144,
-      "delta": 162,
+      "current": 59337,
+      "delta": 355,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguotv": {
       "baseline": 61863,
-      "current": 66693,
-      "delta": 4830,
+      "current": 70025,
+      "delta": 8162,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "fladder": {
       "baseline": 3688,
-      "current": 3714,
-      "delta": 26,
+      "current": 3764,
+      "delta": 76,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nymphcast": {
       "baseline": 1842,
-      "current": 628,
-      "delta": -1214,
+      "current": 629,
+      "delta": -1213,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dumbtv": {
       "baseline": 1820,
-      "current": 1934,
-      "delta": 114,
+      "current": 2030,
+      "delta": 210,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "reiverr": {
       "baseline": 363,
-      "current": 369,
-      "delta": 6,
+      "current": 379,
+      "delta": 16,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "usque-app": {
       "baseline": 67444,
-      "current": 70142,
-      "delta": 2698,
+      "current": 73881,
+      "delta": 6437,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mydv": {
       "baseline": 65361,
-      "current": 72312,
-      "delta": 6951,
+      "current": 75827,
+      "delta": 10466,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguo-tv-releases": {
       "baseline": 42069,
-      "current": 35714,
-      "delta": -6355,
+      "current": 40857,
+      "delta": -1212,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "gentv": {
       "baseline": 6298,
-      "current": 6978,
-      "delta": 680,
+      "current": 7528,
+      "delta": 1230,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hgtv": {
       "baseline": 41393,
-      "current": 44110,
-      "delta": 2717,
+      "current": 46145,
+      "delta": 4752,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "chaichaiembytv": {
       "baseline": 1443,
-      "current": 1593,
-      "delta": 150,
+      "current": 1718,
+      "delta": 275,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yumaplayer": {
       "baseline": 33951,
-      "current": 34639,
-      "delta": 688,
+      "current": 35266,
+      "delta": 1315,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "convx": {
       "baseline": 30062,
-      "current": 30326,
-      "delta": 264,
+      "current": 30514,
+      "delta": 452,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "v2flyng": {
       "baseline": 41721,
-      "current": 41777,
-      "delta": 56,
+      "current": 41801,
+      "delta": 80,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "selene-tv": {
       "baseline": 12430,
-      "current": 12460,
-      "delta": 30,
+      "current": 12515,
+      "delta": 85,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "musike": {
       "baseline": 8083,
-      "current": 8105,
-      "delta": 22,
+      "current": 8113,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "s0undtv": {
       "baseline": 117020,
-      "current": 117195,
-      "delta": 175,
+      "current": 117296,
+      "delta": 276,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "at4k": {
       "baseline": 9816,
-      "current": 9984,
-      "delta": 168,
+      "current": 10138,
+      "delta": 322,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "melo": {
       "baseline": 17646,
-      "current": 15379,
-      "delta": -2267,
+      "current": 15771,
+      "delta": -1875,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sylvakru": {
       "baseline": 2157,
-      "current": 2168,
-      "delta": 11,
+      "current": 2172,
+      "delta": 15,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox-cust": {
       "baseline": 1180,
-      "current": 1203,
-      "delta": 23,
+      "current": 1216,
+      "delta": 36,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nightjar": {
       "baseline": 5864,
-      "current": 7133,
-      "delta": 1269,
+      "current": 8203,
+      "delta": 2339,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "amazefileutilities": {
       "baseline": 8866,
-      "current": 8893,
-      "delta": 27,
+      "current": 8898,
+      "delta": 32,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "audion": {
       "baseline": 487,
-      "current": 559,
-      "delta": 72,
+      "current": 583,
+      "delta": 96,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "awery": {
       "baseline": 32371,
-      "current": 32391,
-      "delta": 20,
+      "current": 32397,
+      "delta": 26,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sakura-animation": {
       "baseline": 1095,
-      "current": 1199,
-      "delta": 104,
+      "current": 1262,
+      "delta": 167,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "adb-auto-enable": {
       "baseline": 1237,
-      "current": 1362,
-      "delta": 125,
+      "current": 1463,
+      "delta": 226,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvboxosc": {
       "baseline": 11869,
-      "current": 8321,
-      "delta": -3548,
+      "current": 8434,
+      "delta": -3435,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "misatv": {
       "baseline": 3615,
-      "current": 1388,
-      "delta": -2227,
+      "current": 1437,
+      "delta": -2178,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "monet-launcher": {
       "baseline": 4651,
-      "current": 4888,
-      "delta": 237,
+      "current": 5082,
+      "delta": 431,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "afinity": {
       "baseline": 1506,
-      "current": 1458,
-      "delta": -48,
+      "current": 1488,
+      "delta": -18,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvapprepo": {
       "baseline": 83666,
-      "current": 53771,
-      "delta": -29895,
+      "current": 53777,
+      "delta": -29889,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "vortx": {
       "baseline": 1097,
-      "current": 1213,
-      "delta": 116,
+      "current": 1267,
+      "delta": 170,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "my-tv-1": {
       "baseline": 7993,
-      "current": 8009,
-      "delta": 16,
+      "current": 8018,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "firefox-tv": {
       "baseline": 45589,
-      "current": 45595,
-      "delta": 6,
+      "current": 45613,
+      "delta": 24,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tiviate": {
       "baseline": 15392,
-      "current": 17028,
-      "delta": 1636,
+      "current": 18386,
+      "delta": 2994,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "alder": {
       "baseline": 6150,
-      "current": 6191,
-      "delta": 41,
-      "windowDays": 1,
-      "baselineAt": "2026-12-31T16:23:32Z"
-    },
-    "easytv-partner": {
-      "baseline": 395,
-      "current": 352,
-      "delta": -43,
+      "current": 6209,
+      "delta": 59,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lumera": {
       "baseline": 40912,
-      "current": 40955,
-      "delta": 43,
+      "current": 40994,
+      "delta": 82,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "xcloud-shield": {
       "baseline": 24573,
-      "current": 21787,
-      "delta": -2786,
+      "current": 21788,
+      "delta": -2785,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "pley": {
       "baseline": 230,
-      "current": 253,
-      "delta": 23,
+      "current": 287,
+      "delta": 57,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -7940,78 +7923,78 @@
     },
     "openmanager": {
       "baseline": 15532,
-      "current": 21427,
-      "delta": 5895,
+      "current": 26356,
+      "delta": 10824,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-remote-2": {
       "baseline": 19758,
-      "current": 2184,
-      "delta": -17574,
+      "current": 2227,
+      "delta": -17531,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ventic": {
       "baseline": 1058,
-      "current": 1096,
-      "delta": 38,
+      "current": 1129,
+      "delta": 71,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "entryway-release": {
       "baseline": 1063,
-      "current": 627,
-      "delta": -436,
+      "current": 649,
+      "delta": -414,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox-fashion-ui": {
       "baseline": 2759,
-      "current": 3041,
-      "delta": 282,
+      "current": 3210,
+      "delta": 451,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dangoplayer": {
       "baseline": 1275,
-      "current": 1287,
-      "delta": 12,
+      "current": 1300,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "vespertv": {
       "baseline": 3762,
-      "current": 4158,
-      "delta": 396,
+      "current": 4533,
+      "delta": 771,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "anikentv": {
       "baseline": 8959,
-      "current": 9813,
-      "delta": 854,
+      "current": 10425,
+      "delta": 1466,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguotv-2": {
       "baseline": 2086,
-      "current": 2467,
-      "delta": 381,
+      "current": 2893,
+      "delta": 807,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "kino-light": {
       "baseline": 28897,
-      "current": 32367,
-      "delta": 3470,
+      "current": 34921,
+      "delta": 6024,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "backgroundappslist": {
       "baseline": 6960,
-      "current": 6973,
-      "delta": 13,
+      "current": 6988,
+      "delta": 28,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8024,29 +8007,29 @@
     },
     "fireframe": {
       "baseline": 943,
-      "current": 984,
-      "delta": 41,
+      "current": 1028,
+      "delta": 85,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "myhotpot": {
       "baseline": 16373,
-      "current": 17817,
-      "delta": 1444,
+      "current": 18703,
+      "delta": 2330,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "ultra-tv": {
       "baseline": 888,
-      "current": 1020,
-      "delta": 132,
+      "current": 1099,
+      "delta": 211,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "jellycine": {
       "baseline": 693,
-      "current": 723,
-      "delta": 30,
+      "current": 725,
+      "delta": 32,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8066,190 +8049,190 @@
     },
     "cinebox": {
       "baseline": 652,
-      "current": 667,
-      "delta": 15,
+      "current": 689,
+      "delta": 37,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "planyourtv": {
       "baseline": 212,
-      "current": 178,
-      "delta": -34,
+      "current": 194,
+      "delta": -18,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hdbyvv": {
       "baseline": 162,
-      "current": 201,
-      "delta": 39,
+      "current": 227,
+      "delta": 65,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "klangbild": {
       "baseline": 136,
-      "current": 144,
-      "delta": 8,
+      "current": 146,
+      "delta": 10,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cojibrowser": {
       "baseline": 5236,
-      "current": 5245,
-      "delta": 9,
+      "current": 5246,
+      "delta": 10,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sofadrop": {
       "baseline": 6850,
-      "current": 7012,
-      "delta": 162,
+      "current": 7170,
+      "delta": 320,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "blbl-zd": {
       "baseline": 1424,
-      "current": 1459,
-      "delta": 35,
+      "current": 1491,
+      "delta": 67,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sound-on-fire": {
       "baseline": 3702,
-      "current": 3711,
-      "delta": 9,
+      "current": 3714,
+      "delta": 12,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "owntv-mobile": {
       "baseline": 6782,
-      "current": 6853,
-      "delta": 71,
+      "current": 7063,
+      "delta": 281,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "skrin": {
       "baseline": 198,
-      "current": 205,
-      "delta": 7,
+      "current": 209,
+      "delta": 11,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mkcinema": {
       "baseline": 5820,
-      "current": 5960,
-      "delta": 140,
+      "current": 6075,
+      "delta": 255,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "chillhub": {
       "baseline": 7581,
-      "current": 7627,
-      "delta": 46,
+      "current": 7653,
+      "delta": 72,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "streamlah": {
       "baseline": 1704,
-      "current": 2017,
-      "delta": 313,
+      "current": 2255,
+      "delta": 551,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "fileexplorer": {
       "baseline": 5600,
-      "current": 5646,
-      "delta": 46,
+      "current": 5685,
+      "delta": 85,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nuviofy": {
       "baseline": 1417,
-      "current": 3472,
-      "delta": 2055,
+      "current": 3668,
+      "delta": 2251,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox-android4": {
       "baseline": 579,
-      "current": 1168,
-      "delta": 589,
+      "current": 1376,
+      "delta": 797,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "airclone": {
       "baseline": 122,
-      "current": 343,
-      "delta": 221,
+      "current": 351,
+      "delta": 229,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "jellybeam": {
       "baseline": 134,
-      "current": 191,
-      "delta": 57,
+      "current": 200,
+      "delta": 66,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "browser-2": {
       "baseline": 1088,
-      "current": 1094,
-      "delta": 6,
+      "current": 1095,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cleantv-2": {
       "baseline": 151,
-      "current": 237,
-      "delta": 86,
+      "current": 258,
+      "delta": 107,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "dtvfree": {
       "baseline": 6370,
-      "current": 6417,
-      "delta": 47,
+      "current": 6418,
+      "delta": 48,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mybox": {
       "baseline": 785,
-      "current": 2465,
-      "delta": 1680,
+      "current": 2733,
+      "delta": 1948,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lightningbrowser": {
       "baseline": 42379,
-      "current": 42686,
-      "delta": 307,
+      "current": 42726,
+      "delta": 347,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "momiji": {
       "baseline": 459,
-      "current": 773,
-      "delta": 314,
+      "current": 821,
+      "delta": 362,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glass-pro-launcher": {
       "baseline": 466,
-      "current": 889,
-      "delta": 423,
+      "current": 999,
+      "delta": 533,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "channelbox": {
       "baseline": 816,
-      "current": 925,
-      "delta": 109,
+      "current": 946,
+      "delta": 130,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "luna-shield": {
       "baseline": 8103,
-      "current": 7230,
-      "delta": -873,
+      "current": 7233,
+      "delta": -870,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8269,106 +8252,106 @@
     },
     "tvslim": {
       "baseline": 1310,
-      "current": 480,
-      "delta": -830,
+      "current": 493,
+      "delta": -817,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "android-and-tv": {
       "baseline": 5675,
-      "current": 5927,
-      "delta": 252,
+      "current": 5978,
+      "delta": 303,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "podbox": {
       "baseline": 606,
-      "current": 634,
-      "delta": 28,
+      "current": 636,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "fixer-tv": {
       "baseline": 6956,
-      "current": 17185,
-      "delta": 10229,
+      "current": 19329,
+      "delta": 12373,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "skmate-iptv": {
       "baseline": 625,
-      "current": 3188,
-      "delta": 2563,
+      "current": 3711,
+      "delta": 3086,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "stickman": {
       "baseline": 1223,
-      "current": 2330,
-      "delta": 1107,
+      "current": 2626,
+      "delta": 1403,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbox-3": {
       "baseline": 327,
-      "current": 375,
-      "delta": 48,
+      "current": 475,
+      "delta": 148,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hyperionbox": {
       "baseline": 1784,
-      "current": 1808,
-      "delta": 24,
+      "current": 1809,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvbookreader": {
       "baseline": 915,
-      "current": 950,
-      "delta": 35,
+      "current": 953,
+      "delta": 38,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "flixtended": {
       "baseline": 21038,
-      "current": 23255,
-      "delta": 2217,
+      "current": 23651,
+      "delta": 2613,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nottilo": {
       "baseline": 2297,
-      "current": 2168,
-      "delta": -129,
+      "current": 2189,
+      "delta": -108,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "filmmov": {
       "baseline": 5153,
-      "current": 8018,
-      "delta": 2865,
+      "current": 8381,
+      "delta": 3228,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "kido": {
       "baseline": 277,
-      "current": 303,
-      "delta": 26,
+      "current": 306,
+      "delta": 29,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "secretotvlauncher": {
       "baseline": 48519,
-      "current": 49341,
-      "delta": 822,
+      "current": 49591,
+      "delta": 1072,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "firetv-home-redirect": {
       "baseline": 1691,
-      "current": 2118,
-      "delta": 427,
+      "current": 2193,
+      "delta": 502,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8381,50 +8364,50 @@
     },
     "kazumi-tv": {
       "baseline": 505,
-      "current": 519,
-      "delta": 14,
+      "current": 526,
+      "delta": 21,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "aniultimatium": {
       "baseline": 116,
-      "current": 163,
-      "delta": 47,
+      "current": 211,
+      "delta": 95,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "smarttvkick": {
       "baseline": 6857,
-      "current": 7035,
-      "delta": 178,
+      "current": 7063,
+      "delta": 206,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "xcpe-guard": {
       "baseline": 2462,
-      "current": 2500,
-      "delta": 38,
+      "current": 2502,
+      "delta": 40,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-vibehack-retro": {
       "baseline": 31146,
-      "current": 31509,
-      "delta": 363,
+      "current": 31577,
+      "delta": 431,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tellygrid": {
       "baseline": 442,
-      "current": 552,
-      "delta": 110,
+      "current": 581,
+      "delta": 139,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "timenetspeed": {
       "baseline": 688,
-      "current": 227,
-      "delta": -461,
+      "current": 228,
+      "delta": -460,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8437,218 +8420,218 @@
     },
     "zelefin": {
       "baseline": 170,
-      "current": 219,
-      "delta": 49,
+      "current": 223,
+      "delta": 53,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "youpipe": {
       "baseline": 137,
-      "current": 318,
-      "delta": 181,
+      "current": 345,
+      "delta": 208,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tetotv-beta": {
       "baseline": 547,
-      "current": 611,
-      "delta": 64,
+      "current": 665,
+      "delta": 118,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "canalpeer": {
       "baseline": 102,
-      "current": 125,
-      "delta": 23,
+      "current": 127,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "atvnotif": {
       "baseline": 254,
-      "current": 269,
-      "delta": 15,
+      "current": 270,
+      "delta": 16,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "wishybrowser": {
       "baseline": 1940,
-      "current": 2035,
-      "delta": 95,
+      "current": 2048,
+      "delta": 108,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "adaway-for-tv": {
       "baseline": 2595,
-      "current": 2648,
-      "delta": 53,
+      "current": 2658,
+      "delta": 63,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "zerk-play-2-0": {
       "baseline": 153,
-      "current": 213,
-      "delta": 60,
+      "current": 221,
+      "delta": 68,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "firedns": {
       "baseline": 959,
-      "current": 1056,
-      "delta": 97,
+      "current": 1070,
+      "delta": 111,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "telegramvideotv": {
       "baseline": 454,
-      "current": 495,
-      "delta": 41,
+      "current": 502,
+      "delta": 48,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "secretotvcleaner": {
       "baseline": 6543,
-      "current": 6647,
-      "delta": 104,
+      "current": 6668,
+      "delta": 125,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "online-tv-streaming-platform": {
       "baseline": 999,
-      "current": 1032,
-      "delta": 33,
+      "current": 1036,
+      "delta": 37,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nebula": {
       "baseline": 1183,
-      "current": 1217,
-      "delta": 34,
+      "current": 1224,
+      "delta": 41,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "archive-tv": {
       "baseline": 290,
-      "current": 360,
-      "delta": 70,
+      "current": 373,
+      "delta": 83,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "monlauncher": {
       "baseline": 353,
-      "current": 386,
-      "delta": 33,
+      "current": 393,
+      "delta": 40,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "custom-launcher-root": {
       "baseline": 188,
-      "current": 244,
-      "delta": 56,
+      "current": 249,
+      "delta": 61,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "hongguo-player-tv": {
       "baseline": 1955,
-      "current": 2087,
-      "delta": 132,
+      "current": 2148,
+      "delta": 193,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "sidespeed": {
       "baseline": 540,
-      "current": 495,
-      "delta": -45,
+      "current": 501,
+      "delta": -39,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "secretotvshortcuts": {
       "baseline": 9553,
-      "current": 9615,
-      "delta": 62,
+      "current": 9622,
+      "delta": 69,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "glowhome-tv-launcher": {
       "baseline": 428,
-      "current": 473,
-      "delta": 45,
+      "current": 478,
+      "delta": 50,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "freedesk-tv": {
       "baseline": 369,
-      "current": 466,
-      "delta": 97,
+      "current": 479,
+      "delta": 110,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nimbus": {
       "baseline": 380,
-      "current": 428,
-      "delta": 48,
+      "current": 436,
+      "delta": 56,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-2": {
       "baseline": 142,
-      "current": 215,
-      "delta": 73,
+      "current": 224,
+      "delta": 82,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "lumen-app": {
       "baseline": 168,
-      "current": 206,
-      "delta": 38,
+      "current": 213,
+      "delta": 45,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bitstream": {
       "baseline": 219,
-      "current": 296,
-      "delta": 77,
+      "current": 310,
+      "delta": 91,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "streamx-public": {
       "baseline": 2071,
-      "current": 2099,
-      "delta": 28,
+      "current": 2102,
+      "delta": 31,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "myearthquakealert": {
       "baseline": 159,
-      "current": 200,
-      "delta": 41,
+      "current": 202,
+      "delta": 43,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvapp": {
       "baseline": 364,
-      "current": 371,
-      "delta": 7,
+      "current": 374,
+      "delta": 10,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mylauncher": {
       "baseline": 272,
-      "current": 373,
-      "delta": 101,
+      "current": 393,
+      "delta": 121,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tmplayer-music": {
       "baseline": 247,
-      "current": 264,
-      "delta": 17,
+      "current": 274,
+      "delta": 27,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "projectivity-plugin-minimalistic-wallpaper": {
       "baseline": 7865,
-      "current": 8541,
-      "delta": 676,
+      "current": 8678,
+      "delta": 813,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8668,15 +8651,15 @@
     },
     "phantom-movies-android-tv-app": {
       "baseline": 54522,
-      "current": 55982,
-      "delta": 1460,
+      "current": 56219,
+      "delta": 1697,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "saikou-neo": {
       "baseline": 197,
-      "current": 230,
-      "delta": 33,
+      "current": 236,
+      "delta": 39,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8689,8 +8672,8 @@
     },
     "saruki": {
       "baseline": 1117,
-      "current": 1533,
-      "delta": 416,
+      "current": 1618,
+      "delta": 501,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8703,78 +8686,78 @@
     },
     "libremote-android-tv": {
       "baseline": 699,
-      "current": 289,
-      "delta": -410,
+      "current": 294,
+      "delta": -405,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tv-akhi": {
       "baseline": 1098,
-      "current": 1185,
-      "delta": 87,
+      "current": 1200,
+      "delta": 102,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "retroweather": {
       "baseline": 335,
-      "current": 346,
-      "delta": 11,
+      "current": 347,
+      "delta": 12,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "spelunkr-guide": {
       "baseline": 352,
-      "current": 368,
-      "delta": 16,
+      "current": 371,
+      "delta": 19,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "modern-file-manager-tv": {
       "baseline": 1695,
-      "current": 1738,
-      "delta": 43,
+      "current": 1753,
+      "delta": 58,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "bdix-media-streaming-app": {
       "baseline": 498,
-      "current": 518,
-      "delta": 20,
+      "current": 520,
+      "delta": 22,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "files": {
       "baseline": 1172,
-      "current": 1319,
-      "delta": 147,
+      "current": 1342,
+      "delta": 170,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cinefintv": {
       "baseline": 111,
-      "current": 151,
-      "delta": 40,
+      "current": 154,
+      "delta": 43,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "firefin": {
       "baseline": 575,
-      "current": 622,
-      "delta": 47,
+      "current": 633,
+      "delta": 58,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "yukuza-launcher": {
       "baseline": 235,
-      "current": 241,
-      "delta": 6,
+      "current": 242,
+      "delta": 7,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "twitch-box": {
       "baseline": 741,
-      "current": 764,
-      "delta": 23,
+      "current": 767,
+      "delta": 26,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8787,8 +8770,8 @@
     },
     "hghubtv": {
       "baseline": 377,
-      "current": 407,
-      "delta": 30,
+      "current": 422,
+      "delta": 45,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8801,22 +8784,22 @@
     },
     "kinogoatv": {
       "baseline": 972,
-      "current": 1020,
-      "delta": 48,
+      "current": 1041,
+      "delta": 69,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "airplay-dlna-receiver": {
       "baseline": 737,
-      "current": 765,
-      "delta": 28,
+      "current": 767,
+      "delta": 30,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "nuvix": {
       "baseline": 118,
-      "current": 126,
-      "delta": 8,
+      "current": 127,
+      "delta": 9,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8829,15 +8812,15 @@
     },
     "vesper-movies": {
       "baseline": 108,
-      "current": 145,
-      "delta": 37,
+      "current": 162,
+      "delta": 54,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "androidvirtualgamepad": {
       "baseline": 542,
-      "current": 582,
-      "delta": 40,
+      "current": 591,
+      "delta": 49,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8850,8 +8833,8 @@
     },
     "a4-tv-bridge": {
       "baseline": 129,
-      "current": 144,
-      "delta": 15,
+      "current": 147,
+      "delta": 18,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8871,36 +8854,36 @@
     },
     "datavision": {
       "baseline": 259,
-      "current": 274,
-      "delta": 15,
+      "current": 276,
+      "delta": 17,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "cinejoy": {
       "baseline": 157,
-      "current": 143,
-      "delta": -14,
+      "current": 193,
+      "delta": 36,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "streamnator": {
       "baseline": 519,
-      "current": 534,
-      "delta": 15,
+      "current": 535,
+      "delta": 16,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "launcher": {
       "baseline": 217,
-      "current": 266,
-      "delta": 49,
+      "current": 271,
+      "delta": 54,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "medianest": {
       "baseline": 127,
-      "current": 141,
-      "delta": 14,
+      "current": 143,
+      "delta": 16,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8913,15 +8896,15 @@
     },
     "couch": {
       "baseline": 141,
-      "current": 164,
-      "delta": 23,
+      "current": 166,
+      "delta": 25,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "android-tv-file-picker": {
       "baseline": 304,
-      "current": 337,
-      "delta": 33,
+      "current": 341,
+      "delta": 37,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -8934,64 +8917,64 @@
     },
     "canvasos": {
       "baseline": 183,
-      "current": 201,
-      "delta": 18,
+      "current": 205,
+      "delta": 22,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "tvlink": {
       "baseline": 513,
-      "current": 147,
-      "delta": -366,
+      "current": 150,
+      "delta": -363,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "newpipe": {
       "baseline": 194111,
-      "current": 233485,
-      "delta": 39374,
+      "current": 239562,
+      "delta": 45451,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "oriontv": {
       "baseline": 45196,
-      "current": 45549,
-      "delta": 353,
+      "current": 45644,
+      "delta": 448,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "matcher": {
       "baseline": 1266,
-      "current": 271,
-      "delta": -995,
+      "current": 297,
+      "delta": -969,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "komorebi": {
       "baseline": 2206,
-      "current": 2306,
-      "delta": 100,
+      "current": 2312,
+      "delta": 106,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "mybv": {
       "baseline": 1650,
-      "current": 3657,
-      "delta": 2007,
+      "current": 3947,
+      "delta": 2297,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "elefin": {
       "baseline": 246,
-      "current": 253,
-      "delta": 7,
+      "current": 255,
+      "delta": 9,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "androidtv": {
       "baseline": 5617,
-      "current": 5983,
-      "delta": 366,
+      "current": 6074,
+      "delta": 457,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
@@ -9004,15 +8987,15 @@
     },
     "bv-pro": {
       "baseline": 153,
-      "current": 264,
-      "delta": 111,
+      "current": 297,
+      "delta": 144,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     },
     "childhood-arcade": {
       "baseline": 0,
-      "current": 20729,
-      "delta": 20729,
+      "current": 23113,
+      "delta": 23113,
       "windowDays": 1,
       "baselineAt": "2026-12-31T16:23:32Z"
     }
