@@ -281,6 +281,11 @@ class LanInstallManager(
         installController.onLocalInstallResumed(appId)
     }
 
+    /**
+     * Ends the current transfer/install and returns the session to the waiting-push state.
+     * The LAN server, token and page stay alive: the phone can immediately push again
+     * without rescanning a QR code, and the TV keeps showing the waiting-push layout.
+     */
     fun cancelActive() {
         val oldJob: Job?
         val oldAppId: String?
@@ -290,13 +295,7 @@ class LanInstallManager(
             oldJob = activeJob
             oldAppId = activeAppId
             oldFiles = listOfNotNull(activeFile, activeUpload?.partFile, activeUpload?.finalFile)
-            _state.value = _state.value.copy(
-                phase = LanInstallPhase.CANCELLED,
-                progress = null,
-                error = null,
-                installError = null,
-                installPhase = null,
-            )
+            _state.value = LanInstallState()
             activeId = null
             activeAppId = null
             activeJob = null

@@ -55,15 +55,15 @@ object LanInstallPage {
 <html lang="$lang">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#050507">
 <title>TVAppStore</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{height:100%;width:100%;max-width:100%;background:#050507;overflow-x:hidden}
-body{margin:0;width:100%;max-width:100%;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html{height:100%;width:100%;max-width:100%;background:#050507;overflow-x:hidden;touch-action:pan-y;-webkit-text-size-adjust:100%}
+body{margin:0;width:100%;max-width:100%;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:none;touch-action:pan-y;-webkit-text-size-adjust:100%}
 html.modal-open,html.modal-open body{overflow:hidden}
 .bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:radial-gradient(115% 62% at 50% -8%,#102b4a 0%,#0b2138 22%,rgba(10,132,255,.18) 42%,rgba(10,132,255,.07) 60%,rgba(5,5,7,0) 82%),linear-gradient(180deg,#080d15 0%,#06080d 38%,#050507 70%,#06070a 100%),#050507}
 .bg::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");background-size:160px 160px;opacity:.055;mix-blend-mode:soft-light}
@@ -115,8 +115,8 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .error[hidden]{display:none}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:100;padding:11px 14px;border-radius:14px;background:rgba(64,20,18,.95);border:1px solid rgba(255,105,97,.55);color:#ffd7d4;font-size:12.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);word-break:break-word}
 .btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#d1d1d6}
-.modal-backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.54);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);animation:fadeIn .2s ease}
-.sheet{width:100%;max-width:560px;max-height:86vh;max-height:86dvh;min-height:0;display:flex;flex-direction:column;background:rgba(28,30,38,.9);border:1px solid rgba(255,255,255,.14);border-bottom:none;border-radius:26px 26px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.55);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);padding:10px 16px calc(16px + env(safe-area-inset-bottom));animation:sheetUp .34s cubic-bezier(.22,1,.36,1)}
+.modal-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;overflow:hidden;background:rgba(0,0,0,.54);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);animation:fadeIn .2s ease}
+.sheet{width:100%;max-width:560px;box-sizing:border-box;max-height:86vh;max-height:86dvh;min-height:0;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:rgba(28,30,38,.9);border:1px solid rgba(255,255,255,.14);border-bottom:none;border-radius:26px 26px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.55);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);padding:10px 16px calc(16px + env(safe-area-inset-bottom));animation:sheetUp .34s cubic-bezier(.22,1,.36,1)}
 .sheet-grabber{width:38px;height:5px;border-radius:999px;background:rgba(255,255,255,.22);margin:2px auto 12px;flex:none}
 .sheet-body{display:flex;flex-direction:column;min-height:0;flex:1}
 .sheet-panel{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
@@ -192,7 +192,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     <section class="card panel">
       <h2 id="chooseTitle"></h2>
       <p id="chooseHint"></p>
-      <input id="fileInput" class="file-input" type="file">
+      <input id="fileInput" class="file-input" type="file" accept="application/vnd.android.package-archive,.apk,application/octet-stream,application/zip,application/x-zip-compressed">
       <label id="chooseButton" class="btn primary" for="fileInput"></label>
     </section>
     <section class="card panel">
@@ -247,6 +247,15 @@ html.modal-open,html.modal-open body{overflow:hidden}
 <script>
 (function(){
   "use strict";
+  // Fixed, non-zoomable page: only vertical scrolling is allowed. Blocks pinch-zoom,
+  // double-tap zoom and iOS gesture zoom while keeping normal one-finger scrolling.
+  document.addEventListener("gesturestart", function(e){ e.preventDefault(); }, {passive: false});
+  document.addEventListener("gesturechange", function(e){ e.preventDefault(); }, {passive: false});
+  document.addEventListener("gestureend", function(e){ e.preventDefault(); }, {passive: false});
+  document.addEventListener("dblclick", function(e){ e.preventDefault(); }, {passive: false});
+  document.addEventListener("touchmove", function(e){
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, {passive: false});
   var L = $labels;
   var byId = function(id){ return document.getElementById(id); };
   var st = { phase: "IDLE", busy: false, canCancel: false, progress: null, receivedBytes: 0, totalBytes: null, fileName: null, appLabel: null, packageName: null, versionName: null, installPhase: null, message: "" };

@@ -317,10 +317,10 @@ fun ScanInstallScreen(
                         label = strings.scanInstallStartOver,
                         primary = true,
                         onClick = {
-                            // Start over = fresh server + token, so the QR step is shown again
-                            // even when the phone page was closed after a cancel/failure.
-                            manager.stopServer()
-                            startServer()
+                            // Keep the LAN server, token and already-scanned session: resetting
+                            // only the install state returns to the waiting-push layout and the
+                            // phone page keeps working with the same link.
+                            manager.resetState()
                         },
                     ),
                 )
