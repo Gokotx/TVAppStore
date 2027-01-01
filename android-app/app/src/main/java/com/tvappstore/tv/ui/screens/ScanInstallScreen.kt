@@ -1,6 +1,5 @@
 package com.tvappstore.tv.ui.screens
 
-import android.graphics.Bitmap
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -10,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -51,7 +50,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -61,20 +59,27 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.tv.material3.Text
 import com.tvappstore.tv.TvAppStoreApp
-import com.tvappstore.tv.lan.LanInstallError
 import com.tvappstore.tv.lan.LanInstallPhase
 import com.tvappstore.tv.lan.LanInstallState
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvPillButton
 import com.tvappstore.tv.ui.components.generateQrBitmap
 import com.tvappstore.tv.ui.components.tvGlassPlate
-import com.tvappstore.tv.ui.i18n.AppStrings
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
+import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
 import kotlinx.coroutines.launch
 import java.util.Locale
 
 private enum class LanServerUiState { STARTING, READY, FAILED_NO_NETWORK, FAILED }
+
+private data class LanUiAction(
+    val key: String,
+    val label: String,
+    val primary: Boolean,
+    val enabled: Boolean = true,
+    val onClick: () -> Unit,
+)
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -86,14 +91,17 @@ fun ScanInstallScreen(
     val app = context.applicationContext as TvAppStoreApp
     val manager = app.lanInstallManager
     val scope = rememberCoroutineScope()
+    val darkTheme = LocalIsDarkTheme.current
 
     val state by manager.state.collectAsState()
     val serverInfo by manager.serverInfo.collectAsState()
+    val scanned by manager.scanned.collectAsState()
     var serverUi by remember { mutableStateOf(LanServerUiState.STARTING) }
     var resumeTick by remember { mutableIntStateOf(0) }
 
     val backFocus = remember { FocusRequester() }
-    val primaryFocus = remember { FocusRequester() }
+    val firstActionFocus = remember { FocusRequester() }
+    val secondActionFocus = remember { FocusRequester() }
 
     fun startServer() {
         serverUi = LanServerUiState.STARTING
@@ -127,6 +135,11 @@ fun ScanInstallScreen(
     val serverReady = serverUi == LanServerUiState.READY && serverInfo != null
     val phase = state.phase
     val info = serverInfo
+    val serverFailed = serverUi == LanServerUiState.FAILED ||
+        serverUi == LanServerUiState.FAILED_NO_NETWORK
+    // Step 1 is deliberately just the QR code. The status page only appears after the
+    // phone really opened the scanned page (or a push already arrived through the token).
+    val qrStep = !scanned && phase == LanInstallPhase.IDLE
 
     // --- Derived status text -------------------------------------------------
     val phaseTitle: String
@@ -152,7 +165,7 @@ fun ScanInstallScreen(
             val message = manager.statusMessage(state, strings)
             when (phase) {
                 LanInstallPhase.IDLE -> {
-                    phaseTitle = strings.scanInstallWaiting
+                    phaseTitle = strings.scanInstallWaitingPush
                     phaseDetail = ""
                     phaseColor = TvColors.OnSurface
                 }
@@ -195,17 +208,16 @@ fun ScanInstallScreen(
         }
     }
 
-    val showProgress = serverReady && phase in setOf(
+    val showProgress = serverReady && !qrStep && phase in setOf(
         LanInstallPhase.RECEIVING,
         LanInstallPhase.DOWNLOADING,
         LanInstallPhase.VERIFYING,
         LanInstallPhase.INSTALLING,
-        LanInstallPhase.SUCCESS,
     )
-    val indeterminate = showProgress && phase != LanInstallPhase.SUCCESS && state.progress == null
+    val indeterminate = showProgress && state.progress == null
     val rawProgress = when {
-        phase == LanInstallPhase.SUCCESS -> 1f
         state.progress != null -> state.progress!!.coerceIn(0f, 1f)
+        phase == LanInstallPhase.SUCCESS -> 1f
         else -> 0f
     }
     val animatedProgress by animateFloatAsState(
@@ -224,7 +236,6 @@ fun ScanInstallScreen(
             }
         }
         LanInstallPhase.INSTALLING -> strings.scanInstallInstalling
-        LanInstallPhase.SUCCESS -> state.appLabel ?: state.fileName ?: strings.scanInstallSuccess
         else -> ""
     }
 
@@ -240,48 +251,106 @@ fun ScanInstallScreen(
         else -> vendorHint
     }
 
-    // --- Action button -------------------------------------------------------
-    var primaryKey: String? = null
-    var primaryLabel: String? = null
-    var primaryAction: (() -> Unit)? = null
-    when {
-        serverUi == LanServerUiState.FAILED || serverUi == LanServerUiState.FAILED_NO_NETWORK -> {
-            primaryKey = "retry"
-            primaryLabel = strings.updateRetry
-            primaryAction = { startServer() }
+    // --- Action buttons ------------------------------------------------------
+    val actions: List<LanUiAction> = buildList {
+        when {
+            serverFailed -> {
+                add(
+                    LanUiAction(
+                        key = "retry",
+                        label = strings.updateRetry,
+                        primary = true,
+                        onClick = { startServer() },
+                    ),
+                )
+            }
+            !serverReady || qrStep -> Unit
+            phase.isBusy -> {
+                add(
+                    LanUiAction(
+                        key = "cancel",
+                        label = strings.scanInstallCancel,
+                        primary = true,
+                        onClick = { manager.cancelActive() },
+                    ),
+                )
+            }
+            phase == LanInstallPhase.SUCCESS -> {
+                val installedPackage = state.packageName
+                val canOpen = !installedPackage.isNullOrBlank()
+                add(
+                    LanUiAction(
+                        key = "open",
+                        label = strings.scanInstallOpen,
+                        primary = true,
+                        enabled = canOpen,
+                        onClick = { installedPackage?.let { app.installController.openApp(it) } },
+                    ),
+                )
+                add(
+                    LanUiAction(
+                        key = "continue",
+                        label = strings.scanInstallContinue,
+                        primary = false,
+                        onClick = {
+                            manager.resetState()
+                            startServer()
+                        },
+                    ),
+                )
+            }
+            phase == LanInstallPhase.FAILED || phase == LanInstallPhase.CANCELLED -> {
+                add(
+                    LanUiAction(
+                        key = "startover",
+                        label = strings.scanInstallStartOver,
+                        primary = true,
+                        onClick = {
+                            manager.resetState()
+                            startServer()
+                        },
+                    ),
+                )
+            }
         }
-        !serverReady -> Unit
-        phase.isBusy -> {
-            primaryKey = "cancel"
-            primaryLabel = strings.scanInstallCancel
-            primaryAction = { manager.cancelActive() }
-        }
-        phase == LanInstallPhase.SUCCESS || phase == LanInstallPhase.FAILED ||
-            phase == LanInstallPhase.CANCELLED -> {
-            primaryKey = "startover"
-            primaryLabel = strings.scanInstallStartOver
-            primaryAction = {
-                manager.resetState()
-                startServer()
+    }
+    val focusableActionIndex = actions.indexOfFirst { it.enabled }
+    val defaultActionFocus: FocusRequester? = when (focusableActionIndex) {
+        0 -> firstActionFocus
+        1 -> secondActionFocus
+        else -> null
+    }
+    val focusKey = when {
+        serverFailed -> "retry"
+        !serverReady -> "starting"
+        qrStep -> "qr"
+        phase.isBusy -> "busy-" + phase.name
+        phase == LanInstallPhase.SUCCESS -> "success-" + focusableActionIndex
+        phase == LanInstallPhase.FAILED || phase == LanInstallPhase.CANCELLED -> "restart"
+        else -> "waiting"
+    }
+
+    fun requestDefaultFocus() {
+        runCatching {
+            when (focusableActionIndex) {
+                0 -> firstActionFocus.requestFocus()
+                1 -> secondActionFocus.requestFocus()
+                else -> backFocus.requestFocus()
             }
         }
     }
 
-    LaunchedEffect(primaryKey) {
+    LaunchedEffect(focusKey) {
         withFrameNanos { }
         withFrameNanos { }
-        runCatching {
-            if (primaryKey != null) primaryFocus.requestFocus() else backFocus.requestFocus()
-        }
+        requestDefaultFocus()
     }
     LaunchedEffect(resumeTick) {
         if (resumeTick > 0) {
             scope.launch {
                 withFrameNanos { }
                 withFrameNanos { }
-                runCatching {
-                    if (primaryKey != null) primaryFocus.requestFocus() else backFocus.requestFocus()
-                }
+                requestDefaultFocus()
             }
         }
     }
@@ -302,8 +371,8 @@ fun ScanInstallScreen(
                 .background(
                     Brush.radialGradient(
                         colors = listOf(
-                            TvColors.Primary.copy(alpha = 0.20f),
-                            TvColors.Primary.copy(alpha = 0.05f),
+                            TvColors.Primary.copy(alpha = if (darkTheme) 0.16f else 0.10f),
+                            TvColors.Primary.copy(alpha = if (darkTheme) 0.04f else 0.03f),
                             Color.Transparent,
                         ),
                         radius = 900f,
@@ -325,10 +394,10 @@ fun ScanInstallScreen(
                     modifier = Modifier
                         .focusRequester(backFocus)
                         .focusProperties {
-                            down = if (primaryKey != null) primaryFocus else FocusRequester.Cancel
+                            down = defaultActionFocus ?: FocusRequester.Cancel
                         },
                 )
-                Spacer(modifier = Modifier.width(18.dp))
+                Spacer(modifier = Modifier.width(16.dp))
                 Text(
                     text = strings.scanInstallTitle,
                     color = TvColors.OnSurface,
@@ -336,19 +405,7 @@ fun ScanInstallScreen(
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.4).sp,
                 )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = strings.scanInstallSubtitle,
-                    color = TvColors.OnSurfaceMuted,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
 
             Box(
                 modifier = Modifier
@@ -356,130 +413,95 @@ fun ScanInstallScreen(
                     .weight(1f),
                 contentAlignment = Alignment.Center,
             ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .widthIn(max = 940.dp),
-                    horizontalArrangement = Arrangement.spacedBy(32.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    // Left: QR + link + hints
-                    Column(
-                        modifier = Modifier.weight(0.42f),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
+                if (qrStep) {
+                    if (serverReady && qrBitmap != null) {
+                        // Step 1: only the QR code, nothing else.
+                        val shape = RoundedCornerShape(32.dp)
                         Box(
                             modifier = Modifier
                                 .shadow(
-                                    elevation = 22.dp,
-                                    shape = RoundedCornerShape(24.dp),
-                                    ambientColor = TvColors.Primary.copy(alpha = 0.38f),
-                                    spotColor = TvColors.Primary.copy(alpha = 0.38f),
+                                    elevation = if (darkTheme) 26.dp else 18.dp,
+                                    shape = shape,
+                                    ambientColor = Color.Black.copy(alpha = if (darkTheme) 0.42f else 0.14f),
+                                    spotColor = Color.Black.copy(alpha = if (darkTheme) 0.42f else 0.14f),
                                 )
-                                .clip(RoundedCornerShape(24.dp))
+                                .clip(shape)
                                 .background(Color.White)
-                                .padding(11.dp),
+                                .border(
+                                    width = 1.dp,
+                                    color = Color.Black.copy(alpha = if (darkTheme) 0f else 0.06f),
+                                    shape = shape,
+                                )
+                                .padding(26.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (qrBitmap != null) {
-                                Image(
-                                    bitmap = qrBitmap.asImageBitmap(),
-                                    contentDescription = strings.qrContentDescription,
-                                    modifier = Modifier.size(184.dp),
-                                )
-                            } else {
-                                Box(
-                                    modifier = Modifier.size(184.dp),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Text(
-                                        text = when (serverUi) {
-                                            LanServerUiState.STARTING -> strings.scanInstallServerStarting
-                                            LanServerUiState.FAILED_NO_NETWORK -> strings.scanInstallNoWifi
-                                            LanServerUiState.FAILED -> strings.scanInstallServerFailed
-                                            LanServerUiState.READY -> strings.qrUnavailable
-                                        },
-                                        color = Color.DarkGray,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.Medium,
-                                        textAlign = TextAlign.Center,
-                                        maxLines = 4,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.padding(horizontal = 14.dp),
-                                    )
-                                }
-                            }
+                            Image(
+                                bitmap = qrBitmap.asImageBitmap(),
+                                contentDescription = strings.qrContentDescription,
+                                modifier = Modifier.size(236.dp),
+                            )
                         }
-
-                        if (info != null && serverReady) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .widthIn(max = 360.dp)
-                                    .tvGlassPlate(
-                                        shape = RoundedCornerShape(16.dp),
-                                        ambientTint = TvColors.Primary,
-                                        baseColor = TvColors.GlassCardBase,
-                                        baseAlpha = TvColors.GlassCardAlpha,
-                                        tintStrength = 0.05f,
-                                        borderWidth = 0.75.dp,
-                                        elevation = 0.dp,
-                                    )
-                                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(3.dp),
-                            ) {
-                                Text(
-                                    text = strings.scanInstallLinkLabel,
-                                    color = TvColors.OnSurfaceMuted,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = 0.8.sp,
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .widthIn(max = 440.dp)
+                                .tvGlassPlate(
+                                    shape = RoundedCornerShape(24.dp),
+                                    ambientTint = if (serverFailed) TvColors.CompatBad else TvColors.Primary,
+                                    baseColor = TvColors.GlassCardBase,
+                                    baseAlpha = TvColors.GlassCardAlpha,
+                                    tintStrength = 0.06f,
+                                    borderWidth = 0.75.dp,
+                                    elevation = 0.dp,
                                 )
+                                .padding(horizontal = 28.dp, vertical = 26.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            Text(
+                                text = phaseTitle,
+                                color = phaseColor,
+                                fontSize = 20.sp,
+                                lineHeight = 25.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = (-0.3).sp,
+                                textAlign = TextAlign.Center,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (phaseDetail.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    text = info.url,
-                                    color = TvColors.OnSurface,
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    fontFamily = FontFamily.Monospace,
+                                    text = phaseDetail,
+                                    color = TvColors.OnSurfaceSecondary,
+                                    fontSize = 13.sp,
+                                    lineHeight = 18.sp,
                                     fontWeight = FontWeight.Medium,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = 3,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
+                            if (actions.isNotEmpty()) {
+                                Spacer(modifier = Modifier.height(20.dp))
+                                LanActionsRow(
+                                    actions = actions,
+                                    firstActionFocus = firstActionFocus,
+                                    secondActionFocus = secondActionFocus,
+                                    backFocus = backFocus,
+                                )
+                            }
                         }
-
-                        Text(
-                            text = strings.scanInstallQrHint,
-                            color = TvColors.OnSurfaceSecondary,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Medium,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 360.dp),
-                        )
-                        Text(
-                            text = strings.scanInstallSecurityHint,
-                            color = TvColors.OnSurfaceMuted,
-                            fontSize = 11.sp,
-                            lineHeight = 15.sp,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 360.dp),
-                        )
                     }
-
-                    // Right: live status card
+                } else {
+                    // Step 2: phone is already connected; show only the live push/install status.
                     Column(
                         modifier = Modifier
-                            .weight(0.58f)
+                            .fillMaxWidth()
+                            .widthIn(max = 560.dp)
+                            .height(300.dp)
                             .tvGlassPlate(
-                                shape = RoundedCornerShape(22.dp),
+                                shape = RoundedCornerShape(24.dp),
                                 ambientTint = when {
                                     phase == LanInstallPhase.SUCCESS -> TvColors.CompatGood
                                     phase == LanInstallPhase.FAILED -> TvColors.CompatBad
@@ -491,195 +513,170 @@ fun ScanInstallScreen(
                                 borderWidth = 0.75.dp,
                                 elevation = 0.dp,
                             )
-                            .padding(horizontal = 24.dp, vertical = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                            .padding(horizontal = 32.dp, vertical = 26.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
                     ) {
-                        Text(
-                            text = "TVAppStore · LOCAL",
-                            color = TvColors.AccentCool,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.4.sp,
-                        )
                         Text(
                             text = phaseTitle,
                             color = phaseColor,
-                            fontSize = 21.sp,
-                            lineHeight = 26.sp,
+                            fontSize = 24.sp,
+                            lineHeight = 30.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = (-0.3).sp,
+                            textAlign = TextAlign.Center,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (phaseDetail.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = phaseDetail,
                                 color = TvColors.OnSurfaceSecondary,
                                 fontSize = 13.sp,
                                 lineHeight = 18.sp,
                                 fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
 
                         if (showProgress) {
-                            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                                if (indeterminate) {
-                                    LanIndeterminateBar(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(6.dp),
+                            Spacer(modifier = Modifier.height(20.dp))
+                            if (indeterminate) {
+                                LanIndeterminateBar(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp),
+                                )
+                            } else {
+                                LanCapsuleProgressBar(
+                                    progress = animatedProgress,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(6.dp),
+                                )
+                                Spacer(modifier = Modifier.height(9.dp))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = progressLeft,
+                                        color = TvColors.OnSurfaceMuted,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
                                     )
-                                } else {
-                                    LanCapsuleProgressBar(
-                                        progress = animatedProgress,
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(6.dp),
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Text(
+                                        text = progressPercent.toString() + "%",
+                                        color = TvColors.OnSurface,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
                                     )
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically,
-                                    ) {
-                                        Text(
-                                            text = progressLeft,
-                                            color = TvColors.OnSurfaceMuted,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            text = progressPercent.toString() + "%",
-                                            color = TvColors.OnSurface,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                    }
                                 }
                             }
                         }
 
                         val appLabel = state.appLabel
                         val version = state.versionName
-                        val packageName = state.packageName
-                        val fileName = state.fileName
-                        if (appLabel != null || fileName != null || packageName != null) {
-                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                if (appLabel != null) {
-                                    Text(
-                                        text = appLabel + (if (!version.isNullOrBlank()) " · v" + version else ""),
-                                        color = TvColors.OnSurface,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                if (packageName != null) {
-                                    Text(
-                                        text = packageName,
-                                        color = TvColors.OnSurfaceMuted,
-                                        fontSize = 11.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                                if (fileName != null) {
-                                    Text(
-                                        text = fileName,
-                                        color = TvColors.OnSurfaceMuted,
-                                        fontSize = 11.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                }
-                            }
+                        if (!appLabel.isNullOrBlank() &&
+                            (phase == LanInstallPhase.VERIFYING ||
+                                phase == LanInstallPhase.INSTALLING ||
+                                phase == LanInstallPhase.SUCCESS)
+                        ) {
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Text(
+                                text = appLabel + (if (!version.isNullOrBlank()) " · v" + version else ""),
+                                color = TvColors.OnSurface,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                textAlign = TextAlign.Center,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
 
                         if (installationHint != null && phase == LanInstallPhase.INSTALLING) {
+                            Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = installationHint,
                                 color = TvColors.CompatWarn,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp,
                                 fontWeight = FontWeight.Medium,
+                                textAlign = TextAlign.Center,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
 
-                        if (serverReady && phase == LanInstallPhase.IDLE) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                LanStepRow(1, strings.scanInstallStepScan)
-                                LanStepRow(2, strings.scanInstallStepPush)
-                                LanStepRow(3, strings.scanInstallStepInstall)
-                            }
-                        }
-
-                        val resolvedLabel = primaryLabel
-                        val resolvedAction = primaryAction
-                        if (resolvedLabel != null && resolvedAction != null) {
-                            Row(
-                                modifier = Modifier.padding(top = 2.dp),
-                                horizontalArrangement = Arrangement.Start,
-                            ) {
-                                TvPillButton(
-                                    label = resolvedLabel,
-                                    primary = true,
-                                    onClick = resolvedAction,
-                                    modifier = Modifier
-                                        .widthIn(min = 180.dp)
-                                        .focusRequester(primaryFocus)
-                                        .focusProperties {
-                                            up = backFocus
-                                            down = FocusRequester.Cancel
-                                            left = FocusRequester.Cancel
-                                            right = FocusRequester.Cancel
-                                        },
-                                )
-                            }
+                        if (actions.isNotEmpty()) {
+                            Spacer(modifier = Modifier.height(18.dp))
+                            LanActionsRow(
+                                actions = actions,
+                                firstActionFocus = firstActionFocus,
+                                secondActionFocus = secondActionFocus,
+                                backFocus = backFocus,
+                            )
                         }
                     }
                 }
             }
+
+            Text(
+                text = strings.scanInstallQrHint,
+                color = TvColors.OnSurfaceMuted,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 2.dp),
+            )
         }
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun LanStepRow(number: Int, text: String) {
+private fun LanActionsRow(
+    actions: List<LanUiAction>,
+    firstActionFocus: FocusRequester,
+    secondActionFocus: FocusRequester,
+    backFocus: FocusRequester,
+) {
     Row(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(18.dp)
-                .clip(CircleShape)
-                .background(TvColors.Primary.copy(alpha = 0.22f)),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = number.toString(),
-                color = TvColors.AccentCool,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
+        actions.forEachIndexed { index, action ->
+            val requester = if (index == 0) firstActionFocus else secondActionFocus
+            val previousEnabled = index > 0 && actions[index - 1].enabled
+            val nextEnabled = index < actions.lastIndex && actions[index + 1].enabled
+            TvPillButton(
+                label = action.label,
+                primary = action.primary,
+                enabled = action.enabled,
+                onClick = action.onClick,
+                modifier = Modifier
+                    .widthIn(min = 128.dp)
+                    .focusRequester(requester)
+                    .focusProperties {
+                        up = backFocus
+                        down = FocusRequester.Cancel
+                        left = if (previousEnabled) firstActionFocus else FocusRequester.Cancel
+                        right = if (nextEnabled) secondActionFocus else FocusRequester.Cancel
+                    },
             )
         }
-        Text(
-            text = text,
-            color = TvColors.OnSurfaceSecondary,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 

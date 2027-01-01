@@ -148,6 +148,9 @@ class LanInstallManager(
     private val _serverInfo = MutableStateFlow<LanServerInfo?>(null)
     val serverInfo: StateFlow<LanServerInfo?> = _serverInfo.asStateFlow()
 
+    private val _scanned = MutableStateFlow(false)
+    val scanned: StateFlow<Boolean> = _scanned.asStateFlow()
+
     @Volatile
     private var server: LanInstallServer? = null
 
@@ -201,6 +204,7 @@ class LanInstallManager(
             url = "http://" + host + ":" + port + "/s/" + token + "/",
         )
         server = srv
+        _scanned.value = false
         _serverInfo.value = info
         return info
     }
@@ -220,6 +224,7 @@ class LanInstallManager(
         synchronized(lock) {
             oldServer = server
             server = null
+            _scanned.value = false
             _serverInfo.value = null
             oldJob = activeJob
             oldAppId = activeAppId
@@ -300,6 +305,14 @@ class LanInstallManager(
     fun pageHtml(): String {
         val language = loadSavedLanguage(context)
         return LanInstallPage.render(stringsFor(language), language.code)
+    }
+
+    /** The phone actually opened the scanned page (GET, not a link preview or HEAD). */
+    fun markPageOpened(token: String) {
+        synchronized(lock) {
+            if (_serverInfo.value?.token != token) return
+            if (!_scanned.value) _scanned.value = true
+        }
     }
 
     fun statusSnapshot(): LanInstallState = _state.value
@@ -435,6 +448,7 @@ class LanInstallManager(
             activeAppId = appId
             activeFile = partFile
             activeJob = null
+            _scanned.value = true
             activeUpload = ActiveUpload(uid, partFile, finalFile, appId, displayName, contentLength)
             activePackageName = null
             activeBaselineInstalled = null
@@ -538,6 +552,7 @@ class LanInstallManager(
             activeAppId = appId
             activeFile = partFile
             activeUpload = null
+            _scanned.value = true
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false

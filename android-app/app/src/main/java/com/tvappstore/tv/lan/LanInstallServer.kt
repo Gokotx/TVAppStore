@@ -290,6 +290,7 @@ class LanInstallServer(
                     isHead = request.method == "HEAD",
                     csp = CONTENT_SECURITY_POLICY,
                 )
+                if (request.method == "GET") manager.markPageOpened(token)
             }
             "api/status" -> {
                 if (request.method != "GET") {
