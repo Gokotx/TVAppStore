@@ -38,7 +38,6 @@ import java.net.URI
 import java.net.URLDecoder
 import java.net.UnknownHostException
 import java.security.SecureRandom
-import java.util.Base64
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
@@ -109,6 +108,7 @@ class LanInstallManager(
         private const val PREFERRED_PORT_START = 8765
         private const val PREFERRED_PORT_COUNT = 12
         private const val MAX_JSON_BODY = 4096
+        private const val TOKEN_LENGTH = 6
     }
 
     private data class ActiveUpload(
@@ -1082,9 +1082,13 @@ class LanInstallManager(
     }
 
     private fun generateToken(): String {
-        val bytes = ByteArray(16)
-        SecureRandom().nextBytes(bytes)
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+        val alphabet = "abcdefghjkmnpqrstuvwxyz23456789"
+        val random = SecureRandom()
+        return buildString(TOKEN_LENGTH) {
+            repeat(TOKEN_LENGTH) {
+                append(alphabet[random.nextInt(alphabet.length)])
+            }
+        }
     }
 
     private fun cleanupAllTempFiles() {
