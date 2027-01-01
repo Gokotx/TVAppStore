@@ -198,7 +198,7 @@ fun TvQrCodeModal(
     }
 }
 
-private fun generateQrBitmap(content: String, sizePx: Int): Bitmap? {
+internal fun generateQrBitmap(content: String, sizePx: Int): Bitmap? {
     return runCatching {
         val hints = mapOf(
             EncodeHintType.CHARACTER_SET to "UTF-8",

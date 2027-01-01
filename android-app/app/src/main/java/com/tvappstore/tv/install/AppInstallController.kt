@@ -176,6 +176,8 @@ class AppInstallController(
         val sha256: String?,
         val releases: List<ReleaseInfo> = emptyList(),
         val excludedUrls: Set<String> = emptySet(),
+        val localPath: String? = null,
+        val ephemeral: Boolean = false,
     )
 
     private data class ArchiveInfo(
@@ -198,6 +200,9 @@ class AppInstallController(
 
     /** appIds currently routed through the system installer UI (sticky after a session fallback). */
     private val systemInstallerMode = ConcurrentHashMap.newKeySet<String>()
+
+    /** Ephemeral local installs that reached the system SUCCESS callback. */
+    private val completedLocalInstalls = ConcurrentHashMap.newKeySet<String>()
 
     @Volatile
     private var receiverRegistered = false
@@ -368,6 +373,59 @@ class AppInstallController(
         followDownload(app.id)
     }
 
+    /**
+     * Installs an APK received over the local network ("Scan to Install"). The file is not
+     * persisted in download history and its synthetic appId is never saved into resolvedPackages.
+     */
+    fun startLocalInstall(appId: String, packageName: String, apkFile: File) {
+        if (!apkFile.exists()) {
+            fail(appId, InstallError.FILE_MISSING)
+            return
+        }
+        completedLocalInstalls.remove(appId)
+        cancelWatchdog(appId)
+        pipelineJobs.remove(appId)?.cancel()
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        archiveInfos.remove(appId)
+        val request = PendingInstall(
+            appId = appId,
+            packageName = packageName,
+            url = "",
+            fileName = apkFile.name,
+            sizeBytes = apkFile.length(),
+            sha256 = null,
+            localPath = apkFile.absolutePath,
+            ephemeral = true,
+        )
+        pendingInstalls[appId] = request
+        _sessions.update { it - appId }
+        beginInstall(appId, apkFile.absolutePath)
+    }
+
+    /** Stops tracking (and abandons the installer session of) an ephemeral local install. */
+    fun cancelLocalInstall(appId: String) {
+        cancelWatchdog(appId)
+        pipelineJobs.remove(appId)?.cancel()
+        appSessions.remove(appId)?.let { sessionId ->
+            forgetSession(sessionId, appId, abandon = true)
+        }
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        pendingInstalls.remove(appId)
+        completedLocalInstalls.remove(appId)
+        archiveInfos.remove(appId)
+        _sessions.update { it - appId }
+    }
+
+    /** True once, when an ephemeral local install reported PackageInstaller.STATUS_SUCCESS. */
+    fun consumeLocalInstallCompleted(appId: String): Boolean =
+        completedLocalInstalls.remove(appId)
+
+    fun onLocalInstallResumed(appId: String) {
+        onInstallResumed(appId)
+    }
+
     fun pause(appId: String) {
         val status = downloadEngine.tasks.value[taskId(appId)]?.status ?: return
         if (status == DownloadStatus.QUEUED || status == DownloadStatus.DOWNLOADING) {
@@ -401,44 +459,52 @@ class AppInstallController(
     /** Call from ON_RESUME of a screen showing [app]: refreshes installed state and continues pending installs. */
     fun onAppResumed(app: AppEntry) {
         refreshInstalledForApp(app)
-        val session = _sessions.value[app.id] ?: return
+        onInstallResumed(app.id)
+    }
+
+    private fun onInstallResumed(appId: String) {
+        val session = _sessions.value[appId] ?: return
         when (session.phase) {
             InstallSessionPhase.AWAITING_PERMISSION -> {
-                val path = completedApkPath(app.id)
+                val path = completedApkPath(appId)
                 if (path == null) {
-                    _sessions.update { it - app.id }
+                    _sessions.update { it - appId }
                     return
                 }
                 if (installManager.canInstallUnknownSources()) {
-                    beginInstall(app.id, path)
+                    beginInstall(appId, path)
                 } else {
                     // The permission page could not grant access (or there was none). Hand the
                     // APK to the system installer, which shows its own permission prompt.
-                    val request = pendingInstalls[app.id]
-                    val handedOff = request != null && handOffToSystemInstaller(app.id, path, request)
+                    val request = pendingInstalls[appId]
+                    val handedOff = request != null && handOffToSystemInstaller(appId, path, request)
                     if (!handedOff) {
                         _sessions.update {
-                            it + (app.id to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION))
+                            it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_PERMISSION))
                         }
                     }
                 }
             }
             InstallSessionPhase.AWAITING_SYSTEM_INSTALLER -> {
-                if (systemAttempts[app.id] == null) {
-                    _sessions.update { it - app.id }
+                if (systemAttempts[appId] == null) {
+                    _sessions.update { it - appId }
                     return
                 }
-                if (checkSystemInstallCompleted(app.id)) return
+                if (checkSystemInstallCompleted(appId)) return
                 // The package may finish committing just after we resume; re-check shortly, then
                 // treat it as "came back without installing" so the buttons unlock again.
-                cancelWatchdog(app.id)
-                watchdogJobs[app.id] = scope.launch {
+                cancelWatchdog(appId)
+                watchdogJobs[appId] = scope.launch {
                     delay(RECONCILE_DELAY_MS)
-                    watchdogJobs.remove(app.id)
-                    if (checkSystemInstallCompleted(app.id)) return@launch
-                    systemAttempts.remove(app.id)
-                    _sessions.update { it - app.id }
-                    refreshInstalledForApp(app)
+                    watchdogJobs.remove(appId)
+                    if (checkSystemInstallCompleted(appId)) return@launch
+                    systemAttempts.remove(appId)
+                    _sessions.update { it - appId }
+                    val request = pendingInstalls[appId]
+                    if (request != null && !request.ephemeral) {
+                        refreshInstalled(request.packageName)
+                        _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+                    }
                 }
             }
             else -> Unit
@@ -643,7 +709,8 @@ class AppInstallController(
                     // Only move to waiting if the system has not already answered the commit.
                     if (_sessions.value[appId]?.phase == InstallSessionPhase.PREPARING) {
                         _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_CONFIRM)) }
-                        val targetPackage = resolvedPackages.value[appId] ?: request.packageName
+                        val targetPackage = archiveInfos[appId]?.packageName
+                            ?: if (request.ephemeral) request.packageName else resolvedPackages.value[appId] ?: request.packageName
                         val timeoutMs = sessionResponseTimeoutMs(
                             sdkInt = Build.VERSION.SDK_INT,
                             archiveTargetSdk = archiveInfos[appId]?.targetSdk,
@@ -764,14 +831,22 @@ class AppInstallController(
         val request = pendingInstalls.remove(appId)
         _sessions.update { it - appId }
         if (request != null) {
-            refreshInstalled(request.packageName)
-            _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+            if (request.ephemeral) {
+                completedLocalInstalls.add(appId)
+                archiveInfos[appId]?.packageName?.let { refreshInstalled(it) }
+                refreshInstalled(request.packageName)
+                archiveInfos.remove(appId)
+            } else {
+                refreshInstalled(request.packageName)
+                _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+            }
         }
     }
 
     private fun fail(appId: String, error: InstallError) {
         cancelWatchdog(appId)
         systemAttempts.remove(appId)
+        completedLocalInstalls.remove(appId)
         _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.FAILED, error = error)) }
     }
 
@@ -784,6 +859,8 @@ class AppInstallController(
     }
 
     private fun completedApkPath(appId: String): String? {
+        val localPath = pendingInstalls[appId]?.localPath
+        if (localPath != null) return localPath.takeIf { File(it).exists() }
         val task = downloadEngine.tasks.value[taskId(appId)] ?: return null
         if (task.status != DownloadStatus.COMPLETED) return null
         val path = task.filePath ?: return null
@@ -810,7 +887,7 @@ class AppInstallController(
             packageName = archivePackage,
             targetSdk = info.applicationInfo?.targetSdkVersion,
         )
-        if (archivePackage != null) {
+        if (archivePackage != null && pendingInstalls[appId]?.ephemeral != true) {
             setResolvedPackage(appId, archivePackage)
         }
     }

@@ -10,6 +10,7 @@ import com.tvappstore.tv.data.repository.CatalogRepository
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallManager
+import com.tvappstore.tv.lan.LanInstallManager
 import com.tvappstore.tv.network.MirrorImageInterceptor
 import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
@@ -97,6 +98,13 @@ class TvAppStoreApp : Application() {
             context = this,
             installManager = installManager,
             downloadEngine = downloadEngine,
+        )
+    }
+    val lanInstallManager by lazy {
+        LanInstallManager(
+            context = this,
+            installManager = installManager,
+            installController = installController,
         )
     }
 

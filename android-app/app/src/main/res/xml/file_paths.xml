@@ -2,4 +2,5 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="apk_downloads" path="downloads/" />
     <files-path name="apk_files" path="downloads/" />
+    <cache-path name="lan_install" path="lan_install/" />
 </paths>

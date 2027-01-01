@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
@@ -42,6 +43,7 @@ import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.AppThemeMode
 import com.tvappstore.tv.ui.theme.TvColors
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun SettingsScreen(
     currentLanguage: AppLanguage,
@@ -49,10 +51,12 @@ fun SettingsScreen(
     currentThemeMode: AppThemeMode,
     onSelectThemeMode: (AppThemeMode) -> Unit,
     onOpenUpdate: () -> Unit,
+    onOpenScanInstall: () -> Unit,
     onBack: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
     val firstFocus = remember { FocusRequester() }
+    val scanFocus = remember { FocusRequester() }
     val selectedLanguageFocus = remember { FocusRequester() }
     val selectedThemeFocus = remember { FocusRequester() }
 
@@ -98,6 +102,21 @@ fun SettingsScreen(
                     fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.4).sp,
+                )
+                Spacer(modifier = Modifier.weight(1f))
+                TvPillButton(
+                    label = strings.scanInstallEntry,
+                    primary = false,
+                    compact = true,
+                    onClick = onOpenScanInstall,
+                    modifier = Modifier
+                        .focusRequester(scanFocus)
+                        .focusProperties {
+                            down = FocusAttachment.orDefault(selectedLanguageFocus)
+                            left = firstFocus
+                            up = FocusRequester.Cancel
+                            right = FocusRequester.Cancel
+                        },
                 )
             }
 
@@ -165,7 +184,7 @@ fun SettingsScreen(
                                 .widthIn(min = 168.dp)
                                 .focusRequester(firstFocus)
                                 .focusProperties {
-                                    up = FocusAttachment.orDefault(selectedLanguageFocus)
+                                    up = scanFocus
                                     right = FocusAttachment.orDefault(selectedLanguageFocus)
                                 },
                         )

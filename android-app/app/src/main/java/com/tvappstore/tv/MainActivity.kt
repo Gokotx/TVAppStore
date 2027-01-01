@@ -53,6 +53,7 @@ import com.tvappstore.tv.ui.screens.CategoryScreen
 import com.tvappstore.tv.ui.screens.HomeScreen
 import com.tvappstore.tv.ui.screens.InstalledAppDetailScreen
 import com.tvappstore.tv.ui.screens.InstalledScreen
+import com.tvappstore.tv.ui.screens.ScanInstallScreen
 import com.tvappstore.tv.ui.screens.SearchScreen
 import com.tvappstore.tv.ui.screens.SettingsScreen
 import com.tvappstore.tv.ui.screens.UpdateScreen
@@ -490,6 +491,20 @@ class MainActivity : ComponentActivity() {
                                 onOpenUpdate = {
                                     navController.navigate("update") { launchSingleTop = true }
                                 },
+                                onOpenScanInstall = {
+                                    navController.navigate("scan-install") { launchSingleTop = true }
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                        composable(
+                            route = "scan-install",
+                            enterTransition = { fadeIn(tween(180, easing = FastOutSlowInEasing)) },
+                            exitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                            popEnterTransition = { fadeIn(tween(160, easing = FastOutSlowInEasing)) },
+                            popExitTransition = { fadeOut(tween(120, easing = FastOutSlowInEasing)) },
+                        ) {
+                            ScanInstallScreen(
                                 onBack = { navController.popBackStack() },
                             )
                         }
@@ -665,7 +680,8 @@ class MainActivity : ComponentActivity() {
                     val updateToShow = availableUpdate
                     if (updateToShow != null &&
                         updateToShow.tagName != dismissedUpdateTag &&
-                        currentRoute != "update"
+                        currentRoute != "update" &&
+                        currentRoute != "scan-install"
                     ) {
                         TvUpdateAvailableDialog(
                             release = updateToShow,
