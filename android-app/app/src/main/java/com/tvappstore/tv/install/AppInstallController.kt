@@ -90,6 +90,9 @@ class AppInstallController(
         /** Delay before re-checking the installed package after returning from the installer. */
         const val RECONCILE_DELAY_MS = 900L
 
+        /** Poll interval while the vendor's system installer UI is in front of our app. */
+        const val SYSTEM_INSTALLER_POLL_MS = 700L
+
         private const val KEY_RESOLVED_PACKAGES = "resolved_packages"
 
         fun taskId(appId: String): String = TASK_PREFIX + appId
@@ -185,6 +188,8 @@ class AppInstallController(
         val targetSdk: Int?,
         val versionCode: Long?,
         val versionName: String?,
+        /** Installed state right before this install attempt; proves the install changed it. */
+        val installedBefore: InstalledAppInfo? = null,
     )
 
     private data class SystemInstallerAttempt(
@@ -782,7 +787,27 @@ class AppInstallController(
         systemInstallerMode.add(appId)
         systemAttempts[appId] = SystemInstallerAttempt(packages, baseline)
         _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.AWAITING_SYSTEM_INSTALLER)) }
+        armSystemInstallerWatch(appId)
         return true
+    }
+
+    /**
+     * Vendor installer windows often do not return a result to us and some stay in front even
+     * after the package is committed. Poll the installed state while the session waits for the
+     * system installer so success is detected no matter which vendor UI is used or whether our
+     * activity gets resumed.
+     */
+    private fun armSystemInstallerWatch(appId: String) {
+        watchdogJobs.remove(appId)?.cancel()
+        watchdogJobs[appId] = scope.launch {
+            while (true) {
+                delay(SYSTEM_INSTALLER_POLL_MS)
+                if (_sessions.value[appId]?.phase != InstallSessionPhase.AWAITING_SYSTEM_INSTALLER) {
+                    return@launch
+                }
+                if (checkSystemInstallCompleted(appId)) return@launch
+            }
+        }
     }
 
     private fun watchPackages(appId: String, request: PendingInstall): List<String> =
@@ -794,6 +819,7 @@ class AppInstallController(
 
     /** Re-reads the installed state and completes the session when the target package changed. */
     private fun checkSystemInstallCompleted(appId: String): Boolean {
+        if (_sessions.value[appId]?.phase != InstallSessionPhase.AWAITING_SYSTEM_INSTALLER) return true
         val attempt = systemAttempts[appId] ?: return false
         var changed = false
         for (pkg in attempt.watchedPackages) {
@@ -806,9 +832,6 @@ class AppInstallController(
             completeInstall(appId)
             return true
         }
-        // Reinstalling/updating to the version that is already installed leaves the installed
-        // version unchanged, yet the target state is reached. Treat it as success instead of
-        // interpreting the return from the system installer as a cancelled install.
         if (isTargetInstalled(appId)) {
             completeInstall(appId)
             return true
@@ -823,25 +846,21 @@ class AppInstallController(
      */
     private fun isTargetInstalled(appId: String): Boolean {
         val request = pendingInstalls[appId] ?: return false
-        val archive = archiveInfos[appId]
-        val pkg = archive?.packageName?.takeIf { it.isNotBlank() }
+        val archive = archiveInfos[appId] ?: return false
+        val pkg = archive.packageName?.takeIf { it.isNotBlank() }
             ?: request.packageName.takeIf { it.isNotBlank() }
             ?: return false
         val now = installManager.getInstalledInfo(pkg) ?: return false
-        val expectedCode = archive?.versionCode
-        if (expectedCode != null) return now.versionCode == expectedCode
-        val expectedName = archive?.versionName ?: return false
-        return now.versionName == expectedName
+        return InstallResultVerifier.matchesArchive(
+            archiveVersionCode = archive.versionCode,
+            archiveVersionName = archive.versionName,
+            before = archive.installedBefore,
+            now = now,
+        )
     }
 
-    private fun isInstalledChange(before: InstalledAppInfo?, now: InstalledAppInfo?): Boolean {
-        if (now == null) return false
-        if (before == null) return true
-        if (now.versionCode != before.versionCode) return now.versionCode > before.versionCode
-        return !now.versionName.isNullOrBlank() &&
-            !before.versionName.isNullOrBlank() &&
-            now.versionName != before.versionName
-    }
+    private fun isInstalledChange(before: InstalledAppInfo?, now: InstalledAppInfo?): Boolean =
+        InstallResultVerifier.hasChanged(before, now)
 
     private fun armSessionWatchdog(appId: String, timeoutMs: Long) {
         watchdogJobs.remove(appId)?.cancel()
@@ -922,11 +941,15 @@ class AppInstallController(
         } else {
             @Suppress("DEPRECATION") info.versionCode.toLong()
         }.takeIf { it > 0 }
+        val before = (archivePackage ?: pendingInstalls[appId]?.packageName)
+            ?.takeIf { it.isNotBlank() }
+            ?.let { installManager.getInstalledInfo(it) }
         archiveInfos[appId] = ArchiveInfo(
             packageName = archivePackage,
             targetSdk = info.applicationInfo?.targetSdkVersion,
             versionCode = archiveVersionCode,
             versionName = info.versionName?.takeIf { it.isNotBlank() },
+            installedBefore = before,
         )
         if (archivePackage != null && pendingInstalls[appId]?.ephemeral != true) {
             setResolvedPackage(appId, archivePackage)

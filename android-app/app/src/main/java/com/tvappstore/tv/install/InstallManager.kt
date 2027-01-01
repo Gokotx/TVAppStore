@@ -16,6 +16,8 @@ import java.util.Locale
 data class InstalledAppInfo(
     val versionCode: Long,
     val versionName: String?,
+    /** PackageManager lastUpdateTime; changes on reinstall even when the version is identical. */
+    val lastUpdateTime: Long = 0L,
 )
 
 /** One entry from the device-wide installed package scan. */
@@ -185,7 +187,11 @@ class InstallManager(private val context: Context) {
         val info = context.packageManager.getPackageInfo(packageName, 0)
         val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
         else @Suppress("DEPRECATION") info.versionCode.toLong()
-        InstalledAppInfo(versionCode = code, versionName = info.versionName)
+        InstalledAppInfo(
+            versionCode = code,
+            versionName = info.versionName,
+            lastUpdateTime = info.lastUpdateTime,
+        )
     }.getOrNull()
 
     /**

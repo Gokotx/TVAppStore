@@ -8,6 +8,7 @@ import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallError
 import com.tvappstore.tv.install.InstallManager
 import com.tvappstore.tv.install.InstallSessionPhase
+import com.tvappstore.tv.install.InstallResultVerifier
 import com.tvappstore.tv.install.InstalledAppInfo
 import com.tvappstore.tv.ui.i18n.AppStrings
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
@@ -1008,7 +1009,7 @@ class LanInstallManager(
             }
             if (!started) return
             // startLocalInstall may have failed synchronously (missing file / prepare failure).
-            watchInstall(id, appId, packageName, baseline, validation.versionCode)
+            watchInstall(id, appId, packageName, baseline)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -1020,7 +1021,6 @@ class LanInstallManager(
         val packageName: String? = null,
         val label: String? = null,
         val versionName: String? = null,
-        val versionCode: Long? = null,
         val error: LanInstallError? = null,
     )
 
@@ -1068,16 +1068,10 @@ class LanInstallManager(
             return ApkValidation(error = LanInstallError.INCOMPATIBLE)
         }
         val label = runCatching { appInfo.loadLabel(context.packageManager).toString() }.getOrNull()
-        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            info.longVersionCode
-        } else {
-            @Suppress("DEPRECATION") info.versionCode.toLong()
-        }
         return ApkValidation(
             packageName = packageName,
             label = label,
             versionName = info.versionName,
-            versionCode = versionCode,
         )
     }
 
@@ -1086,7 +1080,6 @@ class LanInstallManager(
         appId: String,
         packageName: String,
         baseline: InstalledAppInfo?,
-        expectedVersionCode: Long?,
     ) {
         var sawSession = false
         var loops = 0
@@ -1146,7 +1139,7 @@ class LanInstallManager(
                         // A vendor installer can report failure/abort after the package was
                         // already committed (e.g. dismissing its post-install dialog). Never
                         // claim failure when the target app is actually installed.
-                        if (installedTargetReached(packageName, baseline, expectedVersionCode)) {
+                        if (installedTargetReached(packageName, baseline)) {
                             succeedActive(id)
                         } else {
                             failActive(
@@ -1161,7 +1154,7 @@ class LanInstallManager(
                 }
             } else if (sawSession) {
                 val completed = installController.consumeLocalInstallCompleted(appId)
-                if (completed || installedTargetReached(packageName, baseline, expectedVersionCode)) {
+                if (completed || installedTargetReached(packageName, baseline)) {
                     succeedActive(id)
                 } else {
                     failActive(id, LanInstallError.CANCELLED)
@@ -1171,7 +1164,7 @@ class LanInstallManager(
                 loops++
                 if (loops > 40) {
                     // No session was ever created and nothing was installed.
-                    if (installedTargetReached(packageName, baseline, expectedVersionCode)) {
+                    if (installedTargetReached(packageName, baseline)) {
                         succeedActive(id)
                     } else {
                         failActive(id, LanInstallError.INSTALL_FAILED)
@@ -1184,23 +1177,16 @@ class LanInstallManager(
     }
 
     /**
-     * True when [packageName] now satisfies the pushed APK: newly installed, upgraded, or
-     * already at the exact version contained in the pushed archive (same-version reinstall).
+     * True when [packageName] changed compared with the pre-install [baseline]: newly installed,
+     * upgraded, or reinstalled with the same version (the package manager bumps lastUpdateTime).
+     * A same-version package whose timestamp is unchanged means the user cancelled.
      */
     private fun installedTargetReached(
         packageName: String,
         baseline: InstalledAppInfo?,
-        expectedVersionCode: Long?,
     ): Boolean {
         val now = installManager.getInstalledInfo(packageName) ?: return false
-        if (baseline == null) return true
-        if (now.versionCode != baseline.versionCode) return now.versionCode > baseline.versionCode
-        if (!now.versionName.isNullOrBlank() && !baseline.versionName.isNullOrBlank() &&
-            now.versionName != baseline.versionName
-        ) {
-            return true
-        }
-        return expectedVersionCode != null && now.versionCode == expectedVersionCode
+        return InstallResultVerifier.hasChanged(baseline, now)
     }
 
     private fun succeedActive(id: String) {
