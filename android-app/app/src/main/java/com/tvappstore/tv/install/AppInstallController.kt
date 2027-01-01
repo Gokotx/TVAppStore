@@ -183,6 +183,8 @@ class AppInstallController(
     private data class ArchiveInfo(
         val packageName: String?,
         val targetSdk: Int?,
+        val versionCode: Long?,
+        val versionName: String?,
     )
 
     private data class SystemInstallerAttempt(
@@ -241,11 +243,18 @@ class AppInstallController(
                 }
                 PackageInstaller.STATUS_FAILURE_ABORTED -> {
                     forgetSession(sessionId, appId, abandon = false)
-                    fail(appId, InstallError.CANCELLED)
+                    // Some vendor installers report ABORTED when the user dismisses their
+                    // post-install completion dialog even though the package is installed.
+                    if (isTargetInstalled(appId)) completeInstall(appId)
+                    else fail(appId, InstallError.CANCELLED)
                 }
                 else -> {
                     forgetSession(sessionId, appId, abandon = true)
                     cancelWatchdog(appId)
+                    if (isTargetInstalled(appId)) {
+                        completeInstall(appId)
+                        return
+                    }
                     val error = mapSessionFailureError(status)
                     // Vendor session failures (blocked / generic) are often a broken session
                     // implementation rather than a real problem with the APK: try the system
@@ -797,7 +806,32 @@ class AppInstallController(
             completeInstall(appId)
             return true
         }
+        // Reinstalling/updating to the version that is already installed leaves the installed
+        // version unchanged, yet the target state is reached. Treat it as success instead of
+        // interpreting the return from the system installer as a cancelled install.
+        if (isTargetInstalled(appId)) {
+            completeInstall(appId)
+            return true
+        }
         return false
+    }
+
+    /**
+     * True when the package targeted by [appId] is currently installed at the exact version
+     * packaged in its APK. Used by vendor installers that report a failure/cancel after the
+     * package has already been committed successfully.
+     */
+    private fun isTargetInstalled(appId: String): Boolean {
+        val request = pendingInstalls[appId] ?: return false
+        val archive = archiveInfos[appId]
+        val pkg = archive?.packageName?.takeIf { it.isNotBlank() }
+            ?: request.packageName.takeIf { it.isNotBlank() }
+            ?: return false
+        val now = installManager.getInstalledInfo(pkg) ?: return false
+        val expectedCode = archive?.versionCode
+        if (expectedCode != null) return now.versionCode == expectedCode
+        val expectedName = archive?.versionName ?: return false
+        return now.versionName == expectedName
     }
 
     private fun isInstalledChange(before: InstalledAppInfo?, now: InstalledAppInfo?): Boolean {
@@ -883,9 +917,16 @@ class AppInstallController(
             context.packageManager.getPackageArchiveInfo(apkPath, 0)
         }.getOrNull() ?: return
         val archivePackage = info.packageName?.takeIf { it.isNotBlank() }
+        val archiveVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION") info.versionCode.toLong()
+        }.takeIf { it > 0 }
         archiveInfos[appId] = ArchiveInfo(
             packageName = archivePackage,
             targetSdk = info.applicationInfo?.targetSdkVersion,
+            versionCode = archiveVersionCode,
+            versionName = info.versionName?.takeIf { it.isNotBlank() },
         )
         if (archivePackage != null && pendingInstalls[appId]?.ephemeral != true) {
             setResolvedPackage(appId, archivePackage)

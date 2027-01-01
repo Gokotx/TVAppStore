@@ -1008,7 +1008,7 @@ class LanInstallManager(
             }
             if (!started) return
             // startLocalInstall may have failed synchronously (missing file / prepare failure).
-            watchInstall(id, appId, packageName, baseline)
+            watchInstall(id, appId, packageName, baseline, validation.versionCode)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -1020,6 +1020,7 @@ class LanInstallManager(
         val packageName: String? = null,
         val label: String? = null,
         val versionName: String? = null,
+        val versionCode: Long? = null,
         val error: LanInstallError? = null,
     )
 
@@ -1067,10 +1068,16 @@ class LanInstallManager(
             return ApkValidation(error = LanInstallError.INCOMPATIBLE)
         }
         val label = runCatching { appInfo.loadLabel(context.packageManager).toString() }.getOrNull()
+        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION") info.versionCode.toLong()
+        }
         return ApkValidation(
             packageName = packageName,
             label = label,
             versionName = info.versionName,
+            versionCode = versionCode,
         )
     }
 
@@ -1079,6 +1086,7 @@ class LanInstallManager(
         appId: String,
         packageName: String,
         baseline: InstalledAppInfo?,
+        expectedVersionCode: Long?,
     ) {
         var sawSession = false
         var loops = 0
@@ -1135,24 +1143,25 @@ class LanInstallManager(
                     }
                     InstallSessionPhase.FAILED -> {
                         val installError = session.error ?: InstallError.INSTALL_FAILED
-                        failActive(
-                            id,
-                            if (installError == InstallError.CANCELLED) LanInstallError.CANCELLED
-                            else LanInstallError.INSTALL_FAILED,
-                            installError = installError,
-                        )
+                        // A vendor installer can report failure/abort after the package was
+                        // already committed (e.g. dismissing its post-install dialog). Never
+                        // claim failure when the target app is actually installed.
+                        if (installedTargetReached(packageName, baseline, expectedVersionCode)) {
+                            succeedActive(id)
+                        } else {
+                            failActive(
+                                id,
+                                if (installError == InstallError.CANCELLED) LanInstallError.CANCELLED
+                                else LanInstallError.INSTALL_FAILED,
+                                installError = installError,
+                            )
+                        }
                         return
                     }
                 }
             } else if (sawSession) {
                 val completed = installController.consumeLocalInstallCompleted(appId)
-                val now = installManager.getInstalledInfo(packageName)
-                val changed = now != null && (
-                    baseline == null ||
-                        now.versionCode != baseline.versionCode ||
-                        (!now.versionName.isNullOrBlank() && now.versionName != baseline.versionName)
-                    )
-                if (completed || changed) {
+                if (completed || installedTargetReached(packageName, baseline, expectedVersionCode)) {
                     succeedActive(id)
                 } else {
                     failActive(id, LanInstallError.CANCELLED)
@@ -1162,18 +1171,36 @@ class LanInstallManager(
                 loops++
                 if (loops > 40) {
                     // No session was ever created and nothing was installed.
-                    val now = installManager.getInstalledInfo(packageName)
-                    val changed = now != null && (
-                        baseline == null ||
-                            now.versionCode != baseline.versionCode ||
-                            (!now.versionName.isNullOrBlank() && now.versionName != baseline.versionName)
-                        )
-                    if (changed) succeedActive(id) else failActive(id, LanInstallError.INSTALL_FAILED)
+                    if (installedTargetReached(packageName, baseline, expectedVersionCode)) {
+                        succeedActive(id)
+                    } else {
+                        failActive(id, LanInstallError.INSTALL_FAILED)
+                    }
                     return
                 }
             }
             delay(180L)
         }
+    }
+
+    /**
+     * True when [packageName] now satisfies the pushed APK: newly installed, upgraded, or
+     * already at the exact version contained in the pushed archive (same-version reinstall).
+     */
+    private fun installedTargetReached(
+        packageName: String,
+        baseline: InstalledAppInfo?,
+        expectedVersionCode: Long?,
+    ): Boolean {
+        val now = installManager.getInstalledInfo(packageName) ?: return false
+        if (baseline == null) return true
+        if (now.versionCode != baseline.versionCode) return now.versionCode > baseline.versionCode
+        if (!now.versionName.isNullOrBlank() && !baseline.versionName.isNullOrBlank() &&
+            now.versionName != baseline.versionName
+        ) {
+            return true
+        }
+        return expectedVersionCode != null && now.versionCode == expectedVersionCode
     }
 
     private fun succeedActive(id: String) {
