@@ -51,6 +51,8 @@ import com.tvappstore.tv.ui.i18n.stringsFor
 import com.tvappstore.tv.ui.screens.AppDetailScreen
 import com.tvappstore.tv.ui.screens.CategoryScreen
 import com.tvappstore.tv.ui.screens.HomeScreen
+import com.tvappstore.tv.ui.screens.InstalledAppDetailScreen
+import com.tvappstore.tv.ui.screens.InstalledScreen
 import com.tvappstore.tv.ui.screens.SearchScreen
 import com.tvappstore.tv.ui.screens.SettingsScreen
 import com.tvappstore.tv.ui.screens.UpdateScreen
@@ -144,6 +146,7 @@ class MainActivity : ComponentActivity() {
                     var lastHomeHeroIndex by rememberSaveable { mutableIntStateOf(0) }
                     var categoriesSelectedId by rememberSaveable { mutableStateOf("all") }
                     var lastCategoryFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
+                    var lastInstalledFocusKey by rememberSaveable { mutableStateOf<String?>(null) }
 
                     LaunchedEffect(navController) {
                         navController.addOnDestinationChangedListener { _, destination, _ ->
@@ -168,7 +171,8 @@ class MainActivity : ComponentActivity() {
 
                     val navBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = navBackStackEntry?.destination?.route ?: "home"
-                    val isTopLevelRoute = currentRoute == "home" || currentRoute == "categories" || currentRoute == "search"
+                    val isTopLevelRoute = currentRoute == "home" || currentRoute == "categories" ||
+                        currentRoute == "installed" || currentRoute == "search"
                     // Home shelf order comes from the catalog builder (catalog.homeFeed);
                     // the client only resolves IDs to entries and displays them.
                     val homeFeed = remember(apps, catalogFeed) { HomeFeedLoader.load(catalogFeed, apps) }
@@ -184,6 +188,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val activeTopTab = when (currentRoute) {
                         "categories" -> TopNavTab.CATEGORIES
+                        "installed" -> TopNavTab.INSTALLED
                         "search" -> TopNavTab.SEARCH
                         else -> TopNavTab.HOME
                     }
@@ -192,19 +197,23 @@ class MainActivity : ComponentActivity() {
                     // eliminates top-bar fade/recreation flicker and focus bounce bugs permanently.
                     val homeListState = rememberLazyListState()
                     val categoriesListState = rememberLazyListState()
+                    val installedListState = rememberLazyListState()
                     val searchListState = rememberLazyListState()
                     val activeListState = when (activeTopTab) {
                         TopNavTab.HOME -> homeListState
                         TopNavTab.CATEGORIES -> categoriesListState
+                        TopNavTab.INSTALLED -> installedListState
                         TopNavTab.SEARCH -> searchListState
                     }
                     val sharedActiveTabFocus = remember { FocusRequester() }
                     val homeHeroFocus = remember { FocusRequester() }
                     val categoriesSelectedFocus = remember { FocusRequester() }
+                    val installedFirstFocus = remember { FocusRequester() }
                     val searchInputFocus = remember { FocusRequester() }
                     val activeDownFocus = when (activeTopTab) {
                         TopNavTab.HOME -> homeHeroFocus
                         TopNavTab.CATEGORIES -> categoriesSelectedFocus
+                        TopNavTab.INSTALLED -> installedFirstFocus
                         TopNavTab.SEARCH -> searchInputFocus
                     }
 
@@ -279,11 +288,18 @@ class MainActivity : ComponentActivity() {
                                     onNavigateCategories = {
                                         lastHomeFocusKey = null
                                         lastCategoryFocusKey = null
+                                        lastInstalledFocusKey = null
                                         navigateTopTab("categories")
+                                    },
+                                    onNavigateInstalled = {
+                                        lastHomeFocusKey = null
+                                        lastInstalledFocusKey = null
+                                        navigateTopTab("installed")
                                     },
                                     onNavigateSearch = {
                                         lastHomeFocusKey = null
                                         lastCategoryFocusKey = null
+                                        lastInstalledFocusKey = null
                                         navigateTopTab("search")
                                     },
                                     onOpenSettings = {},
@@ -329,8 +345,14 @@ class MainActivity : ComponentActivity() {
                                         lastCategoryFocusKey = null
                                         navigateTopTab("home")
                                     },
+                                    onNavigateInstalled = {
+                                        lastCategoryFocusKey = null
+                                        lastInstalledFocusKey = null
+                                        navigateTopTab("installed")
+                                    },
                                     onNavigateSearch = {
                                         lastCategoryFocusKey = null
+                                        lastInstalledFocusKey = null
                                         navigateTopTab("search")
                                     },
                                     onOpenSettings = {},
@@ -342,6 +364,63 @@ class MainActivity : ComponentActivity() {
                                     onSelectCategory = { categoriesSelectedId = it },
                                     restoreFocusKey = lastCategoryFocusKey,
                                     onRememberFocusKey = { lastCategoryFocusKey = it },
+                                    onBack = { navController.popBackStack() },
+                                )
+                            }
+                            composable(
+                                route = "installed",
+                                enterTransition = { fadeIn(tween(110, easing = FastOutSlowInEasing)) },
+                                exitTransition = {
+                                    if (targetState.destination.route?.startsWith("detail/") == true ||
+                                        targetState.destination.route?.startsWith("installed-detail/") == true
+                                    ) {
+                                        fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                            scaleOut(
+                                                targetScale = 1.035f,
+                                                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeOut(tween(80, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popEnterTransition = {
+                                    if (initialState.destination.route?.startsWith("detail/") == true ||
+                                        initialState.destination.route?.startsWith("installed-detail/") == true
+                                    ) {
+                                        fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                            scaleIn(
+                                                initialScale = 1.035f,
+                                                animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                            )
+                                    } else {
+                                        fadeIn(tween(110, easing = FastOutSlowInEasing))
+                                    }
+                                },
+                                popExitTransition = { fadeOut(tween(80, easing = FastOutSlowInEasing)) },
+                            ) {
+                                InstalledScreen(
+                                    apps = apps,
+                                    onAppClick = { id -> navController.navigate("detail/$id") },
+                                    onLocalAppClick = { pkg -> navController.navigate("installed-detail/$pkg") },
+                                    onNavigateHome = {
+                                        if (currentRoute == "installed") lastInstalledFocusKey = null
+                                        navigateTopTab("home")
+                                    },
+                                    onNavigateCategories = {
+                                        lastInstalledFocusKey = null
+                                        navigateTopTab("categories")
+                                    },
+                                    onNavigateSearch = {
+                                        lastInstalledFocusKey = null
+                                        navigateTopTab("search")
+                                    },
+                                    onOpenSettings = {},
+                                    showTopNavBar = false,
+                                    topTabFocusRequester = sharedActiveTabFocus,
+                                    firstCardFocusOverride = installedFirstFocus,
+                                    listStateOverride = installedListState,
+                                    restoreFocusKey = lastInstalledFocusKey,
+                                    onRememberFocusKey = { lastInstalledFocusKey = it },
                                     onBack = { navController.popBackStack() },
                                 )
                             }
@@ -378,6 +457,10 @@ class MainActivity : ComponentActivity() {
                                     onAppClick = { id -> navController.navigate("detail/$id") },
                                     onNavigateHome = { navigateTopTab("home") },
                                     onNavigateCategories = { navigateTopTab("categories") },
+                                    onNavigateInstalled = {
+                                        lastInstalledFocusKey = null
+                                        navigateTopTab("installed")
+                                    },
                                     onOpenSettings = {},
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
@@ -478,6 +561,43 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                             )
                         }
+                        composable(
+                            route = "installed-detail/{packageName}",
+                            enterTransition = {
+                                fadeIn(tween(170, easing = FastOutSlowInEasing), initialAlpha = 0.8f) +
+                                    scaleIn(
+                                        initialScale = 0.94f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            exitTransition = {
+                                fadeOut(tween(150, easing = FastOutSlowInEasing), targetAlpha = 0.75f) +
+                                    scaleOut(
+                                        targetScale = 1.035f,
+                                        animationSpec = tween(200, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            popEnterTransition = {
+                                fadeIn(tween(150, easing = FastOutSlowInEasing), initialAlpha = 0.75f) +
+                                    scaleIn(
+                                        initialScale = 1.035f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                            popExitTransition = {
+                                fadeOut(tween(170, easing = FastOutSlowInEasing), targetAlpha = 0.8f) +
+                                    scaleOut(
+                                        targetScale = 0.94f,
+                                        animationSpec = tween(210, easing = FastOutSlowInEasing),
+                                    )
+                            },
+                        ) { entry ->
+                            val packageName = entry.arguments?.getString("packageName") ?: return@composable
+                            InstalledAppDetailScreen(
+                                packageName = packageName,
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
                     }
 
                     if (isTopLevelRoute) {
@@ -490,22 +610,32 @@ class MainActivity : ComponentActivity() {
                             autoFocusActiveTab = when (activeTopTab) {
                                 TopNavTab.HOME -> lastHomeFocusKey == null
                                 TopNavTab.CATEGORIES -> lastCategoryFocusKey == null
+                                TopNavTab.INSTALLED -> lastInstalledFocusKey == null
                                 TopNavTab.SEARCH -> true
                             },
                             activeTabFocusRequester = sharedActiveTabFocus,
                             downFocusRequester = activeDownFocus,
                             onSelectHome = {
                                 if (currentRoute == "categories") lastCategoryFocusKey = null
+                                if (currentRoute == "installed") lastInstalledFocusKey = null
                                 navigateTopTab("home")
                             },
                             onSelectCategories = {
                                 lastHomeFocusKey = null
                                 lastCategoryFocusKey = null
+                                if (currentRoute == "installed") lastInstalledFocusKey = null
                                 navigateTopTab("categories")
+                            },
+                            onSelectInstalled = {
+                                lastHomeFocusKey = null
+                                if (currentRoute == "categories") lastCategoryFocusKey = null
+                                lastInstalledFocusKey = null
+                                navigateTopTab("installed")
                             },
                             onSelectSearch = {
                                 lastHomeFocusKey = null
                                 if (currentRoute == "categories") lastCategoryFocusKey = null
+                                if (currentRoute == "installed") lastInstalledFocusKey = null
                                 navigateTopTab("search")
                             },
                             onOpenSettings = {},

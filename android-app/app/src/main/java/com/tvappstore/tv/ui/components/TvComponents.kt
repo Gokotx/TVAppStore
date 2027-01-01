@@ -191,6 +191,7 @@ fun TvAppStoreLogoMark(
 enum class TopNavTab {
     HOME,
     CATEGORIES,
+    INSTALLED,
     SEARCH,
 }
 
@@ -202,6 +203,7 @@ fun TvTopNavBar(
     ambientTint: Color = Color(0xFF0A84FF),
     onSelectHome: () -> Unit,
     onSelectCategories: () -> Unit,
+    onSelectInstalled: () -> Unit = {},
     onSelectSearch: () -> Unit,
     onOpenSettings: (() -> Unit)? = null,
     autoFocusActiveTab: Boolean = true,
@@ -254,6 +256,7 @@ fun TvTopNavBar(
             options = listOf(
                 TopNavTab.HOME to strings.tabHome,
                 TopNavTab.CATEGORIES to strings.tabCategories,
+                TopNavTab.INSTALLED to strings.tabInstalled,
                 TopNavTab.SEARCH to strings.tabSearch,
             ),
             selected = activeTab,
@@ -261,6 +264,7 @@ fun TvTopNavBar(
                 when (tab) {
                     TopNavTab.HOME -> onSelectHome()
                     TopNavTab.CATEGORIES -> onSelectCategories()
+                    TopNavTab.INSTALLED -> onSelectInstalled()
                     TopNavTab.SEARCH -> onSelectSearch()
                 }
             },
@@ -859,6 +863,9 @@ fun TvAppIconTile(
 fun TvEditorialCard(
     app: AppEntry,
     width: Dp? = 286.dp,
+    subtitle: String? = null,
+    badge: String? = null,
+    badgeAccent: Color = Color(0xFFFF9F0A),
     onClick: () -> Unit,
     onFocused: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
@@ -998,6 +1005,25 @@ fun TvEditorialCard(
                     .align(Alignment.TopStart)
                     .padding(start = 16.dp, top = 14.dp),
             )
+            if (!badge.isNullOrBlank()) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 14.dp, top = 12.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(Color.Black.copy(alpha = 0.58f))
+                        .border(0.75.dp, badgeAccent.copy(alpha = 0.55f), RoundedCornerShape(50))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = badge,
+                        color = badgeAccent,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
             // Quiet translucent compatibility badge
             if (!cardImageLoaded) {
                 Text(
@@ -1049,7 +1075,7 @@ fun TvEditorialCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = palette.categoryLabel,
+                    text = subtitle ?: palette.categoryLabel,
                     color = TvColors.OnSurfaceMuted,
                     fontSize = 12.sp,
                     maxLines = 1,

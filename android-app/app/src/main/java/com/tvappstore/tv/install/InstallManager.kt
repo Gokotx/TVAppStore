@@ -23,6 +23,7 @@ data class InstalledPackageRecord(
     val label: String?,
     val versionCode: Long,
     val versionName: String?,
+    val isLaunchable: Boolean = false,
 )
 
 class InstallManager(private val context: Context) {
@@ -203,9 +204,32 @@ class InstallManager(private val context: Context) {
                 label = label,
                 versionCode = code,
                 versionName = info.versionName,
+                isLaunchable = createLaunchIntent(info.packageName) != null,
             )
         }
     }.getOrDefault(emptyList())
+
+    /** Launcher icon of an installed package, or null when unavailable. */
+    fun getInstalledAppIcon(packageName: String): android.graphics.drawable.Drawable? = runCatching {
+        context.packageManager.getApplicationIcon(packageName)
+    }.getOrNull()
+
+    /** Fresh record for one installed package, or null once it is uninstalled. */
+    fun getInstalledPackageRecord(packageName: String): InstalledPackageRecord? = runCatching {
+        val pm = context.packageManager
+        val info = pm.getPackageInfo(packageName, 0)
+        val appInfo = info.applicationInfo ?: return null
+        val code = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode
+        else @Suppress("DEPRECATION") info.versionCode.toLong()
+        val label = runCatching { pm.getApplicationLabel(appInfo)?.toString() }.getOrNull()
+        InstalledPackageRecord(
+            packageName = info.packageName,
+            label = label,
+            versionCode = code,
+            versionName = info.versionName,
+            isLaunchable = createLaunchIntent(info.packageName) != null,
+        )
+    }.getOrNull()
 
     /** Launcher intent for an installed app (leanback launcher first, then the regular one). */
     fun createLaunchIntent(packageName: String): Intent? {
