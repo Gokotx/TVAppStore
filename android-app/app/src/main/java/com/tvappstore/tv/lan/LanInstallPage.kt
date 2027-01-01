@@ -15,6 +15,7 @@ object LanInstallPage {
             put("downloading", strings.scanInstallDownloading)
             put("verifying", strings.scanInstallVerifying)
             put("installing", strings.scanInstallInstalling)
+            put("inProgress", strings.scanInstallInProgress)
             put("success", strings.scanInstallSuccess)
             put("failed", strings.scanInstallFailed)
             put("cancelled", strings.scanInstallCancelled)
@@ -36,6 +37,9 @@ object LanInstallPage {
             put("candidatesTitle", strings.scanInstallH5CandidatesTitle)
             put("candidatesHint", strings.scanInstallH5CandidatesHint)
             put("confirm", strings.scanInstallH5Confirm)
+            put("pushing", strings.scanInstallH5Pushing)
+            put("ok", strings.scanInstallH5Ok)
+            put("resolvingHint", strings.scanInstallH5ResolvingHint)
             put("noCandidates", strings.scanInstallH5NoCandidates)
             put("resolveFailed", strings.scanInstallH5ResolveFailed)
             put("resolveTimeout", strings.scanInstallH5ResolveTimeout)
@@ -58,11 +62,12 @@ object LanInstallPage {
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{height:100%;background:#050507}
-body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:none}
-.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(115% 62% at 50% -8%,#102b4a 0%,#0b2138 22%,rgba(10,132,255,.18) 42%,rgba(10,132,255,.07) 60%,rgba(5,5,7,0) 82%),linear-gradient(180deg,#080d15 0%,#06080d 38%,#050507 70%,#06070a 100%),#050507}
+html{height:100%;width:100%;max-width:100%;background:#050507;overflow-x:hidden}
+body{margin:0;width:100%;max-width:100%;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html.modal-open,html.modal-open body{overflow:hidden}
+.bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;background:radial-gradient(115% 62% at 50% -8%,#102b4a 0%,#0b2138 22%,rgba(10,132,255,.18) 42%,rgba(10,132,255,.07) 60%,rgba(5,5,7,0) 82%),linear-gradient(180deg,#080d15 0%,#06080d 38%,#050507 70%,#06070a 100%),#050507}
 .bg::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");background-size:160px 160px;opacity:.055;mix-blend-mode:soft-light}
-.wrap{max-width:560px;margin:0 auto}
+.wrap{width:100%;max-width:560px;min-width:0;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#0a84ff,#64d2ff);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(10,132,255,.38)}
@@ -75,27 +80,27 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
 .hero{text-align:center;margin-bottom:18px}
 .hero h1{margin:0;font-size:27px;line-height:1.16;font-weight:700;letter-spacing:-.7px}
 .hero p{margin:8px auto 0;max-width:390px;color:#a1a1a6;font-size:13px;line-height:1.5}
-.card{background:rgba(28,30,38,.62);border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.card{min-width:0;max-width:100%;background:rgba(28,30,38,.62);border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .status{padding:16px 16px 15px;margin-bottom:14px}
 .status-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .status-label{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#8e8e93;text-transform:uppercase}
-.status-title{font-size:17px;font-weight:650;margin-top:4px;letter-spacing:-.2px}
+.status-title{font-size:17px;font-weight:650;margin-top:4px;letter-spacing:-.2px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
 .status.success .status-title{color:#30d158}
 .status.failed .status-title{color:#ff6961}
 .status.cancelled .status-title{color:#a1a1a6}
 .cancel-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#f5f5f7;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer}
 .cancel-btn:active{transform:scale(.97)}
 .cancel-btn[hidden]{display:none}
-.status-detail{font-size:12px;color:#a1a1a6;line-height:1.5;margin-top:7px;word-break:break-word}
-.status-app{font-size:12px;color:#d1d1d6;margin-top:6px;word-break:break-word}
+.status-detail{font-size:12px;color:#a1a1a6;line-height:1.5;margin-top:7px;overflow-wrap:anywhere;word-break:break-word}
+.status-app{font-size:12px;color:#d1d1d6;margin-top:6px;overflow-wrap:anywhere;word-break:break-word}
 .track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:13px;position:relative}
 .track[hidden]{display:none}
 .fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0a84ff,#64d2ff);transition:width .22s ease}
 .status-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#8e8e93;margin-top:7px;font-variant-numeric:tabular-nums}
-.grid{display:grid;gap:14px}
-.panel{padding:17px 16px 16px}
-.panel h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.1px}
-.panel p{margin:6px 0 13px;color:#8e8e93;font-size:12px;line-height:1.5}
+.grid{display:grid;gap:14px;min-width:0}
+.panel{padding:17px 16px 16px;min-width:0}
+.panel h2{margin:0;font-size:15px;font-weight:650;letter-spacing:-.1px;overflow-wrap:anywhere}
+.panel p{margin:6px 0 13px;color:#8e8e93;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .btn{appearance:none;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.09);color:#f5f5f7;font-size:14px;font-weight:650;padding:12px 17px;width:100%;cursor:pointer;text-align:center;display:block;transition:transform .12s ease,opacity .12s ease,background .12s ease}
 .btn.primary{background:linear-gradient(180deg,rgba(10,132,255,.92),rgba(0,102,204,.92));border-color:rgba(100,210,255,.42);box-shadow:0 10px 26px rgba(10,132,255,.25)}
 .btn:active{transform:scale(.985)}
@@ -109,25 +114,46 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
 .error{margin-top:12px;border-radius:14px;padding:11px 13px;background:rgba(255,69,58,.14);border:1px solid rgba(255,69,58,.3);color:#ff9b94;font-size:12px;line-height:1.5;word-break:break-word}
 .error[hidden]{display:none}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:100;padding:11px 14px;border-radius:14px;background:rgba(64,20,18,.95);border:1px solid rgba(255,105,97,.55);color:#ffd7d4;font-size:12.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);word-break:break-word}
-.resolve .resolve-status{margin:11px 0 0;font-size:12px;color:#a1a1a6;line-height:1.5}
-.resolve .resolve-status.err{color:#ff9b94}
-.candidates{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
-.cand{appearance:none;width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#f5f5f7;border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit}
-.cand.selected{border-color:rgba(100,210,255,.7);background:rgba(10,132,255,.16);box-shadow:0 0 0 2px rgba(10,132,255,.18)}
-.cand .radio{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-top:1px;position:relative}
-.cand.selected .radio{border-color:#64d2ff}
-.cand.selected .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#64d2ff}
-.cand-body{min-width:0;flex:1}
-.cand-title{font-size:13.5px;font-weight:650;line-height:1.35;word-break:break-word}
-.cand-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#d1d1d6}
+.modal-backdrop{position:fixed;inset:0;width:100%;height:100%;z-index:90;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.54);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);animation:fadeIn .2s ease}
+.sheet{width:100%;max-width:560px;max-height:86vh;max-height:86dvh;min-height:0;display:flex;flex-direction:column;background:rgba(28,30,38,.9);border:1px solid rgba(255,255,255,.14);border-bottom:none;border-radius:26px 26px 0 0;box-shadow:0 -22px 60px rgba(0,0,0,.55);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);padding:10px 16px calc(16px + env(safe-area-inset-bottom));animation:sheetUp .34s cubic-bezier(.22,1,.36,1)}
+.sheet-grabber{width:38px;height:5px;border-radius:999px;background:rgba(255,255,255,.22);margin:2px auto 12px;flex:none}
+.sheet-body{display:flex;flex-direction:column;min-height:0;flex:1}
+.sheet-panel{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px;flex:none}
+.sheet-title{font-size:18px;font-weight:700;letter-spacing:-.3px;line-height:1.25;overflow-wrap:anywhere}
+.sheet-sub{margin-top:4px;font-size:12px;color:#a1a1a6;line-height:1.45;overflow-wrap:anywhere}
+.modal-loading{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 8px 8px}
+.modal-loading .sheet-title{font-size:16px}
+.modal-loading .sheet-sub{margin:6px 0 18px}
+.modal-loading .btn{max-width:240px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:#64d2ff;animation:spin .8s linear infinite;margin-bottom:15px}
+.modal-error-icon{width:46px;height:46px;border-radius:50%;background:rgba(255,69,58,.16);border:1px solid rgba(255,69,58,.35);color:#ff9b94;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin-bottom:12px}
+.candidates{display:flex;flex-direction:column;gap:8px;margin:4px 0 12px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;flex:1 1 auto;padding:1px 1px 2px}
+.cand{appearance:none;width:100%;min-width:0;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#f5f5f7;border-radius:15px;padding:12px;cursor:pointer;font:inherit;transition:border-color .15s ease,background .15s ease,transform .12s ease;-webkit-tap-highlight-color:transparent}
+.cand:active{transform:scale(.985)}
+.cand.selected{border-color:rgba(100,210,255,.75);background:rgba(10,132,255,.17);box-shadow:0 0 0 2px rgba(10,132,255,.18)}
+.cand .radio{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-top:1px;position:relative;transition:border-color .15s ease,background .15s ease}
+.cand.selected .radio{border-color:#64d2ff;background:rgba(100,210,255,.14)}
+.cand.selected .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#64d2ff}
+.cand-body{min-width:0;flex:1;display:block}
+.cand-title{display:block;font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.cand-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;min-width:0}
 .chip{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#d1d1d6;border:1px solid rgba(255,255,255,.09);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.tv{background:rgba(48,209,88,.16);border-color:rgba(48,209,88,.35);color:#7ee787}
 .chip.android{background:rgba(10,132,255,.18);border-color:rgba(64,210,255,.35);color:#8fd3ff}
 .chip.ok{background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.25);color:#8fe3a1}
 .chip.warn{background:rgba(255,159,10,.12);border-color:rgba(255,159,10,.25);color:#ffc56b}
-.cand-sub{margin-top:5px;font-size:10.5px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.note{margin:15px 4px 0;color:#8e8e93;font-size:11px;line-height:1.55;text-align:center}
+.cand-sub{display:block;margin-top:5px;font-size:10.5px;color:#8e8e93;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
+.sheet-actions{display:flex;flex-direction:column;gap:8px;flex:none;padding-top:2px}
+.note{margin:15px 4px 0;color:#8e8e93;font-size:11px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
 .foot{margin-top:10px;color:#636366;font-size:10px;text-align:center;letter-spacing:.3px}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(26px) scale(.985);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes sheetPop{from{transform:translateY(16px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (min-width:600px) and (min-height:640px){.modal-backdrop{align-items:center;padding:24px}.sheet{border-radius:26px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:18px;max-height:78vh;max-height:78dvh;animation:sheetPop .3s cubic-bezier(.22,1,.36,1)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:520px){body{padding-top:34px}.panel{padding:20px 20px 19px}.url-row{flex-direction:row}.url-row .url-input{flex:1}.url-row .btn{width:auto;white-space:nowrap;padding-left:20px;padding-right:20px}}
 </style>
 </head>
@@ -163,17 +189,10 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
   </section>
 
   <div class="grid">
-    <section id="resolveCard" class="card panel resolve" hidden>
-      <h2 id="resolveTitle"></h2>
-      <p id="resolveHint"></p>
-      <div id="resolveStatus" class="resolve-status" hidden></div>
-      <div id="candidateList" class="candidates" role="radiogroup"></div>
-      <button id="confirmBtn" class="btn primary" type="button" hidden></button>
-    </section>
     <section class="card panel">
       <h2 id="chooseTitle"></h2>
       <p id="chooseHint"></p>
-      <input id="fileInput" class="file-input" type="file" accept=".apk,application/vnd.android.package-archive">
+      <input id="fileInput" class="file-input" type="file">
       <label id="chooseButton" class="btn primary" for="fileInput"></label>
     </section>
     <section class="card panel">
@@ -192,6 +211,39 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
   <p class="note" id="securityNote"></p>
   <p class="foot">TVAppStore · Local Network</p>
 </div>
+
+<div id="modalBackdrop" class="modal-backdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grabber" aria-hidden="true"></div>
+    <div class="sheet-body">
+      <div id="loadingView" class="modal-loading" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div id="loadingTitle" class="sheet-title"></div>
+        <div id="loadingHint" class="sheet-sub"></div>
+        <button id="resolveCancelBtn" class="btn ghost" type="button"></button>
+      </div>
+      <div id="candidatesView" class="sheet-panel" hidden>
+        <div class="sheet-head">
+          <div>
+            <div id="sheetTitle" class="sheet-title"></div>
+            <div id="sheetSub" class="sheet-sub"></div>
+          </div>
+        </div>
+        <div id="candidateList" class="candidates" role="radiogroup"></div>
+        <div class="sheet-actions">
+          <button id="confirmBtn" class="btn primary" type="button"></button>
+          <button id="sheetCancelBtn" class="btn ghost" type="button"></button>
+        </div>
+      </div>
+      <div id="errorView" class="modal-loading" hidden>
+        <div class="modal-error-icon" aria-hidden="true">!</div>
+        <div id="errorTitle" class="sheet-title"></div>
+        <div id="errorMsg" class="sheet-sub"></div>
+        <button id="errorOkBtn" class="btn primary" type="button"></button>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 (function(){
   "use strict";
@@ -206,6 +258,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
   var resolving = false;
   var resolveAbort = null;
   var resolveState = "none";
+  var resolveError = "";
   var candidates = [];
   var selectedIndex = -1;
   var listDirty = false;
@@ -256,53 +309,57 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     if (s.phase === "CANCELLED") return s.message || "";
     return "";
   }
-  function clearResolve(){
+  function closeResolve(){
     if (resolveAbort) { try { resolveAbort.abort(); } catch(e){} resolveAbort = null; }
     resolving = false;
     installSending = false;
     resolveState = "none";
+    resolveError = "";
     candidates = [];
     selectedIndex = -1;
     listDirty = true;
     render();
   }
-  function renderResolve(){
-    var card = byId("resolveCard");
-    if (resolveState === "none" || resolveState === "error") { card.hidden = true; return; }
-    card.hidden = false;
-    setText("resolveTitle", resolveState === "ready" ? L.candidatesTitle : L.urlTitle);
-    setText("resolveHint", resolveState === "ready" ? L.candidatesHint : "");
-    var hintEl = card.querySelector("p");
-    if (hintEl) hintEl.hidden = resolveState !== "ready";
-    var statusEl = byId("resolveStatus");
-    statusEl.className = "resolve-status";
-    if (resolveState === "loading") {
-      statusEl.hidden = false;
-      statusEl.textContent = L.resolving;
-      byId("candidateList").hidden = true;
-      byId("confirmBtn").hidden = true;
+  function renderModal(){
+    var open = resolveState !== "none";
+    byId("modalBackdrop").hidden = !open;
+    document.documentElement.classList.toggle("modal-open", open);
+    if (!open) return;
+    var loading = resolveState === "loading";
+    var ready = resolveState === "ready";
+    var failed = resolveState === "error";
+    byId("loadingView").hidden = !loading;
+    byId("candidatesView").hidden = !ready;
+    byId("errorView").hidden = !failed;
+    if (loading) {
+      setText("loadingTitle", L.resolving);
+      setText("loadingHint", L.resolvingHint);
+      setText("resolveCancelBtn", L.cancel);
       return;
     }
-    if (resolveState === "error") {
-      statusEl.hidden = true;
-      byId("candidateList").hidden = true;
-      byId("confirmBtn").hidden = true;
+    if (failed) {
+      setText("errorTitle", L.resolveFailed);
+      setText("errorMsg", resolveError || L.resolveFailed);
+      setText("errorOkBtn", L.ok);
       return;
     }
-    statusEl.hidden = true;
-    var list = byId("candidateList");
-    list.hidden = false;
-    var confirmBtn = byId("confirmBtn");
-    confirmBtn.hidden = false;
-    setText("confirmBtn", L.confirm);
-    confirmBtn.className = "btn primary" + ((selectedIndex < 0 || installSending || resolving) ? " disabled" : "");
-    confirmBtn.disabled = (selectedIndex < 0 || installSending || resolving);
-    if (listDirty) {
-      listDirty = false;
-      list.textContent = "";
-      for (var i = 0; i < candidates.length; i++) {
-        list.appendChild(buildCandidate(candidates[i], i));
+    if (ready) {
+      setText("sheetTitle", L.candidatesTitle);
+      setText("sheetSub", L.candidatesHint);
+      var list = byId("candidateList");
+      if (listDirty) {
+        listDirty = false;
+        list.textContent = "";
+        for (var i = 0; i < candidates.length; i++) {
+          list.appendChild(buildCandidate(candidates[i], i));
+        }
       }
+      var confirmBtn = byId("confirmBtn");
+      var blocked = selectedIndex < 0 || installSending || resolving;
+      confirmBtn.disabled = blocked;
+      confirmBtn.className = "btn primary" + (blocked ? " disabled" : "");
+      setText("confirmBtn", installSending ? L.pushing : L.confirm);
+      setText("sheetCancelBtn", L.cancel);
     }
   }
   function platformLabel(p){
@@ -366,7 +423,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
         all[j].className = "cand" + (j === index ? " selected" : "");
         all[j].setAttribute("aria-checked", j === index ? "true" : "false");
       }
-      renderResolve();
+      renderModal();
     });
     return btn;
   }
@@ -375,16 +432,23 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
   }
   function render(){
     byId("statusCard").className = "card status" + (st.phase === "SUCCESS" ? " success" : (st.phase === "FAILED" ? " failed" : (st.phase === "CANCELLED" ? " cancelled" : "")));
-    setText("statusTitle", localBusy ? L.sending : phaseTitle(st.phase));
+    var busyPhase = st.phase === "RECEIVING" || st.phase === "DOWNLOADING" || st.phase === "VERIFYING" || st.phase === "INSTALLING";
+    var rawVersion = st.versionName ? String(st.versionName).replace(/^[vV]/, "") : "";
+    var identity = st.appLabel ? (st.appLabel + (rawVersion ? " v" + rawVersion : "")) : "";
+    var showIdentity = busyPhase && !localBusy && identity !== "";
+    setText("statusTitle", localBusy ? L.sending : (showIdentity ? identity + " " + L.inProgress : phaseTitle(st.phase)));
     var detail = localBusy ? "" : detailText(st);
+    if (showIdentity) detail = st.phase === "INSTALLING" ? (st.message || L.installing) : phaseTitle(st.phase);
     var detailEl = byId("statusDetail");
     detailEl.hidden = !detail;
     detailEl.textContent = detail || "";
 
     var app = [];
-    if (st.appLabel) app.push(st.appLabel + (st.versionName ? " · v" + st.versionName : ""));
-    if (st.fileName) app.push(st.fileName);
-    if (st.packageName) app.push(st.packageName);
+    if (!showIdentity) {
+      if (st.appLabel) app.push(st.appLabel + (rawVersion ? " · v" + rawVersion : ""));
+      if (st.fileName) app.push(st.fileName);
+      if (st.packageName) app.push(st.packageName);
+    }
     var appEl = byId("statusApp");
     appEl.hidden = app.length === 0;
     appEl.textContent = app.join(" · ");
@@ -433,7 +497,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     byId("urlButton").className = "btn" + (disabled ? " disabled" : "");
     renderError();
     renderNetworkToast();
-    renderResolve();
+    renderModal();
   }
   function applyState(s){
     if (!s || typeof s !== "object") return;
@@ -450,10 +514,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     st.installPhase = s.installPhase || null;
     st.message = s.message || "";
     if (s.phase === "FAILED" && s.message && !localBusy) errorText = "";
-    if (s.busy && !localBusy && resolveState === "ready") {
+    if (s.busy && !localBusy && resolveState !== "none") {
+      if (resolveAbort) { try { resolveAbort.abort(); } catch(e){} resolveAbort = null; }
+      resolving = false;
+      installSending = false;
       candidates = [];
       selectedIndex = -1;
       resolveState = "none";
+      resolveError = "";
       listDirty = true;
     }
     render();
@@ -493,7 +561,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
       return;
     }
     showError("");
-    clearResolve();
+    if (resolveState !== "none") closeResolve();
     localBusy = true;
     st._localProgress = 0;
     st._localReceived = 0;
@@ -558,6 +626,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
   function resolvePage(url){
     resolving = true;
     resolveState = "loading";
+    resolveError = "";
     candidates = [];
     selectedIndex = -1;
     listDirty = true;
@@ -589,7 +658,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
         else if (res.status === 404 || (data && data.errorCode === "NO_APK_FOUND")) msg = L.noCandidates;
         else if (res.status === 409) msg = (data && data.message) || L.resolveFailed;
         else if (data && data.errorCode === "FORBIDDEN_HOST" && L.resolveFailed) msg = data.message || L.resolveFailed;
-        showError(msg);
+        resolveError = msg;
       }
       render();
     }).catch(function(err){
@@ -597,10 +666,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
       if (resolveAbort !== controller) return;
       resolveAbort = null;
       resolving = false;
-      resolveState = "none";
       if (timedOut) {
-        showError(L.resolveTimeout);
+        resolveState = "error";
+        resolveError = L.resolveTimeout;
       } else {
+        resolveState = "none";
+        candidates = [];
+        selectedIndex = -1;
+        listDirty = true;
         networkError = true;
         setConnected(false);
       }
@@ -615,25 +688,31 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     installSending = true;
     showError("");
     render();
-    postJson("api/install", {url: chosen.url, title: chosen.title || null}).then(function(res){
+    postJson("api/install", {url: chosen.url, title: chosen.title || null, version: chosen.version || null}).then(function(res){
       installSending = false;
       if (res.ok && res.data) {
         resolveState = "none";
+        resolveError = "";
         candidates = [];
         selectedIndex = -1;
         listDirty = true;
         errorText = "";
         applyState(res.data);
-      } else if (res.data && res.status !== 409) {
-        applyState(res.data);
-        showError(res.data.message || L.uploadFailed);
       } else {
-        showError((res.data && res.data.message) || L.uploadFailed);
+        var msg = (res.data && res.data.message) || L.uploadFailed;
+        resolveState = "error";
+        resolveError = msg;
+        if (res.data) applyState(res.data);
+        render();
       }
-      render();
       refreshStatus();
     }).catch(function(){
       installSending = false;
+      resolveState = "none";
+      resolveError = "";
+      candidates = [];
+      selectedIndex = -1;
+      listDirty = true;
       networkError = true;
       setConnected(false);
       render();
@@ -658,7 +737,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     if (!ok) { showError(L.invalidUrl); return; }
     showError("");
     if (directApk) {
-      clearResolve();
+      if (resolveState !== "none") closeResolve();
       postJson("api/url", {url: raw}).then(function(res){
         if (res.data) {
           applyState(res.data);
@@ -702,6 +781,12 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f
     byId("urlForm").addEventListener("submit", sendUrl);
     byId("cancelBtn").addEventListener("click", postCancel);
     byId("confirmBtn").addEventListener("click", confirmInstall);
+    byId("resolveCancelBtn").addEventListener("click", closeResolve);
+    byId("sheetCancelBtn").addEventListener("click", closeResolve);
+    byId("errorOkBtn").addEventListener("click", closeResolve);
+    document.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && resolveState !== "none" && !installSending) closeResolve();
+    });
     document.addEventListener("visibilitychange", function(){
       if (!document.hidden) refreshStatus();
     });

@@ -156,6 +156,12 @@ fun ScanInstallScreen(
         }
         LanServerUiState.READY -> {
             val message = manager.statusMessage(state, strings)
+            val appName = state.appLabel?.takeIf { it.isNotBlank() }
+            val appVersion = state.versionName?.takeIf { it.isNotBlank() }
+                ?.trim()?.removePrefix("v")?.removePrefix("V")
+            val appIdentity = appName?.let { label ->
+                if (!appVersion.isNullOrBlank()) label + " v" + appVersion else label
+            }
             when (phase) {
                 LanInstallPhase.IDLE -> {
                     phaseTitle = strings.scanInstallWaitingPush
@@ -163,23 +169,43 @@ fun ScanInstallScreen(
                     phaseColor = TvColors.OnSurface
                 }
                 LanInstallPhase.RECEIVING -> {
-                    phaseTitle = strings.scanInstallReceiving
-                    phaseDetail = ""
+                    if (appIdentity != null) {
+                        phaseTitle = appIdentity + " " + strings.scanInstallInProgress
+                        phaseDetail = strings.scanInstallReceiving
+                    } else {
+                        phaseTitle = strings.scanInstallReceiving
+                        phaseDetail = ""
+                    }
                     phaseColor = TvColors.OnSurface
                 }
                 LanInstallPhase.DOWNLOADING -> {
-                    phaseTitle = strings.scanInstallDownloading
-                    phaseDetail = ""
+                    if (appIdentity != null) {
+                        phaseTitle = appIdentity + " " + strings.scanInstallInProgress
+                        phaseDetail = strings.scanInstallDownloading
+                    } else {
+                        phaseTitle = strings.scanInstallDownloading
+                        phaseDetail = ""
+                    }
                     phaseColor = TvColors.OnSurface
                 }
                 LanInstallPhase.VERIFYING -> {
-                    phaseTitle = strings.scanInstallVerifying
-                    phaseDetail = ""
+                    if (appIdentity != null) {
+                        phaseTitle = appIdentity + " " + strings.scanInstallInProgress
+                        phaseDetail = strings.scanInstallVerifying
+                    } else {
+                        phaseTitle = strings.scanInstallVerifying
+                        phaseDetail = ""
+                    }
                     phaseColor = TvColors.OnSurface
                 }
                 LanInstallPhase.INSTALLING -> {
-                    phaseTitle = message
-                    phaseDetail = ""
+                    if (appIdentity != null) {
+                        phaseTitle = appIdentity + " " + strings.scanInstallInProgress
+                        phaseDetail = message
+                    } else {
+                        phaseTitle = message
+                        phaseDetail = ""
+                    }
                     phaseColor = TvColors.OnSurface
                 }
                 LanInstallPhase.SUCCESS -> {
@@ -569,11 +595,7 @@ fun ScanInstallScreen(
 
                         val appLabel = state.appLabel
                         val version = state.versionName
-                        if (!appLabel.isNullOrBlank() &&
-                            (phase == LanInstallPhase.VERIFYING ||
-                                phase == LanInstallPhase.INSTALLING ||
-                                phase == LanInstallPhase.SUCCESS)
-                        ) {
+                        if (!appLabel.isNullOrBlank() && phase == LanInstallPhase.SUCCESS) {
                             Spacer(modifier = Modifier.height(12.dp))
                             Text(
                                 text = appLabel + (if (!version.isNullOrBlank()) " · v" + version else ""),

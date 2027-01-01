@@ -467,12 +467,15 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            val identity = guessApkIdentity(displayName)
             _state.value = LanInstallState(
                 phase = LanInstallPhase.RECEIVING,
                 progress = 0f,
                 receivedBytes = 0L,
                 totalBytes = contentLength,
                 fileName = displayName,
+                appLabel = identity.first,
+                versionName = identity.second,
             )
             return UploadStart.Ready(uid, partFile, contentLength, displayName)
         }
@@ -546,13 +549,14 @@ class LanInstallManager(
         submitUrlInternal(rawUrl, requireApkExtension = true, title = null)
 
     /** Pushes a candidate the phone user confirmed after page recognition. */
-    fun submitResolvedUrl(rawUrl: String, title: String?): SubmitResult =
-        submitUrlInternal(rawUrl, requireApkExtension = false, title = title)
+    fun submitResolvedUrl(rawUrl: String, title: String?, version: String? = null): SubmitResult =
+        submitUrlInternal(rawUrl, requireApkExtension = false, title = title, version = version)
 
     private fun submitUrlInternal(
         rawUrl: String,
         requireApkExtension: Boolean,
         title: String?,
+        version: String? = null,
     ): SubmitResult {
         val job: Job
         synchronized(lock) {
@@ -575,6 +579,9 @@ class LanInstallManager(
                 LanInstallPolicy.sanitizeApkFileName(withExt)
             }
             val displayName = titleFileName ?: LanInstallPolicy.fileNameFromUrl(url, fallbackName)
+            val identity = guessApkIdentity(displayName)
+            val initialLabel = cleanTitle ?: identity.first
+            val initialVersion = normalizeVersionLabel(version) ?: identity.second
             val dir = File(baseDir, "downloads").apply { mkdirs() }
             val partFile = File(dir, uid + ".part")
             val finalFile = File(dir, uid + ".apk")
@@ -592,7 +599,8 @@ class LanInstallManager(
                 receivedBytes = 0L,
                 totalBytes = null,
                 fileName = displayName,
-                appLabel = cleanTitle,
+                appLabel = initialLabel,
+                versionName = initialVersion,
             )
             job = scope.launch {
                 downloadAndInstall(
@@ -608,6 +616,29 @@ class LanInstallManager(
             activeJob = job
         }
         return SubmitResult.Accepted
+    }
+
+    /** Best-effort display name/version before the APK manifest is parsed. */
+    private fun guessApkIdentity(displayName: String): Pair<String?, String?> {
+        var base = displayName.trim()
+        if (base.lowercase(Locale.ROOT).endsWith(".apk")) base = base.dropLast(4)
+        base = base.trim()
+        if (base.isEmpty()) return null to null
+        val match = Regex("""(?i)(?:^|[\s._-])v?(\d+(?:\.\d+){1,3})(?=$|[\s._-])""").find(base)
+        if (match == null) return base.take(80) to null
+        val version = match.groupValues[1].take(24)
+        val name = (base.substring(0, match.range.first) + base.substring(match.range.last + 1))
+            .trim { it.isWhitespace() || it == '-' || it == '_' || it == '.' }
+            .takeIf { it.isNotEmpty() }
+            ?: base
+        return name.take(80) to version
+    }
+
+    private fun normalizeVersionLabel(raw: String?): String? {
+        val trimmed = raw?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        val stripped = if (trimmed.startsWith("v", ignoreCase = true)) trimmed.drop(1) else trimmed
+        return stripped.trim().take(32).takeIf { it.isNotEmpty() }
     }
 
     data class ResolveHttpResult(val httpCode: Int, val json: String)

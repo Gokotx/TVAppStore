@@ -1,10 +1,15 @@
 package com.tvappstore.tv.ui.screens
 
-import android.graphics.Bitmap
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,7 +38,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -48,7 +52,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -63,7 +66,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.tv.material3.Text
@@ -73,6 +75,7 @@ import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallManager
 import com.tvappstore.tv.install.InstalledAppInfo
 import com.tvappstore.tv.install.InstalledAppMatcher
+import com.tvappstore.tv.install.InstalledAppsSnapshot
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvEditorialCard
 import com.tvappstore.tv.ui.components.TvTopNavBar
@@ -83,11 +86,10 @@ import com.tvappstore.tv.ui.i18n.AppStrings
 import com.tvappstore.tv.ui.i18n.LocalAppStrings
 import com.tvappstore.tv.ui.theme.LocalIsDarkTheme
 import com.tvappstore.tv.ui.theme.TvColors
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 internal data class InstalledUiItem(
@@ -114,19 +116,16 @@ internal fun installedVersionText(
     }
 }
 
-private suspend fun loadInstalledItems(
-    context: android.content.Context,
-    installManager: InstallManager,
+/** Pure, in-memory mapping from the cached snapshot to sorted UI cards. */
+private fun buildInstalledItems(
+    snapshot: InstalledAppsSnapshot,
     installController: AppInstallController,
     apps: List<AppEntry>,
-): List<InstalledUiItem> = withContext(Dispatchers.IO) {
+    resolvedPackages: Map<String, String>,
+): List<InstalledUiItem> {
     val appsByPackageName = apps.associateBy { it.packageName }
     val appsById = apps.associateBy { it.id }
-    val resolvedPackages = installController.resolvedPackages.value
-    val records = runCatching { installManager.getAllInstalledPackages() }
-        .getOrDefault(emptyList())
-        .filter { it.packageName != context.packageName }
-    records.mapNotNull { record ->
+    return snapshot.records.mapNotNull { record ->
         val catalogApp = InstalledAppMatcher.catalogAppFor(
             packageName = record.packageName,
             appsByPackageName = appsByPackageName,
@@ -142,11 +141,6 @@ private suspend fun loadInstalledItems(
             targetRelease = targetRelease,
             installed = InstalledAppInfo(record.versionCode, record.versionName),
         )
-        val icon = runCatching {
-            installManager.getInstalledAppIcon(record.packageName)
-                ?.toBitmap(192, 192, Bitmap.Config.ARGB_8888)
-                ?.asImageBitmap()
-        }.getOrNull()
         InstalledUiItem(
             packageName = record.packageName,
             label = record.label?.takeIf { it.isNotBlank() } ?: record.packageName,
@@ -155,7 +149,7 @@ private suspend fun loadInstalledItems(
             catalogApp = catalogApp,
             updateAvailable = updateAvailable,
             isLaunchable = record.isLaunchable,
-            icon = icon,
+            icon = snapshot.icons[record.packageName],
         )
     }.sortedWith(
         compareByDescending<InstalledUiItem> { it.updateAvailable }
@@ -187,9 +181,13 @@ fun InstalledScreen(
     val context = LocalContext.current
     val tvApplication = remember(context) { context.applicationContext as? TvAppStoreApp }
     val installController = tvApplication?.installController
-    val installManager = tvApplication?.installManager
     val resolvedPackages by (installController?.resolvedPackages ?: flowOf(emptyMap()))
         .collectAsState(initial = emptyMap())
+    val installedStore = tvApplication?.installedAppsStore
+    val installedSnapshotFlow = remember(installedStore) {
+        installedStore?.state ?: MutableStateFlow(InstalledAppsSnapshot(loaded = true))
+    }
+    val snapshot by installedSnapshotFlow.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val internalListState = rememberLazyListState()
@@ -201,32 +199,24 @@ fun InstalledScreen(
     var didAutoFocusTopNav by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    var refreshTick by remember { mutableIntStateOf(0) }
-    var items by remember { mutableStateOf<List<InstalledUiItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(true) }
+    val items = remember(snapshot, apps, resolvedPackages, installController) {
+        val controller = installController
+        if (controller == null) emptyList()
+        else buildInstalledItems(snapshot, controller, apps, resolvedPackages)
+    }
+    // Only show the skeleton before the first scan finishes; cached data stays on screen
+    // while a refresh runs in the background.
+    val loading = !snapshot.loaded && installedStore != null && installController != null
 
-    DisposableEffect(lifecycleOwner) {
+    LaunchedEffect(installedStore) {
+        installedStore?.ensureLoaded()
+    }
+    DisposableEffect(lifecycleOwner, installedStore) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) refreshTick += 1
+            if (event == Lifecycle.Event.ON_RESUME) installedStore?.ensureLoaded()
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-    }
-
-    LaunchedEffect(refreshTick, apps, resolvedPackages, installController, installManager) {
-        val controller = installController
-        val manager = installManager
-        if (controller == null || manager == null) {
-            items = emptyList()
-            loading = false
-            return@LaunchedEffect
-        }
-        if (refreshTick == 0) loading = true
-        val loaded = runCatching {
-            loadInstalledItems(context, manager, controller, apps)
-        }.getOrDefault(emptyList())
-        items = loaded
-        loading = false
     }
 
     // Returning from a detail page lands on the exact installed card that was opened.
@@ -302,7 +292,7 @@ fun InstalledScreen(
                     onSelectInstalled = {},
                     onSelectSearch = onNavigateSearch,
                     onOpenSettings = onOpenSettings,
-                    onRefresh = null,
+                    onRefresh = installedStore?.let { store -> { store.refresh() } },
                 )
             } else {
                 Spacer(modifier = Modifier.height(TvTopNavBarHeight - 24.dp))
@@ -310,12 +300,21 @@ fun InstalledScreen(
         }
         item(key = "installed_title") {
             Text(
-                text = strings.installedTitle(items.size),
-                color = TvColors.OnSurface,
+                text = if (loading) strings.installedLoading else strings.installedTitle(items.size),
+                color = if (loading) TvColors.OnSurfaceSecondary else TvColors.OnSurface,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 56.dp),
             )
+        }
+        if (loading) {
+            items(count = 2, key = { "installed_skeleton_$it" }) {
+                InstalledSkeletonRow(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 56.dp),
+                )
+            }
         }
         if (!loading && items.isEmpty()) {
             item(key = "installed_empty") {
@@ -399,6 +398,74 @@ fun InstalledScreen(
                 }
                 repeat((3 - rowItems.size).coerceAtLeast(0)) {
                     Spacer(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+/** Apple TV style quiet skeleton shown only while the very first scan is running. */
+@Composable
+private fun InstalledSkeletonRow(modifier: Modifier = Modifier) {
+    val transition = rememberInfiniteTransition(label = "installedSkeleton")
+    val pulse = transition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 0.78f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 850, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "installedSkeletonPulse",
+    )
+    val cardBrush = remember {
+        Brush.linearGradient(listOf(Color(0xFF2B2E36), Color(0xFF1B1D22)))
+    }
+    Row(
+        // Read the animation state only in the draw layer: no recomposition per frame.
+        modifier = modifier.graphicsLayer { alpha = pulse.value },
+        horizontalArrangement = Arrangement.spacedBy(22.dp),
+    ) {
+        repeat(3) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(16f / 9f)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(cardBrush),
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color(0xFF24262D)),
+                    )
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.62f)
+                                .height(12.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(Color(0xFF24262D)),
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.34f)
+                                .height(9.dp)
+                                .clip(RoundedCornerShape(5.dp))
+                                .background(Color(0xFF1F2127)),
+                        )
+                    }
                 }
             }
         }

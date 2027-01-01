@@ -509,7 +509,8 @@ class LanInstallServer(
             return
         }
         val title = json.optString("title", "").trim().takeIf { it.isNotEmpty() }
-        when (val result = manager.submitResolvedUrl(url, title)) {
+        val version = json.optString("version", "").trim().takeIf { it.isNotEmpty() }
+        when (val result = manager.submitResolvedUrl(url, title, version)) {
             is LanInstallManager.SubmitResult.Accepted -> sendJson(client, 200, manager.statusJson())
             is LanInstallManager.SubmitResult.Rejected -> {
                 sendJson(client, result.httpCode, manager.errorResponseJson(result.error))

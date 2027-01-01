@@ -10,6 +10,7 @@ import com.tvappstore.tv.data.repository.CatalogRepository
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallManager
+import com.tvappstore.tv.install.InstalledAppsStore
 import com.tvappstore.tv.lan.LanInstallManager
 import com.tvappstore.tv.network.MirrorImageInterceptor
 import com.tvappstore.tv.network.MirrorResolver
@@ -46,6 +47,7 @@ class TvAppStoreApp : Application() {
         )
     }
     val installManager by lazy { InstallManager(this) }
+    val installedAppsStore by lazy { InstalledAppsStore(this, installManager) }
 
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var startupUpdateCheckStarted = false
@@ -140,6 +142,8 @@ class TvAppStoreApp : Application() {
             }
         }
         installController.register()
+        installedAppsStore.register()
+        installedAppsStore.ensureLoaded()
         // Probe media mirrors in the background so the first detail page does not
         // pay for latency probes on top of image downloads.
         mirrorResolver.warmUp()
