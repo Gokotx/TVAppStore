@@ -13,6 +13,7 @@ import com.tvappstore.tv.data.model.AppEntry
 import com.tvappstore.tv.data.model.ReleaseInfo
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.download.DownloadStatus
+import com.tvappstore.tv.linkinstall.LinkInstallStore
 import com.tvappstore.tv.update.sanitizeUpdateApkFileName
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,18 @@ data class InstallSessionState(
     val error: InstallError? = null,
 )
 
+enum class LinkUpdateInstallPhase {
+    DOWNLOADING,
+    INSTALLING,
+    FAILED,
+}
+
+data class LinkUpdateInstallState(
+    val packageName: String,
+    val phase: LinkUpdateInstallPhase,
+    val error: InstallError? = null,
+)
+
 /**
  * Drives the catalog app install lifecycle: download (via [ApkDownloadEngine]), APK hand-off to
  * the installer, and the installed-state bookkeeping that drives the "Open / Update / Uninstall"
@@ -75,6 +88,7 @@ class AppInstallController(
     private val context: Context,
     private val installManager: InstallManager,
     private val downloadEngine: ApkDownloadEngine,
+    private val linkInstallStore: LinkInstallStore? = null,
     val romProfile: TvRomProfile = TvRomProfile.detect(context),
 ) {
     companion object {
@@ -94,8 +108,11 @@ class AppInstallController(
         const val SYSTEM_INSTALLER_POLL_MS = 700L
 
         private const val KEY_RESOLVED_PACKAGES = "resolved_packages"
+        const val LINK_UPDATE_APP_ID_PREFIX = "link-update-"
 
         fun taskId(appId: String): String = TASK_PREFIX + appId
+
+        fun linkUpdateAppId(packageName: String): String = LINK_UPDATE_APP_ID_PREFIX + packageName
 
         /**
          * Maps a PackageInstaller failure status to a user-actionable error. [PackageInstaller.STATUS_FAILURE_TIMEOUT]
@@ -142,6 +159,10 @@ class AppInstallController(
     private val _sessions = MutableStateFlow<Map<String, InstallSessionState>>(emptyMap())
     val sessions: StateFlow<Map<String, InstallSessionState>> = _sessions.asStateFlow()
 
+    /** packageName -> link-pushed update install phase (no per-byte progress updates). */
+    private val _linkUpdates = MutableStateFlow<Map<String, LinkUpdateInstallState>>(emptyMap())
+    val linkUpdates: StateFlow<Map<String, LinkUpdateInstallState>> = _linkUpdates.asStateFlow()
+
     /**
      * appId -> package name read from the downloaded APK itself or matched from the TV's installed
      * packages. Usually identical to the catalog packageName, but some releases ship APKs whose
@@ -181,6 +202,7 @@ class AppInstallController(
         val excludedUrls: Set<String> = emptySet(),
         val localPath: String? = null,
         val ephemeral: Boolean = false,
+        val linkUpdate: Boolean = false,
     )
 
     private data class ArchiveInfo(
@@ -426,10 +448,104 @@ class AppInstallController(
         }
         systemAttempts.remove(appId)
         systemInstallerMode.remove(appId)
-        pendingInstalls.remove(appId)
+        val request = pendingInstalls.remove(appId)
         completedLocalInstalls.remove(appId)
         archiveInfos.remove(appId)
         _sessions.update { it - appId }
+        cleanupRequestFiles(appId, request)
+    }
+
+    /**
+     * Starts installing an already verified link update APK. The synthetic appId is never saved
+     * into resolvedPackages; success is recorded only after the strict install result verifier.
+     */
+    fun startLinkUpdateInstall(packageName: String, apkFileName: String? = null) {
+        val record = linkInstallStore?.get(packageName) ?: return
+        val apkUrl = record.updateApkUrl?.takeIf { it.isNotBlank() } ?: return
+        val appId = linkUpdateAppId(packageName)
+        cancelWatchdog(appId)
+        pipelineJobs.remove(appId)?.cancel()
+        appSessions.remove(appId)?.let { sessionId -> forgetSession(sessionId, appId, abandon = true) }
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        archiveInfos.remove(appId)
+        val versionLabel = record.updateLatestVersionName ?: record.updateLatestVersionCode?.toString() ?: "update"
+        val rawName = apkFileName?.takeIf { it.lowercase().endsWith(".apk") }
+            ?: (packageName + "-" + versionLabel + ".apk")
+        val fileName = sanitizeUpdateApkFileName(rawName, versionLabel)
+        val request = PendingInstall(
+            appId = appId,
+            packageName = packageName,
+            url = apkUrl,
+            fileName = fileName,
+            sizeBytes = record.updateSizeBytes,
+            sha256 = null,
+            linkUpdate = true,
+        )
+        pendingInstalls[appId] = request
+        _sessions.update { it - appId }
+        _linkUpdates.update {
+            it + (packageName to LinkUpdateInstallState(packageName, LinkUpdateInstallPhase.DOWNLOADING))
+        }
+        enqueueDownload(request)
+        followDownload(appId)
+    }
+
+    /** Cancels an in-flight link update download/install request and frees its APK file. */
+    fun cancelLinkUpdate(packageName: String) {
+        val appId = linkUpdateAppId(packageName)
+        val taskId = taskId(appId)
+        downloadEngine.cancel(taskId)
+        cancelWatchdog(appId)
+        pipelineJobs.remove(appId)?.cancel()
+        appSessions.remove(appId)?.let { sessionId -> forgetSession(sessionId, appId, abandon = true) }
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        val request = pendingInstalls.remove(appId)
+        archiveInfos.remove(appId)
+        _sessions.update { it - appId }
+        _linkUpdates.update { it - packageName }
+        cleanupRequestFiles(appId, request)
+    }
+
+    fun dismissLinkUpdateFailure(packageName: String) {
+        _linkUpdates.update { map ->
+            if (map[packageName]?.phase == LinkUpdateInstallPhase.FAILED) map - packageName else map
+        }
+    }
+
+    private fun cleanupRequestFiles(appId: String, request: PendingInstall?) {
+        request?.localPath?.let { InstallFileCleanup.deleteOwnedFile(context, it) }
+        InstallFileCleanup.deleteTaskFiles(context, downloadEngine, taskId(appId))
+        InstallFileCleanup.cleanupExternalCopies(context)
+    }
+
+    private fun failLinkUpdate(appId: String, packageName: String, error: InstallError, showFailure: Boolean) {
+        cancelWatchdog(appId)
+        appSessions.remove(appId)?.let { sessionId -> forgetSession(sessionId, appId, abandon = true) }
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        val request = pendingInstalls.remove(appId)
+        archiveInfos.remove(appId)
+        _sessions.update { it - appId }
+        _linkUpdates.update { map ->
+            if (showFailure) map + (packageName to LinkUpdateInstallState(packageName, LinkUpdateInstallPhase.FAILED, error))
+            else map - packageName
+        }
+        cleanupRequestFiles(appId, request)
+    }
+
+    private fun verifyLinkUpdateApk(packageName: String, apkFile: File): Boolean {
+        val record = linkInstallStore?.get(packageName) ?: return false
+        val installed = installManager.getInstalledInfo(packageName) ?: return false
+        val archive = ApkIdentity.readArchive(context, apkFile) ?: return false
+        if (archive.packageName != packageName) return false
+        val expectedSignature = record.signatureSha256?.takeIf { it.isNotBlank() }
+            ?: ApkIdentity.readInstalled(context, packageName)?.signatureSha256
+        if (!ApkIdentity.signatureMatches(expectedSignature, archive.signatureSha256)) return false
+        if (archive.versionCode <= installed.versionCode) return false
+        if (!ApkIdentity.isCompatible(archive, Build.VERSION.SDK_INT)) return false
+        return true
     }
 
     /** True once, when an ephemeral local install reported PackageInstaller.STATUS_SUCCESS. */
@@ -438,6 +554,11 @@ class AppInstallController(
 
     fun onLocalInstallResumed(appId: String) {
         onInstallResumed(appId)
+    }
+
+    /** Call from ON_RESUME of the Installed tab to reconcile an active link update install. */
+    fun onLinkUpdateResumed(packageName: String) {
+        onInstallResumed(linkUpdateAppId(packageName))
     }
 
     fun pause(appId: String) {
@@ -482,7 +603,15 @@ class AppInstallController(
             InstallSessionPhase.AWAITING_PERMISSION -> {
                 val path = completedApkPath(appId)
                 if (path == null) {
-                    _sessions.update { it - appId }
+                    val request = pendingInstalls[appId]
+                    if (request?.linkUpdate == true) {
+                        failLinkUpdate(appId, request.packageName, InstallError.FILE_MISSING, showFailure = false)
+                    } else {
+                        pendingInstalls.remove(appId)
+                        archiveInfos.remove(appId)
+                        _sessions.update { it - appId }
+                        cleanupRequestFiles(appId, request)
+                    }
                     return
                 }
                 if (installManager.canInstallUnknownSources()) {
@@ -501,7 +630,7 @@ class AppInstallController(
             }
             InstallSessionPhase.AWAITING_SYSTEM_INSTALLER -> {
                 if (systemAttempts[appId] == null) {
-                    _sessions.update { it - appId }
+                    abandonUninstalledAttempt(appId)
                     return
                 }
                 if (checkSystemInstallCompleted(appId)) return
@@ -512,17 +641,30 @@ class AppInstallController(
                     delay(RECONCILE_DELAY_MS)
                     watchdogJobs.remove(appId)
                     if (checkSystemInstallCompleted(appId)) return@launch
-                    systemAttempts.remove(appId)
-                    _sessions.update { it - appId }
-                    val request = pendingInstalls[appId]
-                    if (request != null && !request.ephemeral) {
-                        refreshInstalled(request.packageName)
-                        _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
-                    }
+                    abandonUninstalledAttempt(appId)
                 }
             }
             else -> Unit
         }
+    }
+
+    /** Reconcile timed out without an installed change: drop the request and free its APK. */
+    private fun abandonUninstalledAttempt(appId: String) {
+        systemAttempts.remove(appId)
+        systemInstallerMode.remove(appId)
+        val request = pendingInstalls[appId]
+        if (request?.linkUpdate == true) {
+            failLinkUpdate(appId, request.packageName, InstallError.CANCELLED, showFailure = false)
+            return
+        }
+        if (request != null && !request.ephemeral) {
+            refreshInstalled(request.packageName)
+            _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+        }
+        pendingInstalls.remove(appId)
+        archiveInfos.remove(appId)
+        _sessions.update { it - appId }
+        cleanupRequestFiles(appId, request)
     }
 
     fun openApp(packageName: String): Boolean {
@@ -558,10 +700,31 @@ class AppInstallController(
                             it.status == DownloadStatus.FAILED ||
                             it.status == DownloadStatus.CANCELLED
                     }
-                if (terminal.status != DownloadStatus.COMPLETED) return@launch
+                val request = pendingInstalls[appId]
+                if (terminal.status != DownloadStatus.COMPLETED) {
+                    if (request?.linkUpdate == true) {
+                        val cancelled = terminal.status == DownloadStatus.CANCELLED
+                        failLinkUpdate(
+                            appId,
+                            request.packageName,
+                            if (cancelled) InstallError.CANCELLED else InstallError.INSTALL_FAILED,
+                            showFailure = !cancelled,
+                        )
+                    }
+                    return@launch
+                }
                 val path = terminal.filePath
                 if (path.isNullOrBlank() || !File(path).exists()) {
                     fail(appId, InstallError.FILE_MISSING)
+                    return@launch
+                }
+                if (request?.linkUpdate == true) {
+                    // The APK may have been swapped between the background check and now.
+                    if (!verifyLinkUpdateApk(request.packageName, File(path))) {
+                        failLinkUpdate(appId, request.packageName, InstallError.INVALID, showFailure = true)
+                    } else {
+                        beginInstall(appId, path)
+                    }
                     return@launch
                 }
                 if (isDownloadedApkCompatible(path)) {
@@ -570,7 +733,6 @@ class AppInstallController(
                 }
                 // The catalog metadata was missing or wrong for this variant (e.g. an x86 or
                 // too-new APK): exclude its URL and try the next compatible variant.
-                val request = pendingInstalls[appId]
                 if (request == null) {
                     fail(appId, InstallError.INCOMPATIBLE)
                     return@launch
@@ -634,6 +796,11 @@ class AppInstallController(
         cancelWatchdog(appId)
         systemAttempts.remove(appId)
         resolveApkInfo(appId, apkPath)
+        if (request.linkUpdate) {
+            _linkUpdates.update { map ->
+                map + (request.packageName to LinkUpdateInstallState(request.packageName, LinkUpdateInstallPhase.INSTALLING))
+            }
+        }
 
         val canInstall = installManager.canInstallUnknownSources()
         val preferSystem = romProfile.preferSystemInstaller || systemInstallerMode.contains(appId)
@@ -882,24 +1049,45 @@ class AppInstallController(
         systemAttempts.remove(appId)
         systemInstallerMode.remove(appId)
         val request = pendingInstalls.remove(appId)
+        val archive = archiveInfos.remove(appId)
         _sessions.update { it - appId }
-        if (request != null) {
-            if (request.ephemeral) {
-                completedLocalInstalls.add(appId)
-                archiveInfos[appId]?.packageName?.let { refreshInstalled(it) }
-                refreshInstalled(request.packageName)
-                archiveInfos.remove(appId)
-            } else {
-                refreshInstalled(request.packageName)
-                _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+        if (request == null) return
+        if (request.linkUpdate) {
+            val packageName = request.packageName
+            val installedNow = installManager.getInstalledInfo(packageName) ?: _installed.value[packageName]
+            if (installedNow != null) {
+                linkInstallStore?.markUpdated(packageName, installedNow.versionCode, installedNow.versionName, request.url)
             }
+            _linkUpdates.update { it - packageName }
+            archive?.packageName?.let { refreshInstalled(it) }
+            refreshInstalled(packageName)
+        } else if (request.ephemeral) {
+            completedLocalInstalls.add(appId)
+            archive?.packageName?.let { refreshInstalled(it) }
+            refreshInstalled(request.packageName)
+        } else {
+            refreshInstalled(request.packageName)
+            _resolvedPackages.value[appId]?.let { refreshInstalled(it) }
+            archive?.packageName?.let { refreshInstalled(it) }
         }
+        // The APK has been consumed by the installer; free the storage immediately.
+        cleanupRequestFiles(appId, request)
     }
 
     private fun fail(appId: String, error: InstallError) {
         cancelWatchdog(appId)
         systemAttempts.remove(appId)
         completedLocalInstalls.remove(appId)
+        val request = pendingInstalls[appId]
+        if (request?.linkUpdate == true) {
+            failLinkUpdate(appId, request.packageName, error, showFailure = error != InstallError.CANCELLED)
+            return
+        }
+        if (error == InstallError.CANCELLED) {
+            pendingInstalls.remove(appId)
+            archiveInfos.remove(appId)
+            cleanupRequestFiles(appId, request)
+        }
         _sessions.update { it + (appId to InstallSessionState(InstallSessionPhase.FAILED, error = error)) }
     }
 
@@ -951,7 +1139,8 @@ class AppInstallController(
             versionName = info.versionName?.takeIf { it.isNotBlank() },
             installedBefore = before,
         )
-        if (archivePackage != null && pendingInstalls[appId]?.ephemeral != true) {
+        val pending = pendingInstalls[appId]
+        if (archivePackage != null && pending?.ephemeral != true && pending?.linkUpdate != true) {
             setResolvedPackage(appId, archivePackage)
         }
     }

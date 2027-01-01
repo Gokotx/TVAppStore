@@ -288,6 +288,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
   var resolveAbort = null;
   var resolveState = "none";
   var resolveError = "";
+  var resolvedSourceUrl = "";
   var candidates = [];
   var selectedIndex = -1;
   var listDirty = false;
@@ -368,6 +369,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     installSending = false;
     resolveState = "none";
     resolveError = "";
+    resolvedSourceUrl = "";
     candidates = [];
     selectedIndex = -1;
     listDirty = true;
@@ -610,6 +612,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
       if (resolveAbort) { try { resolveAbort.abort(); } catch(e){} resolveAbort = null; }
       resolving = false;
       installSending = false;
+      resolvedSourceUrl = "";
       candidates = [];
       selectedIndex = -1;
       resolveState = "none";
@@ -741,6 +744,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
       resolving = false;
       var data = res.data;
       if (res.ok && data && data.candidates && data.candidates.length > 0) {
+        resolvedSourceUrl = url;
         candidates = data.candidates;
         selectedIndex = 0;
         resolveState = "ready";
@@ -784,11 +788,12 @@ html.modal-open,html.modal-open body{overflow:hidden}
     dismissedStatus = "";
     showError("");
     render();
-    postJson("api/install", {url: chosen.url, title: chosen.title || null, version: chosen.version || null}).then(function(res){
+    postJson("api/install", {url: chosen.url, title: chosen.title || null, version: chosen.version || null, sourceUrl: resolvedSourceUrl || null}).then(function(res){
       installSending = false;
       if (res.ok && res.data) {
         resolveState = "none";
         resolveError = "";
+        resolvedSourceUrl = "";
         candidates = [];
         selectedIndex = -1;
         listDirty = true;
@@ -806,6 +811,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
       installSending = false;
       resolveState = "none";
       resolveError = "";
+      resolvedSourceUrl = "";
       candidates = [];
       selectedIndex = -1;
       listDirty = true;
@@ -835,6 +841,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     if (directApk) {
       if (resolveState !== "none") closeResolve();
       dismissedStatus = "";
+      resolvedSourceUrl = "";
       postJson("api/url", {url: raw}).then(function(res){
         if (res.data) {
           applyState(res.data);

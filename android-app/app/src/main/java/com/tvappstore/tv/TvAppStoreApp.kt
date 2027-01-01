@@ -9,9 +9,12 @@ import com.tvappstore.tv.data.local.TvAppStoreDatabase
 import com.tvappstore.tv.data.repository.CatalogRepository
 import com.tvappstore.tv.download.ApkDownloadEngine
 import com.tvappstore.tv.install.AppInstallController
+import com.tvappstore.tv.install.InstallFileCleanup
 import com.tvappstore.tv.install.InstallManager
 import com.tvappstore.tv.install.InstalledAppsStore
 import com.tvappstore.tv.lan.LanInstallManager
+import com.tvappstore.tv.linkinstall.LinkInstallStore
+import com.tvappstore.tv.linkinstall.LinkUpdateChecker
 import com.tvappstore.tv.network.MirrorImageInterceptor
 import com.tvappstore.tv.network.MirrorResolver
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
@@ -95,11 +98,13 @@ class TvAppStoreApp : Application() {
             mirrorResolver = mirrorResolver,
         )
     }
+    val linkInstallStore by lazy { LinkInstallStore(this, installManager) }
     val installController by lazy {
         AppInstallController(
             context = this,
             installManager = installManager,
             downloadEngine = downloadEngine,
+            linkInstallStore = linkInstallStore,
         )
     }
     val lanInstallManager by lazy {
@@ -107,7 +112,11 @@ class TvAppStoreApp : Application() {
             context = this,
             installManager = installManager,
             installController = installController,
+            linkInstallStore = linkInstallStore,
         )
+    }
+    val linkUpdateChecker by lazy {
+        LinkUpdateChecker(this, linkInstallStore, installManager)
     }
 
     override fun onCreate() {
@@ -141,6 +150,8 @@ class TvAppStoreApp : Application() {
                 }
             }
         }
+        // Remove APKs left behind by a previous process (install, cancel or crash).
+        appScope.launch { InstallFileCleanup.cleanupStale(this@TvAppStoreApp) }
         installController.register()
         installedAppsStore.register()
         installedAppsStore.ensureLoaded()

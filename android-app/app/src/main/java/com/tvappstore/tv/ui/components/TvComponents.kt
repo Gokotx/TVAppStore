@@ -70,8 +70,11 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import coil3.compose.AsyncImage
+import com.tvappstore.tv.R
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import androidx.tv.material3.Text
@@ -197,6 +200,7 @@ enum class TopNavTab {
 
 val TvTopNavBarHeight = 82.dp
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TvTopNavBar(
     activeTab: TopNavTab,
@@ -275,16 +279,102 @@ fun TvTopNavBar(
             modifier = Modifier.align(Alignment.Center),
         )
 
-        if (onRefresh != null) {
-            TvPillButton(
-                label = LocalAppStrings.current.refresh,
-                primary = false,
-                compact = true,
-                ambientTint = neutralTint,
-                onClick = onRefresh,
+        if (onRefresh != null || onOpenSettings != null) {
+            Row(
                 modifier = Modifier.align(Alignment.CenterEnd),
-            )
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                if (onRefresh != null) {
+                    TvPillButton(
+                        label = LocalAppStrings.current.refresh,
+                        primary = false,
+                        compact = true,
+                        ambientTint = neutralTint,
+                        onClick = onRefresh,
+                    )
+                }
+                if (onOpenSettings != null) {
+                    TvSettingsIconButton(
+                        onClick = onOpenSettings,
+                        modifier = Modifier.focusProperties {
+                            down = downFocusRequester ?: FocusRequester.Cancel
+                        },
+                    )
+                }
+            }
         }
+    }
+}
+
+/**
+ * Circular Settings entry shown at the right edge of the top navigation bar on every tab.
+ * Uses the same frosted glass language as the pill buttons, adapts to light/dark themes and
+ * keeps the Menu / 'M' shortcut as an alternative entry point.
+ */
+@Composable
+fun TvSettingsIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var focused by remember { mutableStateOf(false) }
+    val darkTheme = LocalIsDarkTheme.current
+    val scale by animateFloatAsState(
+        targetValue = if (focused) 1.06f else 1f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "settingsBtnScale",
+    )
+    val shape = CircleShape
+    val iconTint = when {
+        focused -> TvColors.ActivePillInk
+        darkTheme -> TvColors.OnSurface
+        else -> TvColors.OnSurface
+    }
+    Box(
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .size(44.dp)
+            .then(
+                when {
+                    focused -> Modifier.tvActivePill(
+                        shape = shape,
+                        ambientTint = Color.White,
+                        elevation = 0.dp,
+                    )
+                    !darkTheme -> Modifier.tvGlassPlate(
+                        shape = shape,
+                        ambientTint = Color.White,
+                        baseColor = TvColors.GlassBackBase,
+                        baseAlpha = TvColors.GlassBackAlpha,
+                        tintStrength = 0.08f,
+                        borderWidth = 0.85.dp,
+                        elevation = 0.dp,
+                    )
+                    else -> Modifier.tvGlassPlate(
+                        shape = shape,
+                        ambientTint = Color.White,
+                        baseColor = TvColors.GlassButtonBase,
+                        baseAlpha = TvColors.GlassButtonAlpha,
+                        tintStrength = 0.10f,
+                        borderWidth = 0.75.dp,
+                        elevation = 0.dp,
+                    )
+                },
+            )
+            .onFocusChanged { focused = it.isFocused }
+            .focusable()
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(id = R.drawable.ic_settings_gear),
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 

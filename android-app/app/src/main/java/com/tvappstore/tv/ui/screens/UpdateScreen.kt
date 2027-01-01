@@ -61,6 +61,7 @@ import com.tvappstore.tv.BuildConfig
 import com.tvappstore.tv.TvAppStoreApp
 import com.tvappstore.tv.download.DownloadStatus
 import com.tvappstore.tv.download.DownloadTask
+import com.tvappstore.tv.install.InstallFileCleanup
 import com.tvappstore.tv.ui.components.TvAppStoreLogoMark
 import com.tvappstore.tv.ui.components.TvBackButton
 import com.tvappstore.tv.ui.components.TvPillButton
@@ -107,6 +108,7 @@ fun UpdateScreen(
     var permissionSettingsOpened by remember { mutableStateOf(false) }
     var waitingForDownload by remember { mutableStateOf(false) }
     var pendingPermissionInstall by remember { mutableStateOf(false) }
+    var installerHandoffPending by remember { mutableStateOf(false) }
     var canInstallUnknownSources by remember { mutableStateOf(app.installManager.canInstallUnknownSources()) }
 
     val downloadTasks by app.downloadEngine.tasks.collectAsState()
@@ -134,7 +136,11 @@ fun UpdateScreen(
         permissionHint = false
         installUiError = null
         val launched = app.installManager.launchSystemInstaller(File(path))
-        if (!launched) installUiError = strings.updateInstallLaunchFailed
+        if (!launched) {
+            installUiError = strings.updateInstallLaunchFailed
+        } else {
+            installerHandoffPending = true
+        }
     }
 
     fun startUpdateDownload(release: AppUpdateRelease) {
@@ -379,7 +385,10 @@ fun UpdateScreen(
                     task.status == DownloadStatus.VERIFYING -> {
                     primaryKey = "cancel"
                     primaryLabel = strings.updateCancelDownload
-                    primaryAction = { app.downloadEngine.cancel(task.id) }
+                    primaryAction = {
+                        app.downloadEngine.cancel(task.id)
+                        InstallFileCleanup.deleteOwnedFile(context, task.filePath)
+                    }
                 }
                 task.status == DownloadStatus.COMPLETED -> {
                     primaryKey = "install"
@@ -407,9 +416,22 @@ fun UpdateScreen(
     // permission state, continue to the installer when access was just granted, and
     // restore D-pad focus (TV activities do not always restore it).
     val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, primaryKey, taskStatus, activeTask?.filePath) {
+    DisposableEffect(lifecycleOwner, primaryKey, taskStatus, activeTask?.filePath, taskId) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
+                if (installerHandoffPending) {
+                    installerHandoffPending = false
+                    val task = app.downloadEngine.tasks.value[taskId]
+                    val path = task?.filePath
+                    if (task != null && task.status == DownloadStatus.COMPLETED) {
+                        app.downloadEngine.cancel(task.id)
+                    }
+                    InstallFileCleanup.deleteOwnedFile(context, path)
+                    if (task != null) {
+                        InstallFileCleanup.deleteTaskFiles(context, app.downloadEngine, task.id)
+                    }
+                    InstallFileCleanup.cleanupExternalCopies(context)
+                }
                 val allowed = app.installManager.canInstallUnknownSources()
                 canInstallUnknownSources = allowed
                 if (allowed) permissionHint = false

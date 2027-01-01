@@ -508,14 +508,23 @@ class LanInstallServer(
             sendJson(client, 400, manager.errorResponseJson(LanInstallError.INVALID_URL))
             return
         }
-        val title = json.optString("title", "").trim().takeIf { it.isNotEmpty() }
-        val version = json.optString("version", "").trim().takeIf { it.isNotEmpty() }
-        when (val result = manager.submitResolvedUrl(url, title, version)) {
+        val title = json.optionalText("title")
+        val version = json.optionalText("version")
+        val sourceUrl = json.optionalText("sourceUrl")
+        when (val result = manager.submitResolvedUrl(url, title, version, sourceUrl)) {
             is LanInstallManager.SubmitResult.Accepted -> sendJson(client, 200, manager.statusJson())
             is LanInstallManager.SubmitResult.Rejected -> {
                 sendJson(client, result.httpCode, manager.errorResponseJson(result.error))
             }
         }
+    }
+
+    /** JSON null / missing / the literal string "null" all mean "not provided". */
+    private fun JSONObject.optionalText(key: String): String? {
+        if (!has(key) || isNull(key)) return null
+        val text = optString(key, "").trim()
+        if (text.isEmpty() || text.equals("null", ignoreCase = true)) return null
+        return text
     }
 
     private fun handleCancel(client: Socket, input: InputStream, request: Request) {

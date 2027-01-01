@@ -21,9 +21,17 @@ data class LanResolvedCandidate(
 )
 
 sealed class LanResolveResult {
-    data class Success(val candidates: List<LanResolvedCandidate>) : LanResolveResult()
+    data class Success(
+        val candidates: List<LanResolvedCandidate>,
+        val notModified: Boolean = false,
+        val etag: String? = null,
+        val lastModified: String? = null,
+    ) : LanResolveResult()
     data class Failure(val error: LanInstallError) : LanResolveResult()
 }
+
+/** Previous page validators for a conditional resolve request. */
+data class PageValidators(val etag: String? = null, val lastModified: String? = null)
 
 /**
  * Layered, no-WebView link resolver.
@@ -104,7 +112,7 @@ class LanLinkResolver(
 
     private fun remainingMs(): Long = (deadlineNanos - System.nanoTime()) / 1_000_000L
 
-    fun resolve(rawUrl: String): LanResolveResult {
+    fun resolve(rawUrl: String, validators: PageValidators? = null): LanResolveResult {
         deadlineNanos = System.nanoTime() + timeoutMs * 1_000_000L
         val check = LanInstallPolicy.validateApkUrl(
             rawUrl,
@@ -192,7 +200,15 @@ class LanLinkResolver(
             }
         }
 
-        when (val initial = fetchFollowing(startUrl, MAX_PAGE_BYTES, PAGE_ACCEPT, sniffApk = true)) {
+        var pageEtag: String? = null
+        var pageLastModified: String? = null
+        when (val initial = fetchFollowing(startUrl, MAX_PAGE_BYTES, PAGE_ACCEPT, sniffApk = true, validators = validators)) {
+            is FetchResult.NotModified -> return LanResolveResult.Success(
+                candidates = emptyList(),
+                notModified = true,
+                etag = initial.etag,
+                lastModified = initial.lastModified,
+            )
             is FetchResult.Error -> return LanResolveResult.Failure(initial.error)
             is FetchResult.HttpError -> return LanResolveResult.Failure(
                 if (initial.code == 403 || initial.code == 404 || initial.code == 410) {
@@ -202,11 +218,17 @@ class LanLinkResolver(
                 },
             )
             is FetchResult.Ok -> {
+                pageEtag = initial.etag
+                pageLastModified = initial.lastModified
                 sawPage = true
                 if (initial.apk || looksLikeApk(initial.bytes)) {
                     val name = dispositionFileName(initial.contentDisposition)
                     val candidate = directCandidate(initial.url, verified = true, title = name)
-                    return LanResolveResult.Success(listOf(candidate))
+                    return LanResolveResult.Success(
+                        candidates = listOf(candidate),
+                        etag = initial.etag,
+                        lastModified = initial.lastModified,
+                    )
                 }
                 val contentType = initial.contentType.lowercase(Locale.ROOT)
                 val text = decodeBody(initial.bytes, initial.contentType)
@@ -347,7 +369,11 @@ class LanLinkResolver(
         }
         val finalized = finalizeCandidates(collected)
         if (finalized.isEmpty()) return LanResolveResult.Failure(LanInstallError.NO_APK_FOUND)
-        return LanResolveResult.Success(finalized)
+        return LanResolveResult.Success(
+            candidates = finalized,
+            etag = pageEtag,
+            lastModified = pageLastModified,
+        )
     }
 
     /**
@@ -441,6 +467,7 @@ class LanLinkResolver(
                 res.code == 405 || res.code == 416 || res.code == 429 || res.code >= 500 -> ProbeResult.Unverified
                 else -> ProbeResult.Dead
             }
+            is FetchResult.NotModified -> ProbeResult.Dead
             is FetchResult.Error -> when (res.error) {
                 LanInstallError.NETWORK,
                 LanInstallError.RESOLVE_TIMEOUT,
@@ -496,8 +523,11 @@ class LanLinkResolver(
             val contentDisposition: String?,
             val bytes: ByteArray,
             val apk: Boolean,
+            val etag: String? = null,
+            val lastModified: String? = null,
         ) : FetchResult()
 
+        data class NotModified(val etag: String?, val lastModified: String?) : FetchResult()
         data class HttpError(val code: Int) : FetchResult()
         data class Error(val error: LanInstallError) : FetchResult()
     }
@@ -508,9 +538,11 @@ class LanLinkResolver(
         accept: String,
         range: String? = null,
         sniffApk: Boolean = false,
+        validators: PageValidators? = null,
     ): FetchResult {
         var currentUrl = startUrl
         var redirects = 0
+        var conditional = validators
         while (true) {
             if (remainingMs() <= 0) return FetchResult.Error(LanInstallError.RESOLVE_TIMEOUT)
             val check = LanInstallPolicy.validateApkUrl(
@@ -527,6 +559,8 @@ class LanLinkResolver(
                 .header("Accept-Encoding", "identity")
                 .header("Accept-Language", "zh-CN,zh;q=0.9,en;q=0.8")
             if (range != null) builder.header("Range", range)
+            conditional?.etag?.takeIf { it.isNotBlank() }?.let { builder.header("If-None-Match", it) }
+            conditional?.lastModified?.takeIf { it.isNotBlank() }?.let { builder.header("If-Modified-Since", it) }
             val response = try {
                 client.newCall(builder.build()).execute()
             } catch (e: IOException) {
@@ -560,9 +594,18 @@ class LanLinkResolver(
                     if (!nextCheck.isValid) return FetchResult.Error(mapUrlError(nextCheck.error))
                     currentUrl = nextCheck.normalizedUrl!!
                     redirects++
+                    conditional = null
                     continue
                 }
+                if (response.code == 304 && conditional != null) {
+                    return FetchResult.NotModified(
+                        etag = response.header("ETag") ?: conditional.etag,
+                        lastModified = response.header("Last-Modified") ?: conditional.lastModified,
+                    )
+                }
                 if (!response.isSuccessful) return FetchResult.HttpError(response.code)
+                val responseEtag = response.header("ETag")
+                val responseLastModified = response.header("Last-Modified")
                 val contentType = response.header("Content-Type").orEmpty()
                 val disposition = response.header("Content-Disposition")
                 val body = response.body ?: return FetchResult.Error(LanInstallError.RESOLVE_FAILED)
@@ -589,6 +632,8 @@ class LanLinkResolver(
                     contentDisposition = disposition,
                     bytes = bytes,
                     apk = sniffApk && isApk,
+                    etag = responseEtag,
+                    lastModified = responseLastModified,
                 )
             } finally {
                 runCatching { response.close() }

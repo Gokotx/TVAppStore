@@ -76,8 +76,11 @@ import com.tvappstore.tv.install.InstallManager
 import com.tvappstore.tv.install.InstalledAppInfo
 import com.tvappstore.tv.install.InstalledAppMatcher
 import com.tvappstore.tv.install.InstalledAppsSnapshot
+import com.tvappstore.tv.linkinstall.LinkInstallRecord
+import com.tvappstore.tv.ui.components.LinkUpdateInstallHost
 import com.tvappstore.tv.ui.components.TopNavTab
 import com.tvappstore.tv.ui.components.TvEditorialCard
+import com.tvappstore.tv.ui.components.TvLinkUpdateDialog
 import com.tvappstore.tv.ui.components.TvTopNavBar
 import com.tvappstore.tv.ui.components.TvTopNavBarHeight
 import com.tvappstore.tv.ui.components.trackedFocusRequester
@@ -99,6 +102,8 @@ internal data class InstalledUiItem(
     val versionName: String?,
     val catalogApp: AppEntry?,
     val updateAvailable: Boolean,
+    val linkUpdateAvailable: Boolean,
+    val linkRecord: LinkInstallRecord?,
     val isLaunchable: Boolean,
     val icon: ImageBitmap?,
 )
@@ -122,9 +127,11 @@ private fun buildInstalledItems(
     installController: AppInstallController,
     apps: List<AppEntry>,
     resolvedPackages: Map<String, String>,
+    linkRecords: List<LinkInstallRecord>,
 ): List<InstalledUiItem> {
     val appsByPackageName = apps.associateBy { it.packageName }
     val appsById = apps.associateBy { it.id }
+    val linkRecordsByPackage = if (linkRecords.isEmpty()) emptyMap() else linkRecords.associateBy { it.packageName }
     return snapshot.records.mapNotNull { record ->
         val catalogApp = InstalledAppMatcher.catalogAppFor(
             packageName = record.packageName,
@@ -132,22 +139,29 @@ private fun buildInstalledItems(
             appsById = appsById,
             resolvedPackages = resolvedPackages,
         )
-        // Only user-facing apps are listed; catalog matches stay visible even if they have no
-        // launcher entry so they can still be managed from their detail page.
-        if (!record.isLaunchable && catalogApp == null) return@mapNotNull null
+        val linkRecord = linkRecordsByPackage[record.packageName]
+        // Only user-facing apps are listed; catalog matches and link-pushed installs stay
+        // visible even if they have no launcher entry so updates can still be managed.
+        if (!record.isLaunchable && catalogApp == null && linkRecord == null) return@mapNotNull null
         val targetRelease = catalogApp?.let { installController.targetRelease(it) }
-        val updateAvailable = InstalledAppMatcher.isUpdateAvailable(
+        val catalogUpdate = InstalledAppMatcher.isUpdateAvailable(
             catalogApp = catalogApp,
             targetRelease = targetRelease,
             installed = InstalledAppInfo(record.versionCode, record.versionName),
         )
+        val linkUpdateAvailable = linkRecord != null &&
+            linkRecord.updateAvailable &&
+            !linkRecord.updateApkUrl.isNullOrBlank() &&
+            (linkRecord.updateLatestVersionCode ?: 0L) > record.versionCode
         InstalledUiItem(
             packageName = record.packageName,
             label = record.label?.takeIf { it.isNotBlank() } ?: record.packageName,
             versionCode = record.versionCode,
             versionName = record.versionName,
             catalogApp = catalogApp,
-            updateAvailable = updateAvailable,
+            updateAvailable = catalogUpdate || linkUpdateAvailable,
+            linkUpdateAvailable = linkUpdateAvailable,
+            linkRecord = linkRecord,
             isLaunchable = record.isLaunchable,
             icon = snapshot.icons[record.packageName],
         )
@@ -188,6 +202,14 @@ fun InstalledScreen(
         installedStore?.state ?: MutableStateFlow(InstalledAppsSnapshot(loaded = true))
     }
     val snapshot by installedSnapshotFlow.collectAsState()
+    val linkInstallStore = tvApplication?.linkInstallStore
+    val linkUpdateChecker = tvApplication?.linkUpdateChecker
+    val linkRecordsFlow = remember(linkInstallStore) {
+        linkInstallStore?.records ?: MutableStateFlow(emptyList<LinkInstallRecord>())
+    }
+    val linkRecords by linkRecordsFlow.collectAsState()
+    val linkRecordsByPackage = remember(linkRecords) { linkRecords.associateBy { it.packageName } }
+    var pendingLinkUpdatePackage by remember { mutableStateOf<String?>(null) }
     val lifecycleOwner = LocalLifecycleOwner.current
 
     val internalListState = rememberLazyListState()
@@ -199,10 +221,10 @@ fun InstalledScreen(
     var didAutoFocusTopNav by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    val items = remember(snapshot, apps, resolvedPackages, installController) {
+    val items = remember(snapshot, apps, resolvedPackages, installController, linkRecords) {
         val controller = installController
         if (controller == null) emptyList()
-        else buildInstalledItems(snapshot, controller, apps, resolvedPackages)
+        else buildInstalledItems(snapshot, controller, apps, resolvedPackages, linkRecords)
     }
     // Only show the skeleton before the first scan finishes; cached data stays on screen
     // while a refresh runs in the background.
@@ -211,6 +233,32 @@ fun InstalledScreen(
     // Entering the tab refreshes in the background while cached items stay on screen.
     LaunchedEffect(installedStore) {
         installedStore?.refresh()
+    }
+    // Align link-install records with what is actually installed on this TV. Uses a live
+    // PackageManager lookup off the main thread so a stale cached snapshot cannot drop a
+    // record created moments ago by a link-pushed install.
+    LaunchedEffect(snapshot.loaded, snapshot.records) {
+        if (!snapshot.loaded) return@LaunchedEffect
+        linkInstallStore?.reconcileWithDeviceAsync()
+    }
+    // Background update checks run only while the Installed tab is visible.
+    DisposableEffect(lifecycleOwner, linkUpdateChecker) {
+        if (linkUpdateChecker == null) return@DisposableEffect onDispose {}
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> linkUpdateChecker.onInstalledVisible()
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> linkUpdateChecker.onInstalledHidden()
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            linkUpdateChecker.onInstalledVisible()
+        }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            linkUpdateChecker.onInstalledHidden()
+        }
     }
     var observedFirstResume by remember { mutableStateOf(false) }
     DisposableEffect(lifecycleOwner, installedStore) {
@@ -359,11 +407,15 @@ fun InstalledScreen(
                 rowItems.forEach { item ->
                     val versionText = installedVersionText(item.versionName, item.versionCode, strings)
                     val onClick: () -> Unit = {
-                        openingFocusKey = item.packageName
-                        onRememberFocusKey(item.packageName)
-                        val catalogApp = item.catalogApp
-                        if (catalogApp != null) onAppClick(catalogApp.id)
-                        else onLocalAppClick(item.packageName)
+                        if (item.linkUpdateAvailable && item.linkRecord != null) {
+                            pendingLinkUpdatePackage = item.packageName
+                        } else {
+                            openingFocusKey = item.packageName
+                            onRememberFocusKey(item.packageName)
+                            val catalogApp = item.catalogApp
+                            if (catalogApp != null) onAppClick(catalogApp.id)
+                            else onLocalAppClick(item.packageName)
+                        }
                     }
                     val cardModifier = Modifier
                         .weight(1f)
@@ -396,7 +448,7 @@ fun InstalledScreen(
                         LocalInstalledCard(
                             item = item,
                             subtitle = versionText,
-                            badge = strings.installedBadgeNotInCatalog,
+                            badge = if (item.linkUpdateAvailable) strings.installedBadgeUpdate else strings.installedBadgeNotInCatalog,
                             onClick = onClick,
                             modifier = cardModifier,
                         )
@@ -407,6 +459,36 @@ fun InstalledScreen(
                 }
             }
         }
+    }
+
+    val pendingRecord = pendingLinkUpdatePackage?.let { linkRecordsByPackage[it] }
+    LaunchedEffect(linkRecordsByPackage, pendingLinkUpdatePackage) {
+        val packageName = pendingLinkUpdatePackage ?: return@LaunchedEffect
+        val record = linkRecordsByPackage[packageName]
+        if (record == null || !record.updateAvailable || record.updateApkUrl.isNullOrBlank()) {
+            pendingLinkUpdatePackage = null
+        }
+    }
+    if (pendingRecord != null && pendingRecord.updateAvailable && !pendingRecord.updateApkUrl.isNullOrBlank()) {
+        val newVersion = pendingRecord.updateVersionLabel ?: pendingRecord.installedVersionCode.toString()
+        val currentVersion = pendingRecord.installedVersionName?.takeIf { it.isNotBlank() }
+            ?: pendingRecord.installedVersionCode.toString()
+        TvLinkUpdateDialog(
+            appName = pendingRecord.label,
+            newVersion = newVersion,
+            currentVersion = currentVersion,
+            onConfirm = {
+                pendingLinkUpdatePackage = null
+                installController?.startLinkUpdateInstall(
+                    pendingRecord.packageName,
+                    pendingRecord.apkFileName,
+                )
+            },
+            onDismiss = { pendingLinkUpdatePackage = null },
+        )
+    }
+    if (installController != null) {
+        LinkUpdateInstallHost(installController)
     }
 }
 

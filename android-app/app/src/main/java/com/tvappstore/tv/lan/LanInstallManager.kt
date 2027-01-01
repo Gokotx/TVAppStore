@@ -4,12 +4,14 @@ import android.content.Context
 import android.os.Build
 import android.os.Looper
 import com.tvappstore.tv.install.AbiSelector
+import com.tvappstore.tv.install.ApkIdentity
 import com.tvappstore.tv.install.AppInstallController
 import com.tvappstore.tv.install.InstallError
 import com.tvappstore.tv.install.InstallManager
 import com.tvappstore.tv.install.InstallSessionPhase
 import com.tvappstore.tv.install.InstallResultVerifier
 import com.tvappstore.tv.install.InstalledAppInfo
+import com.tvappstore.tv.linkinstall.LinkInstallStore
 import com.tvappstore.tv.ui.i18n.AppStrings
 import com.tvappstore.tv.ui.i18n.loadSavedLanguage
 import com.tvappstore.tv.ui.i18n.stringsFor
@@ -106,6 +108,7 @@ class LanInstallManager(
     private val context: Context,
     private val installManager: InstallManager,
     private val installController: AppInstallController,
+    private val linkInstallStore: LinkInstallStore? = null,
 ) {
     companion object {
         private const val APP_ID_PREFIX = "lan-"
@@ -166,33 +169,28 @@ class LanInstallManager(
     private var activePackageName: String? = null
     private var activeBaselineInstalled: InstalledAppInfo? = null
     private var activeSawSession: Boolean = false
+    private var activeSourceUrl: String? = null
+    private var activeApkUrl: String? = null
+    private var activeRequestTitle: String? = null
+    private var activeDisplayName: String? = null
+    private var activeHintVersion: String? = null
+    private var activeVersionCode: Long? = null
+    private var activeSignatureSha256: String? = null
 
-    private val safeDns = object : Dns {
-        override fun lookup(hostname: String): List<InetAddress> {
-            val addresses = Dns.SYSTEM.lookup(hostname)
-            if (addresses.isEmpty() || addresses.any { LanInstallPolicy.isForbiddenAddress(it) }) {
-                throw LanForbiddenHostException(hostname)
-            }
-            return addresses
-        }
+    private fun clearLinkMetadataLocked() {
+        activeSourceUrl = null
+        activeApkUrl = null
+        activeRequestTitle = null
+        activeDisplayName = null
+        activeHintVersion = null
+        activeVersionCode = null
+        activeSignatureSha256 = null
     }
 
-    private val httpClient = OkHttpClient.Builder()
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .dns(safeDns)
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(45, TimeUnit.SECONDS)
-        .writeTimeout(15, TimeUnit.SECONDS)
-        .build()
+    private val httpClient = LanHttp.newClient()
 
     // Resolver calls share the safe DNS and connection pool but get tight per-call timeouts.
-    private val resolverClient = httpClient.newBuilder()
-        .connectTimeout(5, TimeUnit.SECONDS)
-        .readTimeout(8, TimeUnit.SECONDS)
-        .writeTimeout(5, TimeUnit.SECONDS)
-        .callTimeout(8, TimeUnit.SECONDS)
-        .build()
+    private val resolverClient = LanHttp.newResolverClient(httpClient)
 
     // --- Server lifecycle ---------------------------------------------------
 
@@ -249,6 +247,7 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
             if (resetState) _state.value = LanInstallState()
         }
         oldJob?.cancel()
@@ -270,6 +269,7 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
             _state.value = LanInstallState()
         }
         oldFiles.forEach { runCatching { it.delete() } }
@@ -305,6 +305,7 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
         }
         oldJob?.cancel()
         oldAppId?.let { installController.cancelLocalInstall(it) }
@@ -467,6 +468,7 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
             val identity = guessApkIdentity(displayName)
             _state.value = LanInstallState(
                 phase = LanInstallPhase.RECEIVING,
@@ -546,17 +548,29 @@ class LanInstallManager(
     }
 
     fun submitUrl(rawUrl: String): SubmitResult =
-        submitUrlInternal(rawUrl, requireApkExtension = true, title = null)
+        submitUrlInternal(rawUrl, requireApkExtension = true, title = null, version = null, sourceUrl = null)
 
     /** Pushes a candidate the phone user confirmed after page recognition. */
-    fun submitResolvedUrl(rawUrl: String, title: String?, version: String? = null): SubmitResult =
-        submitUrlInternal(rawUrl, requireApkExtension = false, title = title, version = version)
+    fun submitResolvedUrl(
+        rawUrl: String,
+        title: String?,
+        version: String? = null,
+        sourceUrl: String? = null,
+    ): SubmitResult =
+        submitUrlInternal(
+            rawUrl,
+            requireApkExtension = false,
+            title = title,
+            version = version,
+            sourceUrl = sourceUrl,
+        )
 
     private fun submitUrlInternal(
         rawUrl: String,
         requireApkExtension: Boolean,
         title: String?,
         version: String? = null,
+        sourceUrl: String? = null,
     ): SubmitResult {
         val job: Job
         synchronized(lock) {
@@ -570,10 +584,18 @@ class LanInstallManager(
                 return SubmitResult.Rejected(400, error)
             }
             val url = check.normalizedUrl!!
+            val cleanSourceRaw = sourceUrl?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }
+            val normalizedSource = cleanSourceRaw?.let { rawSource ->
+                LanInstallPolicy.validateApkUrl(
+                    rawSource,
+                    requireApkExtension = false,
+                    allowEmptyPath = true,
+                ).takeIf { it.isValid }?.normalizedUrl
+            } ?: url
             val uid = UUID.randomUUID().toString()
             val appId = APP_ID_PREFIX + uid
             val fallbackName = "lan-install-" + uid.take(8) + ".apk"
-            val cleanTitle = title?.trim()?.take(80)?.takeIf { it.isNotEmpty() }
+            val cleanTitle = title?.trim()?.takeIf { it.isNotEmpty() && !it.equals("null", ignoreCase = true) }?.take(80)
             val titleFileName = cleanTitle?.let { candidate ->
                 val withExt = if (candidate.lowercase(Locale.ROOT).endsWith(".apk")) candidate else candidate + ".apk"
                 LanInstallPolicy.sanitizeApkFileName(withExt)
@@ -593,6 +615,12 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
+            activeSourceUrl = normalizedSource
+            activeApkUrl = url
+            activeRequestTitle = cleanTitle
+            activeDisplayName = displayName
+            activeHintVersion = initialVersion
             _state.value = LanInstallState(
                 phase = LanInstallPhase.DOWNLOADING,
                 progress = 0f,
@@ -636,7 +664,7 @@ class LanInstallManager(
 
     private fun normalizeVersionLabel(raw: String?): String? {
         val trimmed = raw?.trim().orEmpty()
-        if (trimmed.isEmpty()) return null
+        if (trimmed.isEmpty() || trimmed.equals("null", ignoreCase = true)) return null
         val stripped = if (trimmed.startsWith("v", ignoreCase = true)) trimmed.drop(1) else trimmed
         return stripped.trim().take(32).takeIf { it.isNotEmpty() }
     }
@@ -746,6 +774,7 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
         }
         file?.let { runCatching { it.delete() } }
         if (installError != null) {
@@ -995,6 +1024,8 @@ class LanInstallManager(
                 if (activeId != id) false else {
                     activePackageName = packageName
                     activeBaselineInstalled = baseline
+                    activeVersionCode = validation.versionCode
+                    activeSignatureSha256 = validation.signatureSha256
                     activeSawSession = false
                     true
                 }
@@ -1021,6 +1052,8 @@ class LanInstallManager(
         val packageName: String? = null,
         val label: String? = null,
         val versionName: String? = null,
+        val versionCode: Long? = null,
+        val signatureSha256: String? = null,
         val error: LanInstallError? = null,
     )
 
@@ -1068,10 +1101,18 @@ class LanInstallManager(
             return ApkValidation(error = LanInstallError.INCOMPATIBLE)
         }
         val label = runCatching { appInfo.loadLabel(context.packageManager).toString() }.getOrNull()
+        val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            info.longVersionCode
+        } else {
+            @Suppress("DEPRECATION") info.versionCode.toLong()
+        }.takeIf { it > 0L }
+        val signatureSha256 = ApkIdentity.readArchive(context, apkFile)?.signatureSha256
         return ApkValidation(
             packageName = packageName,
             label = label,
             versionName = info.versionName,
+            versionCode = versionCode,
+            signatureSha256 = signatureSha256,
         )
     }
 
@@ -1191,6 +1232,16 @@ class LanInstallManager(
 
     private fun succeedActive(id: String) {
         val file: File?
+        val state = _state.value
+        val packageName: String?
+        val versionCode: Long?
+        val versionName: String?
+        val sourceUrl: String?
+        val apkUrl: String?
+        val requestTitle: String?
+        val displayName: String?
+        val hintVersion: String?
+        val signature: String?
         synchronized(lock) {
             if (activeId != id) return
             _state.value = _state.value.copy(
@@ -1201,6 +1252,15 @@ class LanInstallManager(
                 error = null,
             )
             file = activeFile
+            packageName = activePackageName
+            versionCode = activeVersionCode
+            versionName = state.versionName
+            sourceUrl = activeSourceUrl
+            apkUrl = activeApkUrl
+            requestTitle = activeRequestTitle
+            displayName = activeDisplayName
+            hintVersion = activeHintVersion
+            signature = activeSignatureSha256
             activeFile = null
             activeUpload = null
             activeId = null
@@ -1209,8 +1269,27 @@ class LanInstallManager(
             activePackageName = null
             activeBaselineInstalled = null
             activeSawSession = false
+            clearLinkMetadataLocked()
         }
         file?.let { runCatching { it.delete() } }
+        if (packageName != null && sourceUrl != null && apkUrl != null && versionCode != null) {
+            val label = state.appLabel?.takeIf { it.isNotBlank() }
+                ?: requestTitle
+                ?: displayName?.removeSuffix(".apk")
+                ?: packageName
+            linkInstallStore?.recordInstalled(
+                packageName = packageName,
+                label = label,
+                versionCode = versionCode,
+                versionName = versionName,
+                sourceUrl = sourceUrl,
+                apkUrl = apkUrl,
+                apkTitle = requestTitle,
+                apkFileName = displayName,
+                hintVersion = hintVersion,
+                signatureSha256 = signature,
+            )
+        }
     }
 
     // --- Helpers ------------------------------------------------------------

@@ -303,7 +303,7 @@ class MainActivity : ComponentActivity() {
                                         lastInstalledFocusKey = null
                                         navigateTopTab("search")
                                     },
-                                    onOpenSettings = {},
+                                    onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     heroFocusRequesterOverride = homeHeroFocus,
@@ -356,7 +356,7 @@ class MainActivity : ComponentActivity() {
                                         lastInstalledFocusKey = null
                                         navigateTopTab("search")
                                     },
-                                    onOpenSettings = {},
+                                    onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     selectedCategoryFocusOverride = categoriesSelectedFocus,
@@ -415,7 +415,7 @@ class MainActivity : ComponentActivity() {
                                         lastInstalledFocusKey = null
                                         navigateTopTab("search")
                                     },
-                                    onOpenSettings = {},
+                                    onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     firstCardFocusOverride = installedFirstFocus,
@@ -462,7 +462,7 @@ class MainActivity : ComponentActivity() {
                                         lastInstalledFocusKey = null
                                         navigateTopTab("installed")
                                     },
-                                    onOpenSettings = {},
+                                    onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                                     showTopNavBar = false,
                                     topTabFocusRequester = sharedActiveTabFocus,
                                     searchInputFocusOverride = searchInputFocus,
@@ -653,7 +653,7 @@ class MainActivity : ComponentActivity() {
                                 if (currentRoute == "installed") lastInstalledFocusKey = null
                                 navigateTopTab("search")
                             },
-                            onOpenSettings = {},
+                            onOpenSettings = { navController.navigate("settings") { launchSingleTop = true } },
                             onRefresh = null,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
