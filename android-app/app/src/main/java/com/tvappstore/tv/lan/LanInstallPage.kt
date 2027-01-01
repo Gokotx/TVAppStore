@@ -32,6 +32,18 @@ object LanInstallPage {
             put("invalidUrl", strings.scanInstallH5InvalidUrl)
             put("networkError", strings.scanInstallH5NetworkError)
             put("uploadFailed", strings.scanInstallH5UploadFailed)
+            put("resolving", strings.scanInstallH5Resolving)
+            put("candidatesTitle", strings.scanInstallH5CandidatesTitle)
+            put("candidatesHint", strings.scanInstallH5CandidatesHint)
+            put("confirm", strings.scanInstallH5Confirm)
+            put("noCandidates", strings.scanInstallH5NoCandidates)
+            put("resolveFailed", strings.scanInstallH5ResolveFailed)
+            put("resolveTimeout", strings.scanInstallH5ResolveTimeout)
+            put("platformTv", strings.scanInstallH5PlatformTv)
+            put("platformAndroid", strings.scanInstallH5PlatformAndroid)
+            put("platformUnknown", strings.scanInstallH5PlatformUnknown)
+            put("verified", strings.scanInstallH5Verified)
+            put("unverified", strings.scanInstallH5Unverified)
         }.toString()
         val lang = if (languageCode.lowercase().startsWith("zh")) "zh-CN" else "en"
         return """
@@ -41,12 +53,15 @@ object LanInstallPage {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050507">
 <title>TVAppStore</title>
 <style>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;min-height:100%;background:#000;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(10,132,255,.05) 52%,transparent 75%),#050507;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom))}
+html{height:100%;background:#050507}
+body{margin:0;min-height:100vh;min-height:100dvh;background:#050507;color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased;padding:calc(18px + env(safe-area-inset-top)) 16px calc(26px + env(safe-area-inset-bottom));overflow-x:hidden;overscroll-behavior-y:none}
+.bg{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(115% 62% at 50% -8%,#102b4a 0%,#0b2138 22%,rgba(10,132,255,.18) 42%,rgba(10,132,255,.07) 60%,rgba(5,5,7,0) 82%),linear-gradient(180deg,#080d15 0%,#06080d 38%,#050507 70%,#06070a 100%),#050507}
+.bg::after{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");background-size:160px 160px;opacity:.055;mix-blend-mode:soft-light}
 .wrap{max-width:560px;margin:0 auto}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
 .brand{display:flex;align-items:center;gap:10px}
@@ -76,8 +91,6 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
 .track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:13px;position:relative}
 .track[hidden]{display:none}
 .fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0a84ff,#64d2ff);transition:width .22s ease}
-.track.indeterminate .fill{position:absolute;width:36%;animation:slide 1.25s linear infinite;transition:none}
-@keyframes slide{from{left:-38%}to{left:104%}}
 .status-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#8e8e93;margin-top:7px;font-variant-numeric:tabular-nums}
 .grid{display:grid;gap:14px}
 .panel{padding:17px 16px 16px}
@@ -95,12 +108,32 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
 .url-input:disabled{opacity:.5}
 .error{margin-top:12px;border-radius:14px;padding:11px 13px;background:rgba(255,69,58,.14);border:1px solid rgba(255,69,58,.3);color:#ff9b94;font-size:12px;line-height:1.5;word-break:break-word}
 .error[hidden]{display:none}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:100;padding:11px 14px;border-radius:14px;background:rgba(64,20,18,.95);border:1px solid rgba(255,105,97,.55);color:#ffd7d4;font-size:12.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);word-break:break-word}
+.resolve .resolve-status{margin:11px 0 0;font-size:12px;color:#a1a1a6;line-height:1.5}
+.resolve .resolve-status.err{color:#ff9b94}
+.candidates{display:flex;flex-direction:column;gap:8px;margin:12px 0 14px}
+.cand{appearance:none;width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.055);color:#f5f5f7;border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit}
+.cand.selected{border-color:rgba(100,210,255,.7);background:rgba(10,132,255,.16);box-shadow:0 0 0 2px rgba(10,132,255,.18)}
+.cand .radio{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-top:1px;position:relative}
+.cand.selected .radio{border-color:#64d2ff}
+.cand.selected .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#64d2ff}
+.cand-body{min-width:0;flex:1}
+.cand-title{font-size:13.5px;font-weight:650;line-height:1.35;word-break:break-word}
+.cand-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{font-size:10.5px;font-weight:650;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.09);color:#d1d1d6;border:1px solid rgba(255,255,255,.09);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.tv{background:rgba(48,209,88,.16);border-color:rgba(48,209,88,.35);color:#7ee787}
+.chip.android{background:rgba(10,132,255,.18);border-color:rgba(64,210,255,.35);color:#8fd3ff}
+.chip.ok{background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.25);color:#8fe3a1}
+.chip.warn{background:rgba(255,159,10,.12);border-color:rgba(255,159,10,.25);color:#ffc56b}
+.cand-sub{margin-top:5px;font-size:10.5px;color:#8e8e93;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .note{margin:15px 4px 0;color:#8e8e93;font-size:11px;line-height:1.55;text-align:center}
 .foot{margin-top:10px;color:#636366;font-size:10px;text-align:center;letter-spacing:.3px}
 @media (min-width:520px){body{padding-top:34px}.panel{padding:20px 20px 19px}.url-row{flex-direction:row}.url-row .url-input{flex:1}.url-row .btn{width:auto;white-space:nowrap;padding-left:20px;padding-right:20px}}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"></div>
+<div id="topToast" class="toast" role="alert" hidden></div>
 <div class="wrap">
   <header class="top">
     <div class="brand">
@@ -130,6 +163,13 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
   </section>
 
   <div class="grid">
+    <section id="resolveCard" class="card panel resolve" hidden>
+      <h2 id="resolveTitle"></h2>
+      <p id="resolveHint"></p>
+      <div id="resolveStatus" class="resolve-status" hidden></div>
+      <div id="candidateList" class="candidates" role="radiogroup"></div>
+      <button id="confirmBtn" class="btn primary" type="button" hidden></button>
+    </section>
     <section class="card panel">
       <h2 id="chooseTitle"></h2>
       <p id="chooseHint"></p>
@@ -163,15 +203,31 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
   var pollTimer = null;
   var errorText = "";
   var networkError = false;
+  var resolving = false;
+  var resolveAbort = null;
+  var resolveState = "none";
+  var candidates = [];
+  var selectedIndex = -1;
+  var listDirty = false;
+  var installSending = false;
 
   function setText(id, text){ var el = byId(id); if (el) el.textContent = text || ""; }
   function showError(text){ errorText = text || ""; renderError(); }
   function renderError(){
     var el = byId("error");
-    var msg = errorText || (networkError ? L.networkError : "");
-    if (!msg) { el.hidden = true; el.textContent = ""; return; }
+    if (!errorText) { el.hidden = true; el.textContent = ""; return; }
     el.hidden = false;
-    el.textContent = msg;
+    el.textContent = errorText;
+  }
+  function renderNetworkToast(){
+    var el = byId("topToast");
+    if (!networkError) { el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = L.networkError;
+  }
+  function setConnected(ok){
+    byId("conn").className = "conn" + (ok ? "" : " offline");
+    setText("connText", ok ? L.connected : L.networkError);
   }
   function formatBytes(n){
     if (n == null || isNaN(n) || n < 0) return "0 B";
@@ -198,8 +254,124 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     if (s.phase === "INSTALLING") return s.message || "";
     if (s.phase === "SUCCESS") return s.appLabel || s.fileName || "";
     if (s.phase === "CANCELLED") return s.message || "";
-    if (s.phase === "IDLE") return "";
     return "";
+  }
+  function clearResolve(){
+    if (resolveAbort) { try { resolveAbort.abort(); } catch(e){} resolveAbort = null; }
+    resolving = false;
+    installSending = false;
+    resolveState = "none";
+    candidates = [];
+    selectedIndex = -1;
+    listDirty = true;
+    render();
+  }
+  function renderResolve(){
+    var card = byId("resolveCard");
+    if (resolveState === "none" || resolveState === "error") { card.hidden = true; return; }
+    card.hidden = false;
+    setText("resolveTitle", resolveState === "ready" ? L.candidatesTitle : L.urlTitle);
+    setText("resolveHint", resolveState === "ready" ? L.candidatesHint : "");
+    var hintEl = card.querySelector("p");
+    if (hintEl) hintEl.hidden = resolveState !== "ready";
+    var statusEl = byId("resolveStatus");
+    statusEl.className = "resolve-status";
+    if (resolveState === "loading") {
+      statusEl.hidden = false;
+      statusEl.textContent = L.resolving;
+      byId("candidateList").hidden = true;
+      byId("confirmBtn").hidden = true;
+      return;
+    }
+    if (resolveState === "error") {
+      statusEl.hidden = true;
+      byId("candidateList").hidden = true;
+      byId("confirmBtn").hidden = true;
+      return;
+    }
+    statusEl.hidden = true;
+    var list = byId("candidateList");
+    list.hidden = false;
+    var confirmBtn = byId("confirmBtn");
+    confirmBtn.hidden = false;
+    setText("confirmBtn", L.confirm);
+    confirmBtn.className = "btn primary" + ((selectedIndex < 0 || installSending || resolving) ? " disabled" : "");
+    confirmBtn.disabled = (selectedIndex < 0 || installSending || resolving);
+    if (listDirty) {
+      listDirty = false;
+      list.textContent = "";
+      for (var i = 0; i < candidates.length; i++) {
+        list.appendChild(buildCandidate(candidates[i], i));
+      }
+    }
+  }
+  function platformLabel(p){
+    if (p === "TV") return L.platformTv;
+    if (p === "ANDROID") return L.platformAndroid;
+    return L.platformUnknown;
+  }
+  function platformClass(p){
+    if (p === "TV") return "chip tv";
+    if (p === "ANDROID") return "chip android";
+    return "chip";
+  }
+  function buildCandidate(c, index){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cand" + (index === selectedIndex ? " selected" : "");
+    btn.setAttribute("role", "radio");
+    btn.setAttribute("aria-checked", index === selectedIndex ? "true" : "false");
+    var radio = document.createElement("span");
+    radio.className = "radio";
+    btn.appendChild(radio);
+    var body = document.createElement("span");
+    body.className = "cand-body";
+    var title = document.createElement("span");
+    title.className = "cand-title";
+    title.style.display = "block";
+    title.textContent = c.title || c.fileName || hostText(c.url) || L.platformUnknown;
+    body.appendChild(title);
+    var meta = document.createElement("span");
+    meta.className = "cand-meta";
+    var pc = document.createElement("span");
+    pc.className = platformClass(c.platform);
+    pc.textContent = platformLabel(c.platform);
+    meta.appendChild(pc);
+    if (c.version) {
+      var ver = document.createElement("span");
+      ver.className = "chip";
+      ver.textContent = c.version;
+      meta.appendChild(ver);
+    }
+    var vf = document.createElement("span");
+    vf.className = "chip " + (c.verified ? "ok" : "warn");
+    vf.textContent = c.verified ? L.verified : L.unverified;
+    meta.appendChild(vf);
+    body.appendChild(meta);
+    var subText = hostText(c.url);
+    if (c.fileName && c.fileName !== title.textContent) subText = c.fileName + (subText ? " · " + subText : "");
+    if (subText) {
+      var sub = document.createElement("span");
+      sub.className = "cand-sub";
+      sub.style.display = "block";
+      sub.textContent = subText;
+      body.appendChild(sub);
+    }
+    btn.appendChild(body);
+    btn.addEventListener("click", function(){
+      if (resolving || installSending) return;
+      selectedIndex = index;
+      var all = byId("candidateList").children;
+      for (var j = 0; j < all.length; j++) {
+        all[j].className = "cand" + (j === index ? " selected" : "");
+        all[j].setAttribute("aria-checked", j === index ? "true" : "false");
+      }
+      renderResolve();
+    });
+    return btn;
+  }
+  function hostText(raw){
+    try { var u = new URL(raw); return u.host; } catch (e) { return ""; }
   }
   function render(){
     byId("statusCard").className = "card status" + (st.phase === "SUCCESS" ? " success" : (st.phase === "FAILED" ? " failed" : (st.phase === "CANCELLED" ? " cancelled" : "")));
@@ -220,18 +392,20 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     var progress = null;
     if (localBusy) progress = st._localProgress == null ? 0 : st._localProgress;
     else progress = st.progress;
-    var busy = localBusy || st.busy;
+    var busy = localBusy || resolving || st.busy;
     var indeterminate = busy && progress == null && !localBusy;
     var track = byId("track");
     track.hidden = !(busy || st.phase === "SUCCESS");
-    track.className = "track" + (indeterminate ? " indeterminate" : "");
     var pct = null;
     if (st.phase === "SUCCESS" && !localBusy) pct = 1;
     else if (progress != null) pct = Math.max(0, Math.min(1, progress));
-    byId("fill").style.width = pct == null ? "36%" : (pct * 100).toFixed(1) + "%";
+    byId("fill").style.width = pct == null ? "0%" : (pct * 100).toFixed(1) + "%";
+    if (pct == null && !indeterminate && busy) {
+      byId("fill").style.width = "0%";
+    }
 
     var meta = byId("statusMeta");
-    var showMeta = (busy || st.phase === "SUCCESS") && pct != null && !indeterminate;
+    var showMeta = (busy || st.phase === "SUCCESS") && pct != null;
     meta.hidden = !showMeta;
     if (showMeta) {
       var received = localBusy ? (st._localReceived || 0) : (st.receivedBytes || 0);
@@ -251,13 +425,15 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     cancelBtn.hidden = !(st.canCancel && st.busy);
     cancelBtn.textContent = L.cancel;
 
-    var disabled = busy;
+    var disabled = busy || installSending;
     byId("fileInput").disabled = disabled;
     byId("urlInput").disabled = disabled;
     byId("urlButton").disabled = disabled;
     byId("chooseButton").className = "btn primary" + (disabled ? " disabled" : "");
     byId("urlButton").className = "btn" + (disabled ? " disabled" : "");
     renderError();
+    renderNetworkToast();
+    renderResolve();
   }
   function applyState(s){
     if (!s || typeof s !== "object") return;
@@ -274,6 +450,12 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     st.installPhase = s.installPhase || null;
     st.message = s.message || "";
     if (s.phase === "FAILED" && s.message && !localBusy) errorText = "";
+    if (s.busy && !localBusy && resolveState === "ready") {
+      candidates = [];
+      selectedIndex = -1;
+      resolveState = "none";
+      listDirty = true;
+    }
     render();
   }
   function refreshStatus(){
@@ -284,16 +466,12 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
       networkError = false;
       setConnected(true);
       if (!localBusy) applyState(data);
-      else renderError();
+      else render();
     }).catch(function(){
       networkError = true;
       setConnected(false);
-      renderError();
+      renderNetworkToast();
     });
-  }
-  function setConnected(ok){
-    byId("conn").className = "conn" + (ok ? "" : " offline");
-    setText("connText", ok ? L.connected : L.networkError);
   }
   function postCancel(){
     if (xhr) { try { xhr.abort(); } catch(e){} xhr = null; }
@@ -302,7 +480,9 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
       showError("");
       applyState(data);
     }).catch(function(){
-      showError(L.networkError);
+      networkError = true;
+      setConnected(false);
+      renderNetworkToast();
     });
   }
   function startUpload(file){
@@ -313,6 +493,7 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
       return;
     }
     showError("");
+    clearResolve();
     localBusy = true;
     st._localProgress = 0;
     st._localReceived = 0;
@@ -341,8 +522,7 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
         applyState(data);
       } else if (data) {
         applyState(data);
-        if (x.status !== 409) showError(data.message || L.uploadFailed);
-        else showError(data.message || L.networkError);
+        showError(data.message || L.uploadFailed);
       } else {
         showError(L.uploadFailed);
         render();
@@ -353,7 +533,8 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     x.onerror = function(){
       xhr = null;
       localBusy = false;
-      showError(L.networkError);
+      networkError = true;
+      setConnected(false);
       render();
       refreshStatus();
     };
@@ -364,37 +545,140 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     };
     x.send(file);
   }
+  function postJson(path, payload, signal){
+    return fetch(path, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-TVAppStore-Lan": "1"},
+      body: JSON.stringify(payload),
+      signal: signal
+    }).then(function(r){
+      return r.json().catch(function(){ return null; }).then(function(data){ return {ok: r.ok, status: r.status, data: data}; });
+    });
+  }
+  function resolvePage(url){
+    resolving = true;
+    resolveState = "loading";
+    candidates = [];
+    selectedIndex = -1;
+    listDirty = true;
+    errorText = "";
+    render();
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    resolveAbort = controller;
+    var timedOut = false;
+    var timer = null;
+    if (controller) {
+      timer = setTimeout(function(){ timedOut = true; try { controller.abort(); } catch (e) {} }, 17000);
+    }
+    postJson("api/resolve", {url: url}, controller ? controller.signal : undefined).then(function(res){
+      if (timer) clearTimeout(timer);
+      if (resolveAbort !== controller) return;
+      resolveAbort = null;
+      resolving = false;
+      var data = res.data;
+      if (res.ok && data && data.candidates && data.candidates.length > 0) {
+        candidates = data.candidates;
+        selectedIndex = 0;
+        resolveState = "ready";
+        listDirty = true;
+        errorText = "";
+      } else {
+        resolveState = "error";
+        var msg = L.resolveFailed;
+        if (res.status === 504 || (data && data.errorCode === "RESOLVE_TIMEOUT")) msg = L.resolveTimeout;
+        else if (res.status === 404 || (data && data.errorCode === "NO_APK_FOUND")) msg = L.noCandidates;
+        else if (res.status === 409) msg = (data && data.message) || L.resolveFailed;
+        else if (data && data.errorCode === "FORBIDDEN_HOST" && L.resolveFailed) msg = data.message || L.resolveFailed;
+        showError(msg);
+      }
+      render();
+    }).catch(function(err){
+      if (timer) clearTimeout(timer);
+      if (resolveAbort !== controller) return;
+      resolveAbort = null;
+      resolving = false;
+      resolveState = "none";
+      if (timedOut) {
+        showError(L.resolveTimeout);
+      } else {
+        networkError = true;
+        setConnected(false);
+      }
+      render();
+      refreshStatus();
+    });
+  }
+  function confirmInstall(){
+    if (installSending || resolving || selectedIndex < 0 || selectedIndex >= candidates.length) return;
+    var chosen = candidates[selectedIndex];
+    if (!chosen || !chosen.url) return;
+    installSending = true;
+    showError("");
+    render();
+    postJson("api/install", {url: chosen.url, title: chosen.title || null}).then(function(res){
+      installSending = false;
+      if (res.ok && res.data) {
+        resolveState = "none";
+        candidates = [];
+        selectedIndex = -1;
+        listDirty = true;
+        errorText = "";
+        applyState(res.data);
+      } else if (res.data && res.status !== 409) {
+        applyState(res.data);
+        showError(res.data.message || L.uploadFailed);
+      } else {
+        showError((res.data && res.data.message) || L.uploadFailed);
+      }
+      render();
+      refreshStatus();
+    }).catch(function(){
+      installSending = false;
+      networkError = true;
+      setConnected(false);
+      render();
+      refreshStatus();
+    });
+  }
   function sendUrl(ev){
     if (ev) ev.preventDefault();
+    if (resolving || localBusy || installSending) return;
     var input = byId("urlInput");
     var raw = (input.value || "").trim();
     var ok = false;
+    var directApk = false;
     try {
       var u = new URL(raw);
       if ((u.protocol === "http:" || u.protocol === "https:") &&
-          u.username === "" && u.password === "" &&
-          u.pathname.toLowerCase().endsWith(".apk")) ok = true;
+          u.username === "" && u.password === "" && u.hostname !== "") {
+        ok = true;
+        directApk = u.pathname.toLowerCase().endsWith(".apk");
+      }
     } catch (e) {}
     if (!ok) { showError(L.invalidUrl); return; }
     showError("");
-    fetch("api/url", {
-      method: "POST",
-      headers: {"Content-Type": "application/json", "X-TVAppStore-Lan": "1"},
-      body: JSON.stringify({url: raw})
-    }).then(function(r){
-      return r.json().catch(function(){ return null; }).then(function(data){ return {ok: r.ok, status: r.status, data: data}; });
-    }).then(function(res){
-      if (res.data) {
-        applyState(res.data);
-        if (!res.ok) showError(res.data.message || L.invalidUrl);
-      } else if (!res.ok) {
-        showError(L.networkError);
-      } else {
+    if (directApk) {
+      clearResolve();
+      postJson("api/url", {url: raw}).then(function(res){
+        if (res.data) {
+          applyState(res.data);
+          if (!res.ok) showError(res.data.message || L.invalidUrl);
+        } else if (!res.ok) {
+          networkError = true;
+          setConnected(false);
+          render();
+        } else {
+          refreshStatus();
+        }
+      }).catch(function(){
+        networkError = true;
+        setConnected(false);
+        render();
         refreshStatus();
-      }
-    }).catch(function(){
-      showError(L.networkError);
-    });
+      });
+    } else {
+      resolvePage(raw);
+    }
   }
 
   function init(){
@@ -417,6 +701,7 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
     });
     byId("urlForm").addEventListener("submit", sendUrl);
     byId("cancelBtn").addEventListener("click", postCancel);
+    byId("confirmBtn").addEventListener("click", confirmInstall);
     document.addEventListener("visibilitychange", function(){
       if (!document.hidden) refreshStatus();
     });
@@ -429,6 +714,6 @@ body{background:radial-gradient(900px 480px at 50% 0%,rgba(10,132,255,.24),rgba(
 </script>
 </body>
 </html>
-        """.trimIndent()
+""".trimIndent()
     }
 }

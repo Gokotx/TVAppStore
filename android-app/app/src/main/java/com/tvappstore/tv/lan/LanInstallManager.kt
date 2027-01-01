@@ -36,11 +36,11 @@ import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.URI
 import java.net.URLDecoder
-import java.net.UnknownHostException
 import java.security.SecureRandom
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipFile
 
 enum class LanInstallPhase {
@@ -75,6 +75,9 @@ enum class LanInstallError {
     INSTALL_FAILED,
     CANCELLED,
     NETWORK,
+    NO_APK_FOUND,
+    RESOLVE_TIMEOUT,
+    RESOLVE_FAILED,
 }
 
 data class LanInstallState(
@@ -136,7 +139,7 @@ class LanInstallManager(
         data class Rejected(val httpCode: Int, val error: LanInstallError) : SubmitResult()
     }
 
-    private class ForbiddenHostException(host: String) : UnknownHostException(host)
+    private val resolveInFlight = AtomicBoolean(false)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Any()
@@ -167,7 +170,7 @@ class LanInstallManager(
         override fun lookup(hostname: String): List<InetAddress> {
             val addresses = Dns.SYSTEM.lookup(hostname)
             if (addresses.isEmpty() || addresses.any { LanInstallPolicy.isForbiddenAddress(it) }) {
-                throw ForbiddenHostException(hostname)
+                throw LanForbiddenHostException(hostname)
             }
             return addresses
         }
@@ -180,6 +183,14 @@ class LanInstallManager(
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(45, TimeUnit.SECONDS)
         .writeTimeout(15, TimeUnit.SECONDS)
+        .build()
+
+    // Resolver calls share the safe DNS and connection pool but get tight per-call timeouts.
+    private val resolverClient = httpClient.newBuilder()
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(8, TimeUnit.SECONDS)
+        .writeTimeout(5, TimeUnit.SECONDS)
+        .callTimeout(8, TimeUnit.SECONDS)
         .build()
 
     // --- Server lifecycle ---------------------------------------------------
@@ -397,6 +408,9 @@ class LanInstallManager(
         LanInstallError.NETWORK -> strings.scanInstallErrNetwork
         LanInstallError.INSTALL_FAILED -> strings.installErrorFailed
         LanInstallError.CANCELLED -> strings.scanInstallCancelled
+        LanInstallError.NO_APK_FOUND -> strings.scanInstallErrNoApk
+        LanInstallError.RESOLVE_TIMEOUT -> strings.scanInstallErrResolveTimeout
+        LanInstallError.RESOLVE_FAILED -> strings.scanInstallErrResolveFailed
     }
 
     fun installErrorMessage(error: InstallError?, strings: AppStrings): String = when (error) {
@@ -528,13 +542,24 @@ class LanInstallManager(
         deleteOnly?.let { runCatching { it.delete() } }
     }
 
-    fun submitUrl(rawUrl: String): SubmitResult {
+    fun submitUrl(rawUrl: String): SubmitResult =
+        submitUrlInternal(rawUrl, requireApkExtension = true, title = null)
+
+    /** Pushes a candidate the phone user confirmed after page recognition. */
+    fun submitResolvedUrl(rawUrl: String, title: String?): SubmitResult =
+        submitUrlInternal(rawUrl, requireApkExtension = false, title = title)
+
+    private fun submitUrlInternal(
+        rawUrl: String,
+        requireApkExtension: Boolean,
+        title: String?,
+    ): SubmitResult {
         val job: Job
         synchronized(lock) {
             if (_state.value.phase.isBusy) {
                 return SubmitResult.Rejected(409, LanInstallError.BUSY)
             }
-            val check = LanInstallPolicy.validateApkUrl(rawUrl, requireApkExtension = true)
+            val check = LanInstallPolicy.validateApkUrl(rawUrl, requireApkExtension = requireApkExtension)
             if (!check.isValid) {
                 val error = mapUrlError(check.error)
                 failIdleLocked(error)
@@ -544,7 +569,12 @@ class LanInstallManager(
             val uid = UUID.randomUUID().toString()
             val appId = APP_ID_PREFIX + uid
             val fallbackName = "lan-install-" + uid.take(8) + ".apk"
-            val displayName = LanInstallPolicy.fileNameFromUrl(url, fallbackName)
+            val cleanTitle = title?.trim()?.take(80)?.takeIf { it.isNotEmpty() }
+            val titleFileName = cleanTitle?.let { candidate ->
+                val withExt = if (candidate.lowercase(Locale.ROOT).endsWith(".apk")) candidate else candidate + ".apk"
+                LanInstallPolicy.sanitizeApkFileName(withExt)
+            }
+            val displayName = titleFileName ?: LanInstallPolicy.fileNameFromUrl(url, fallbackName)
             val dir = File(baseDir, "downloads").apply { mkdirs() }
             val partFile = File(dir, uid + ".part")
             val finalFile = File(dir, uid + ".apk")
@@ -562,13 +592,84 @@ class LanInstallManager(
                 receivedBytes = 0L,
                 totalBytes = null,
                 fileName = displayName,
+                appLabel = cleanTitle,
             )
             job = scope.launch {
-                downloadAndInstall(uid, url, partFile, finalFile, displayName, appId)
+                downloadAndInstall(
+                    id = uid,
+                    initialUrl = url,
+                    partFile = partFile,
+                    finalFile = finalFile,
+                    displayName = displayName,
+                    appId = appId,
+                    requireApkOnInitial = requireApkExtension,
+                )
             }
             activeJob = job
         }
         return SubmitResult.Accepted
+    }
+
+    data class ResolveHttpResult(val httpCode: Int, val json: String)
+
+    /** Resolves a page/APK link on the TV. Never mutates install state while discovering. */
+    fun resolveUrl(rawUrl: String): ResolveHttpResult {
+        if (!resolveInFlight.compareAndSet(false, true)) {
+            return ResolveHttpResult(409, errorResponseJson(LanInstallError.BUSY))
+        }
+        try {
+            synchronized(lock) {
+                if (_state.value.phase.isBusy) {
+                    return ResolveHttpResult(409, errorResponseJson(LanInstallError.BUSY))
+                }
+            }
+            return when (val result = LanLinkResolver(resolverClient).resolve(rawUrl)) {
+                is LanResolveResult.Success -> {
+                    if (result.candidates.isEmpty()) {
+                        ResolveHttpResult(404, errorResponseJson(LanInstallError.NO_APK_FOUND))
+                    } else {
+                        ResolveHttpResult(200, resolveSuccessJson(result.candidates))
+                    }
+                }
+                is LanResolveResult.Failure -> ResolveHttpResult(
+                    resolveErrorHttpCode(result.error),
+                    errorResponseJson(result.error),
+                )
+            }
+        } finally {
+            resolveInFlight.set(false)
+        }
+    }
+
+    private fun resolveErrorHttpCode(error: LanInstallError): Int = when (error) {
+        LanInstallError.BUSY -> 409
+        LanInstallError.NO_APK_FOUND -> 404
+        LanInstallError.RESOLVE_TIMEOUT -> 504
+        LanInstallError.NETWORK,
+        LanInstallError.RESOLVE_FAILED,
+        LanInstallError.DOWNLOAD_FAILED,
+        LanInstallError.TOO_MANY_REDIRECTS,
+        -> 502
+        else -> 400
+    }
+
+    private fun resolveSuccessJson(candidates: List<LanResolvedCandidate>): String {
+        val json = JSONObject()
+        json.put("ok", true)
+        val array = org.json.JSONArray()
+        for (candidate in candidates) {
+            val item = JSONObject()
+            item.put("url", candidate.url)
+            item.put("title", candidate.title ?: JSONObject.NULL)
+            item.put("version", candidate.version ?: JSONObject.NULL)
+            item.put("platform", candidate.platform.name)
+            item.put("verified", candidate.verified)
+            item.put("fileName", candidate.fileName ?: JSONObject.NULL)
+            array.put(item)
+        }
+        json.put("candidates", array)
+        json.put("count", candidates.size)
+        return json.toString()
     }
 
     private fun mapUrlError(error: LanInstallPolicy.UrlError?): LanInstallError = when (error) {
@@ -649,6 +750,7 @@ class LanInstallManager(
         finalFile: File,
         displayName: String,
         appId: String,
+        requireApkOnInitial: Boolean = true,
     ) {
         var currentUrl = initialUrl
         var redirects = 0
@@ -658,7 +760,7 @@ class LanInstallManager(
                 currentCoroutineContext().ensureActive()
                 val check = LanInstallPolicy.validateApkUrl(
                     currentUrl,
-                    requireApkExtension = redirects == 0,
+                    requireApkExtension = requireApkOnInitial && redirects == 0,
                 )
                 if (!check.isValid) {
                     failActive(id, mapUrlError(check.error))
@@ -675,7 +777,7 @@ class LanInstallManager(
                     httpClient.newCall(request).execute()
                 } catch (e: IOException) {
                     val forbidden = generateSequence<Throwable>(e) { it.cause }
-                        .any { it is ForbiddenHostException }
+                        .any { it is LanForbiddenHostException }
                     failActive(
                         id,
                         if (forbidden) LanInstallError.FORBIDDEN_HOST else LanInstallError.NETWORK,

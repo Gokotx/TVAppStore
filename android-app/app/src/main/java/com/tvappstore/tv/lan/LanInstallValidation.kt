@@ -4,7 +4,11 @@ import java.net.Inet6Address
 import java.net.InetAddress
 import java.net.URI
 import java.net.URLDecoder
+import java.net.UnknownHostException
 import java.util.Locale
+
+/** DNS lookup found a forbidden (loopback/link-local/metadata) address for the host. */
+internal class LanForbiddenHostException(host: String) : UnknownHostException(host)
 
 /**
  * Pure validation rules for Scan to Install. Kept free of Android dependencies so they can be
@@ -15,6 +19,7 @@ object LanInstallPolicy {
     const val MAX_APK_BYTES: Long = 512L * 1024L * 1024L
     const val MAX_DOWNLOAD_REDIRECTS: Int = 5
     const val MAX_URL_LENGTH: Int = 4096
+    const val MAX_RESOLVE_REDIRECTS: Int = 5
     private const val MAX_FILE_NAME_LENGTH: Int = 120
 
     enum class UrlError {
@@ -83,7 +88,11 @@ object LanInstallPolicy {
         return sanitizeApkFileName(decoded) ?: fallback
     }
 
-    fun validateApkUrl(raw: String, requireApkExtension: Boolean = true): UrlCheck {
+    fun validateApkUrl(
+        raw: String,
+        requireApkExtension: Boolean = true,
+        allowEmptyPath: Boolean = false,
+    ): UrlCheck {
         val trimmed = raw.trim()
         if (trimmed.isEmpty() || trimmed.length > MAX_URL_LENGTH) {
             return UrlCheck(error = UrlError.INVALID)
@@ -118,7 +127,7 @@ object LanInstallPolicy {
             }
         }
         val path = uri.path.orEmpty()
-        if (path.isBlank()) return UrlCheck(error = UrlError.INVALID)
+        if (path.isBlank() && !allowEmptyPath) return UrlCheck(error = UrlError.INVALID)
         if (requireApkExtension && !path.lowercase(Locale.ROOT).endsWith(".apk")) {
             return UrlCheck(error = UrlError.NOT_APK)
         }

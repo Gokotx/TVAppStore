@@ -321,6 +321,28 @@ class LanInstallServer(
                 }
                 handleUrl(client, input, request)
             }
+            "api/resolve" -> {
+                if (request.method != "POST") {
+                    sendText(client, 405, "Method Not Allowed")
+                    return
+                }
+                if (!authorizeMutation(request, hostHeader)) {
+                    sendJson(client, 403, manager.errorResponseJson(LanInstallError.BAD_REQUEST))
+                    return
+                }
+                handleResolve(client, input, request)
+            }
+            "api/install" -> {
+                if (request.method != "POST") {
+                    sendText(client, 405, "Method Not Allowed")
+                    return
+                }
+                if (!authorizeMutation(request, hostHeader)) {
+                    sendJson(client, 403, manager.errorResponseJson(LanInstallError.BAD_REQUEST))
+                    return
+                }
+                handleInstall(client, input, request)
+            }
             "api/cancel" -> {
                 if (request.method != "POST") {
                     sendText(client, 405, "Method Not Allowed")
@@ -444,6 +466,50 @@ class LanInstallServer(
             return
         }
         when (val result = manager.submitUrl(url)) {
+            is LanInstallManager.SubmitResult.Accepted -> sendJson(client, 200, manager.statusJson())
+            is LanInstallManager.SubmitResult.Rejected -> {
+                sendJson(client, result.httpCode, manager.errorResponseJson(result.error))
+            }
+        }
+    }
+
+    private fun readJsonObject(input: InputStream, request: Request): JSONObject? {
+        val contentLength = request.contentLength
+        if (contentLength == null || contentLength <= 0L || contentLength > manager.maxJsonBody()) return null
+        val contentType = request.headers["content-type"].orEmpty().lowercase(Locale.ROOT)
+        if (!contentType.startsWith("application/json")) return null
+        val body = readBody(input, contentLength.toInt()) ?: return null
+        return runCatching { JSONObject(String(body, StandardCharsets.UTF_8)) }.getOrNull()
+    }
+
+    private fun handleResolve(client: Socket, input: InputStream, request: Request) {
+        val json = readJsonObject(input, request)
+        if (json == null) {
+            sendJson(client, 400, manager.errorResponseJson(LanInstallError.BAD_REQUEST))
+            return
+        }
+        val url = json.optString("url", "").trim()
+        if (url.isEmpty()) {
+            sendJson(client, 400, manager.errorResponseJson(LanInstallError.INVALID_URL))
+            return
+        }
+        val result = manager.resolveUrl(url)
+        sendJson(client, result.httpCode, result.json)
+    }
+
+    private fun handleInstall(client: Socket, input: InputStream, request: Request) {
+        val json = readJsonObject(input, request)
+        if (json == null) {
+            sendJson(client, 400, manager.errorResponseJson(LanInstallError.BAD_REQUEST))
+            return
+        }
+        val url = json.optString("url", "").trim()
+        if (url.isEmpty()) {
+            sendJson(client, 400, manager.errorResponseJson(LanInstallError.INVALID_URL))
+            return
+        }
+        val title = json.optString("title", "").trim().takeIf { it.isNotEmpty() }
+        when (val result = manager.submitResolvedUrl(url, title)) {
             is LanInstallManager.SubmitResult.Accepted -> sendJson(client, 200, manager.statusJson())
             is LanInstallManager.SubmitResult.Rejected -> {
                 sendJson(client, result.httpCode, manager.errorResponseJson(result.error))
