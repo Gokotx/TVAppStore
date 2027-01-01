@@ -94,6 +94,23 @@ class TestUrlHelpers(unittest.TestCase):
         self.assertEqual(icons[0], RAW + "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
         self.assertIn(RAW + "img/logo.png", icons)
 
+    def test_icon_candidates_allow_dir_tokens_build_and_github_paths(self) -> None:
+        tree = [
+            "smartyoutubetv/src/main/res/mipmap-nodpi/ic_launcher_main.png",
+            "build/icon.png",
+            ".github/assets/icon.png",
+            "build/generated/icon.png",
+            "vendor/third_party/icon.png",
+            "app/src/main/res/mipmap-xhdpi/quiettv_launcher.png",
+        ]
+        _banners, _shots, icons = m.tree_image_candidates(tree, "owner/repo", "main")
+        self.assertIn(RAW + "smartyoutubetv/src/main/res/mipmap-nodpi/ic_launcher_main.png", icons)
+        self.assertIn(RAW + "build/icon.png", icons)
+        self.assertIn(RAW + ".github/assets/icon.png", icons)
+        self.assertIn(RAW + "app/src/main/res/mipmap-xhdpi/quiettv_launcher.png", icons)
+        self.assertNotIn(RAW + "build/generated/icon.png", icons)
+        self.assertNotIn(RAW + "vendor/third_party/icon.png", icons)
+
 
 class TestFindMedia(unittest.TestCase):
     def test_readme_html_relative_images_become_previews_and_icon_comes_from_tree(self) -> None:
@@ -156,7 +173,32 @@ class TestFindMedia(unittest.TestCase):
             [RAW + "img/tv/3.png", RAW + "screenshots/a.png", RAW + "img/pad/2.png", RAW + "img/phone/1.png"],
         )
 
+    def test_icon_candidates_prefer_main_and_android_resources(self) -> None:
+        tree = [
+            "smartyoutubetv/src/beta/res/mipmap-nodpi/ic_launcher_main.png",
+            "smartyoutubetv/src/main/res/mipmap-nodpi/ic_launcher_main.png",
+            "phone-web/public/assets/quiettv-assistant-launcher.png",
+            "app/src/main/res/drawable-nodpi/quiettv_launcher.png",
+        ]
+        _banners, _shots, icons = m.tree_image_candidates(tree, "owner/repo", "main")
+        self.assertEqual(
+            icons[0],
+            RAW + "smartyoutubetv/src/main/res/mipmap-nodpi/ic_launcher_main.png",
+        )
+        self.assertLess(
+            icons.index(RAW + "app/src/main/res/drawable-nodpi/quiettv_launcher.png"),
+            icons.index(RAW + "phone-web/public/assets/quiettv-assistant-launcher.png"),
+        )
+
     def test_no_artwork_stays_empty(self) -> None:
         with make_client({}) as client:
             result = m.find_media(client, "owner/repo", "main", "no images here", "com.example", {}, tree_paths=[])
         self.assertEqual(result, {"icon": None, "tile": None, "banner": None, "hero": None, "screenshots": []})
+
+    def test_icon_probe_reaches_past_first_five_non_square_candidates(self) -> None:
+        tree = [f"icon/ic_launcher_{i:02d}.png" for i in range(1, 7)]
+        files = {RAW + f"icon/ic_launcher_{i:02d}.png": (480, 270) for i in range(1, 6)}
+        files[RAW + "icon/ic_launcher_06.png"] = (192, 192)
+        with make_client(files) as client:
+            result = m.find_media(client, "owner/repo", "main", "", "com.example", {}, tree_paths=tree)
+        self.assertEqual(result["icon"], RAW + "icon/ic_launcher_06.png")

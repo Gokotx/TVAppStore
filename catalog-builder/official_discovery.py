@@ -29,6 +29,7 @@ if str(BUILDER_DIR) not in sys.path:
     sys.path.insert(0, str(BUILDER_DIR))
 
 import official_site_apps as osa  # noqa: E402
+from pinyin_utils import derive_pinyin_fields  # noqa: E402
 from official_site_apps import (  # noqa: E402
     OfficialSiteError,
     StateStore,
@@ -391,6 +392,7 @@ def _build_auto_site(
         if len(screenshots) >= 6:
             break
     apk_urls = [v["url"] for v in variants]
+    pinyin, pinyin_initials = derive_pinyin_fields(name)
     site: dict[str, Any] = {
         "id": id_base,
         "packageName": package_name,
@@ -406,8 +408,8 @@ def _build_auto_site(
         "license": None,
         "categories": categories,
         "tags": tags,
-        "pinyin": re.sub(r"[^a-z0-9]", "", name.lower()) if not has_chinese else "",
-        "pinyinInitials": "".join(w[0] for w in re.findall(r"[a-zA-Z0-9]+", name.lower()) if w)[:8] if not has_chinese else "",
+        "pinyin": pinyin,
+        "pinyinInitials": pinyin_initials,
         "featured": False,
         "pageUrl": page_url,
         "allowedAssetDomains": _as_list(company.get("allowedAssetDomains")) or _as_list(company.get("officialDomains")),

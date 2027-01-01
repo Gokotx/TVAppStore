@@ -50,7 +50,7 @@ NON_PREVIEW_TOKENS = (
 )
 BANNER_NAME_RE = re.compile(r"(banner|feature[_-]?graphic|feature|cover|hero|header|backdrop|promo|poster)", re.IGNORECASE)
 SHOT_NAME_RE = re.compile(r"(screenshot|screen[_-]?shot|screen|preview|showcase|shot|demo|slide)", re.IGNORECASE)
-ICON_NAME_RE = re.compile(r"(?:^|/)([^/]*?)(ic_launcher|app_icon|appicon|icon|logo)([^/]*)\.(?:png|webp|jpe?g)$", re.IGNORECASE)
+ICON_NAME_RE = re.compile(r"(?:^|/)([^/]*?)(ic_launcher|app_icon|appicon|icon|logo|launcher)([^/]*)\.(?:png|webp|jpe?g)$", re.IGNORECASE)
 ICON_SKIP_RE = re.compile(r"(foreground|background|monochrome|adaptive|notification|splash|badge|small|vector|play_store|feature|banner|round)", re.IGNORECASE)
 
 # Repository tree paths that never contain app preview images.
@@ -60,7 +60,7 @@ TREE_EXCLUDE_RE = re.compile(
     re.IGNORECASE,
 )
 ICON_TREE_EXCLUDE_RE = re.compile(
-    r"(^|/)(\.git|\.github|\.idea|node_modules|build|dist|gradle|vendor|third_party|samples?|examples?|tests?|__tests__|target|out)(/|$)",
+    r"(^|/)(\.git|\.idea|node_modules|dist|gradle|vendor|third_party|samples?|examples?|tests?|__tests__|target|out)(/|$)",
     re.IGNORECASE,
 )
 TREE_IMAGE_SKIP_TOKENS = (
@@ -176,23 +176,41 @@ def tree_image_candidates(tree_paths: list[str] | None, repo: str, branch: str) 
         return banners, shots, icons
 
     shot_ranked: list[tuple[tuple[int, int, int, str], str]] = []
-    icon_ranked: list[tuple[tuple[int, int, int, str], str]] = []
+    icon_ranked: list[tuple[tuple[int, int, int, int, int, int, str], str]] = []
     for path in tree_paths:
         low = path.lower()
         if not IMAGE_EXT_RE.search(low.split("?")[0]):
             continue
-        if any(token in low for token in NON_PREVIEW_TOKENS):
-            continue
         name = posixpath.basename(low)
         if ICON_NAME_RE.search(low):
-            if not ICON_TREE_EXCLUDE_RE.search(low) and not ICON_SKIP_RE.search(name):
+            # Icon paths like smartyoutubetv/... legitimately contain words that
+            # only disqualify README previews (youtube, bilibili, ...).  Apply
+            # those tokens to the file name only, while still allowing a repo's
+            # root build/icon.png and .github/assets/icon.png convention.
+            if any(token in name for token in NON_PREVIEW_TOKENS):
+                continue
+            if ICON_TREE_EXCLUDE_RE.search(low):
+                continue
+            if low.startswith("build/") and low.count("/") > 1:
+                continue
+            if not ICON_SKIP_RE.search(name):
+                # Prefer the real Android launcher artifact over release variants
+                # (beta/kids), web copies, and deep fixture directories.
+                variant_penalty = 1 if re.search(r"/(?:beta|kids|debug|dev|night|release|demo|sample)/", low) else 0
+                in_res = 0 if re.search(r"/res/(?:mipmap|drawable)[^/]*/", low) else 1
+                in_web = 1 if re.search(r"/(?:web|public|docs?|site|pages?|assets)/", low) else 0
                 rank = (
+                    variant_penalty,
+                    in_res,
+                    in_web,
                     0 if "xxxhdpi" in low else 1 if "xxhdpi" in low else 2 if "xhdpi" in low else 3 if "hdpi" in low else 4,
                     0 if "ic_launcher" in name else 1,
                     path.count("/"),
                     low,
                 )
                 icon_ranked.append((rank, f"https://raw.githubusercontent.com/{repo}/{branch}/{path}"))
+            continue
+        if any(token in low for token in NON_PREVIEW_TOKENS):
             continue
         if TREE_EXCLUDE_RE.search(low):
             continue
@@ -337,7 +355,7 @@ def find_media(
                 icon_url = url
                 break
     if not icon_url:
-        for url in tree_icons[:5]:
+        for url in tree_icons[:20]:
             if _is_icon_shape(probe.size(url)):
                 icon_url = url
                 break

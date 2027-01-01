@@ -45,6 +45,7 @@ from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
 from media import check_image  # noqa: E402
+from pinyin_utils import derive_pinyin_fields  # noqa: E402
 from version_utils import normalize_catalog_versions, normalize_manifest_version  # noqa: E402
 
 ROOT = BUILDER_DIR.parent
@@ -1047,6 +1048,7 @@ def build_app_entry(
     primary_name = str(site.get("name") or "").strip()
     if not primary_name:
         raise OfficialSiteError("site config requires name")
+    pinyin, pinyin_initials = derive_pinyin_fields(primary_name)
 
     category_assignments = [
         {
@@ -1075,8 +1077,8 @@ def build_app_entry(
         "categories": category_assignments,
         "tags": _as_list(site.get("tags")),
         "permissions": permissions,
-        "pinyin": str(site.get("pinyin") or ""),
-        "pinyinInitials": str(site.get("pinyinInitials") or ""),
+        "pinyin": str(site.get("pinyin") or pinyin),
+        "pinyinInitials": str(site.get("pinyinInitials") or pinyin_initials),
         "popularity": {
             "stars": None,
             "forks": None,

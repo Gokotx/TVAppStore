@@ -32,6 +32,7 @@ from media import (
     find_media,
     readme_image_urls,
 )
+from pinyin_utils import derive_pinyin_fields, ensure_pinyin_fields
 from version_utils import packages_match
 
 METADATA_REFRESH_VERSION = 1
@@ -78,12 +79,7 @@ def _normalize_topics(topics: Any) -> list[str]:
 
 
 def _normalize_person_name(value: str) -> tuple[str, str]:
-    lowered = value.lower()
-    pinyin = re.sub(r"[^a-z0-9]", "", lowered)
-    initials = "".join(
-        word[0] for word in re.findall(r"[a-zA-Z0-9]+", lowered) if word
-    )[:8]
-    return pinyin, initials
+    return derive_pinyin_fields(value)
 
 
 def _apply_repo_name(
@@ -258,6 +254,7 @@ def apply_repo_metadata(
             if popularity.get(field) != value:
                 popularity[field] = value
                 changed = True
+    changed = ensure_pinyin_fields(app) or changed
     return changed
 
 
@@ -403,6 +400,7 @@ def refresh_app_metadata_content(
     pushed_at: str = "",
     timeout: float = 6.0,
     now: str | None = None,
+    api_client: httpx.Client | None = None,
 ) -> dict[str, Any]:
     """Run the expensive part of incremental metadata refresh for one app.
 
@@ -444,6 +442,8 @@ def refresh_app_metadata_content(
         )
         if media_due:
             probe = ImageProbe(client)
+            existing_media = app.get("media") if isinstance(app.get("media"), dict) else {}
+            missing_icon = not _clean(existing_media.get("icon"))
             fresh_media = find_media(
                 client,
                 repo,
@@ -451,7 +451,8 @@ def refresh_app_metadata_content(
                 active_readme,
                 _clean(app.get("packageName")).lower(),
                 {},
-                tree_paths=[],
+                api_client=api_client if missing_icon else None,
+                tree_paths=None if missing_icon else [],
                 probe=probe,
                 max_shots=MAX_MEDIA_SHOTS,
             )

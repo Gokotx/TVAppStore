@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 36,
-  "generatedAt": "2027-01-01T09:55:49Z",
-  "contentHash": "sha256:8de7fdfef3581185a9fc69a1b2f6889f94d46043f5cc8e3a857b2f2df8831760",
+  "catalogVersion": 37,
+  "generatedAt": "2027-01-01T10:48:47Z",
+  "contentHash": "sha256:d7e489daa212db3f0f6909852aee174cfa257daddd144ba575f51df790fb7df3",
   "signature": null,
   "categories": [
     {
@@ -8481,7 +8481,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/coub-tv.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -13852,7 +13852,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/yuliskov/SmartTubeLegacy/main-branch/smartyoutubetv/src/main/res/mipmap-nodpi/ic_launcher_main.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -14510,7 +14510,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tv-detox.png",
         "tile": "https://raw.githubusercontent.com/Ansub/tv-detox/main/docs/home-screen.png",
         "banner": "https://raw.githubusercontent.com/Ansub/tv-detox/main/docs/home-screen.png",
         "hero": "https://raw.githubusercontent.com/Ansub/tv-detox/main/docs/home-screen.png",
@@ -20580,7 +20580,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/wingedpanther/cleanmytv/main/build/icon.png",
         "tile": "https://raw.githubusercontent.com/wingedpanther/cleanmytv/main/docs/setup.png",
         "banner": "https://raw.githubusercontent.com/wingedpanther/cleanmytv/main/docs/setup.png",
         "hero": "https://raw.githubusercontent.com/wingedpanther/cleanmytv/main/docs/setup.png",
@@ -22715,7 +22715,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tvos-launcher.png",
         "tile": "https://raw.githubusercontent.com/techgenius1/tvOS-Launcher/main/screenshots_en/Header_EN.jpg",
         "banner": "https://raw.githubusercontent.com/techgenius1/tvOS-Launcher/main/screenshots_en/Header_EN.jpg",
         "hero": "https://raw.githubusercontent.com/techgenius1/tvOS-Launcher/main/screenshots_en/Header_EN.jpg",
@@ -28942,7 +28942,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tvbox.png",
         "tile": "https://raw.githubusercontent.com/ZxxXinI/tvbox/main/docs/screenshots/home-preview.png",
         "banner": "https://raw.githubusercontent.com/ZxxXinI/tvbox/main/docs/screenshots/home-preview.png",
         "hero": "https://raw.githubusercontent.com/ZxxXinI/tvbox/main/docs/screenshots/home-preview.png",
@@ -29210,7 +29210,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/BeatsAD/quiet-tv/main/app/src/main/res/drawable-nodpi/quiettv_launcher.png",
         "tile": "https://raw.githubusercontent.com/BeatsAD/quiet-tv/main/docs/assets/quiet-tv-banner.webp",
         "banner": "https://raw.githubusercontent.com/BeatsAD/quiet-tv/main/docs/assets/quiet-tv-banner.webp",
         "hero": "https://raw.githubusercontent.com/BeatsAD/quiet-tv/main/docs/assets/quiet-tv-banner.webp",
@@ -31732,7 +31732,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/guizang-tv.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -35502,7 +35502,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/luma-tv.png",
         "tile": "https://raw.githubusercontent.com/0xProbabillity/luma-tv/main/docs/home.jpg",
         "banner": "https://raw.githubusercontent.com/0xProbabillity/luma-tv/main/docs/home.jpg",
         "hero": "https://raw.githubusercontent.com/0xProbabillity/luma-tv/main/docs/home.jpg",
@@ -36018,7 +36018,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tvfilebox.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -40540,7 +40540,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/couchy-launcher.png",
         "tile": "https://raw.githubusercontent.com/conreo/couchy-launcher/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
         "banner": "https://raw.githubusercontent.com/conreo/couchy-launcher/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
         "hero": "https://raw.githubusercontent.com/conreo/couchy-launcher/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
@@ -42615,7 +42615,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/talkies.png",
         "tile": "https://raw.githubusercontent.com/rajupp/talkies/main/docs/home.jpg",
         "banner": "https://raw.githubusercontent.com/rajupp/talkies/main/docs/home.jpg",
         "hero": "https://raw.githubusercontent.com/rajupp/talkies/main/docs/home.jpg",
@@ -42848,7 +42848,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/cove.png",
         "tile": "https://raw.githubusercontent.com/coveninja/cove/master/docs/screenshots/desktop-discover.png",
         "banner": "https://raw.githubusercontent.com/coveninja/cove/master/docs/screenshots/desktop-discover.png",
         "hero": "https://raw.githubusercontent.com/coveninja/cove/master/docs/screenshots/desktop-discover.png",
@@ -49916,7 +49916,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/androidtvbluetooth.png",
         "tile": "https://raw.githubusercontent.com/saihgupr/AndroidTVBluetooth/main/images/20261119124200.png",
         "banner": "https://raw.githubusercontent.com/saihgupr/AndroidTVBluetooth/main/images/20261119124200.png",
         "hero": "https://raw.githubusercontent.com/saihgupr/AndroidTVBluetooth/main/images/20261119124200.png",
@@ -50097,7 +50097,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/beeb-android.png",
         "tile": "https://raw.githubusercontent.com/usefulappmaker/beeb-android/main/docs/Beeb-Android-0.1.5-changes.png",
         "banner": "https://raw.githubusercontent.com/usefulappmaker/beeb-android/main/docs/Beeb-Android-0.1.5-changes.png",
         "hero": "https://raw.githubusercontent.com/usefulappmaker/beeb-android/main/docs/Beeb-Android-0.1.5-changes.png",
@@ -50668,7 +50668,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/material-tv-launcher.png",
         "tile": "https://raw.githubusercontent.com/0xRampey/material-tv-launcher/main/docs/home-playing.png",
         "banner": "https://raw.githubusercontent.com/0xRampey/material-tv-launcher/main/docs/home-playing.png",
         "hero": "https://raw.githubusercontent.com/0xRampey/material-tv-launcher/main/docs/home-playing.png",
@@ -50866,7 +50866,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/utv.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -52315,7 +52315,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/hume-launcher.png",
         "tile": "https://raw.githubusercontent.com/petrobot-admin/hume-launcher/main/docs/images/home-dock-glass.jpg",
         "banner": "https://raw.githubusercontent.com/petrobot-admin/hume-launcher/main/docs/images/home-dock-glass.jpg",
         "hero": "https://raw.githubusercontent.com/petrobot-admin/hume-launcher/main/docs/images/home-dock-glass.jpg",
@@ -54499,7 +54499,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/recentappstv.png",
         "tile": "https://raw.githubusercontent.com/Qutaiba-Khader/RecentAppsTV/master/docs/screenshots/overlay.jpg",
         "banner": "https://raw.githubusercontent.com/Qutaiba-Khader/RecentAppsTV/master/docs/screenshots/overlay.jpg",
         "hero": "https://raw.githubusercontent.com/Qutaiba-Khader/RecentAppsTV/master/docs/screenshots/overlay.jpg",
@@ -58009,7 +58009,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/afnon-android-tv-launcher.png",
         "tile": "https://raw.githubusercontent.com/egyjs/afnon-android-tv-launcher/main/docs/screenshots/home-ar.png",
         "banner": "https://raw.githubusercontent.com/egyjs/afnon-android-tv-launcher/main/docs/screenshots/home-ar.png",
         "hero": "https://raw.githubusercontent.com/egyjs/afnon-android-tv-launcher/main/docs/screenshots/home-ar.png",
@@ -59408,7 +59408,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tizentube-bridge.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -59794,7 +59794,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/glasslauncher.png",
         "tile": "https://raw.githubusercontent.com/tlfares/GlassLauncher/main/docs/screenshots/home.png",
         "banner": "https://raw.githubusercontent.com/tlfares/GlassLauncher/main/docs/screenshots/home.png",
         "hero": "https://raw.githubusercontent.com/tlfares/GlassLauncher/main/docs/screenshots/home.png",
@@ -61020,7 +61020,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/house-control-tv.png",
         "tile": "https://raw.githubusercontent.com/0xProbabillity/house-control-tv/main/docs/house-control-tv.jpg",
         "banner": "https://raw.githubusercontent.com/0xProbabillity/house-control-tv/main/docs/house-control-tv.jpg",
         "hero": "https://raw.githubusercontent.com/0xProbabillity/house-control-tv/main/docs/house-control-tv.jpg",
@@ -64738,7 +64738,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/bsfreetv.png",
         "tile": "https://raw.githubusercontent.com/xblackbytesx/bsfreetv/master/docs/screenshots/homescreen.webp",
         "banner": "https://raw.githubusercontent.com/xblackbytesx/bsfreetv/master/docs/screenshots/homescreen.webp",
         "hero": "https://raw.githubusercontent.com/xblackbytesx/bsfreetv/master/docs/screenshots/homescreen.webp",
@@ -65062,7 +65062,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/iptv-plugin-hap.png",
         "tile": "https://raw.githubusercontent.com/jopsis/IPTV-Plugin-HaP/main/app/src/main/assets/httpaceproxy/http/img/space_2294795_1280.jpg",
         "banner": "https://raw.githubusercontent.com/jopsis/IPTV-Plugin-HaP/main/app/src/main/assets/httpaceproxy/http/img/space_2294795_1280.jpg",
         "hero": "https://raw.githubusercontent.com/jopsis/IPTV-Plugin-HaP/main/app/src/main/assets/httpaceproxy/http/img/space_2294795_1280.jpg",
@@ -70109,7 +70109,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/androidtv-live-screensaver.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -70275,7 +70275,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/swiftshelf-androidtv.png",
         "tile": "https://raw.githubusercontent.com/michaeldvinci/swiftshelf-androidtv/main/screenshots/banner.jpg",
         "banner": "https://raw.githubusercontent.com/michaeldvinci/swiftshelf-androidtv/main/screenshots/banner.jpg",
         "hero": "https://raw.githubusercontent.com/michaeldvinci/swiftshelf-androidtv/main/screenshots/banner.jpg",
@@ -71660,7 +71660,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/VibeCodingAntagonist/opah-frigate-tv-app/main/app/src/main/res/drawable-nodpi/opah_launcher.png",
         "tile": "https://raw.githubusercontent.com/VibeCodingAntagonist/opah-frigate-tv-app/main/docs/screenshots/04-home.png",
         "banner": "https://raw.githubusercontent.com/VibeCodingAntagonist/opah-frigate-tv-app/main/docs/screenshots/04-home.png",
         "hero": "https://raw.githubusercontent.com/VibeCodingAntagonist/opah-frigate-tv-app/main/docs/screenshots/04-home.png",
@@ -72026,7 +72026,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/devxrohan/Nuvora/main/app/src/main/res/mipmap-xxxhdpi/nuvora_launcher.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -72723,7 +72723,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/lite-tv-launcher.png",
         "tile": "https://raw.githubusercontent.com/anujmv/lite-tv-launcher/main/docs/screenshot.png",
         "banner": "https://raw.githubusercontent.com/anujmv/lite-tv-launcher/main/docs/screenshot.png",
         "hero": "https://raw.githubusercontent.com/anujmv/lite-tv-launcher/main/docs/screenshot.png",
@@ -73693,7 +73693,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tv-home-universal.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -75914,7 +75914,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tivikit.png",
         "tile": "https://raw.githubusercontent.com/TiviKit/tivikit/main/docs/am-lich.jpg",
         "banner": "https://raw.githubusercontent.com/TiviKit/tivikit/main/docs/am-lich.jpg",
         "hero": "https://raw.githubusercontent.com/TiviKit/tivikit/main/docs/am-lich.jpg",
@@ -76565,7 +76565,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/unitedu-launcher.png",
         "tile": "https://raw.githubusercontent.com/GordonWang1878/UnitedU-launcher/main/docs/screenshots/readme/home-en.jpg",
         "banner": "https://raw.githubusercontent.com/GordonWang1878/UnitedU-launcher/main/docs/screenshots/readme/home-en.jpg",
         "hero": "https://raw.githubusercontent.com/GordonWang1878/UnitedU-launcher/main/docs/screenshots/readme/home-en.jpg",
@@ -79736,7 +79736,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/fnalbum.png",
         "tile": "https://raw.githubusercontent.com/HelloWangXiangDong/fnAlbum/main/docs/screenshots/03-grid.jpg",
         "banner": "https://raw.githubusercontent.com/HelloWangXiangDong/fnAlbum/main/docs/screenshots/03-grid.jpg",
         "hero": "https://raw.githubusercontent.com/HelloWangXiangDong/fnAlbum/main/docs/screenshots/03-grid.jpg",
@@ -80146,7 +80146,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tv-mouse.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -80690,7 +80690,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/homie.png",
         "tile": "https://raw.githubusercontent.com/uladzemer/Homie/master/docs/screenshots/en-home.jpg",
         "banner": "https://raw.githubusercontent.com/uladzemer/Homie/master/docs/screenshots/en-home.jpg",
         "hero": "https://raw.githubusercontent.com/uladzemer/Homie/master/docs/screenshots/en-home.jpg",
@@ -88844,7 +88844,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/dumbtv.png",
         "tile": "https://raw.githubusercontent.com/humblemuzzu/dumbtv/main/docs/assets/hero.png",
         "banner": "https://raw.githubusercontent.com/humblemuzzu/dumbtv/main/docs/assets/hero.png",
         "hero": "https://raw.githubusercontent.com/humblemuzzu/dumbtv/main/docs/assets/hero.png",
@@ -95620,7 +95620,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/adb-auto-enable.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -103141,7 +103141,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/kino-light.png",
         "tile": "https://raw.githubusercontent.com/kinotvapp/kino-light/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
         "banner": "https://raw.githubusercontent.com/kinotvapp/kino-light/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
         "hero": "https://raw.githubusercontent.com/kinotvapp/kino-light/main/fastlane/metadata/android/en-US/images/tvScreenshots/1.png",
@@ -104996,7 +104996,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/jellycine.png",
         "tile": "https://raw.githubusercontent.com/sureshfizzy/JellyCine/main/docs/screenshots/tv-discover.jpg",
         "banner": "https://raw.githubusercontent.com/sureshfizzy/JellyCine/main/docs/screenshots/tv-discover.jpg",
         "hero": "https://raw.githubusercontent.com/sureshfizzy/JellyCine/main/docs/screenshots/tv-discover.jpg",
@@ -106262,7 +106262,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/klangbild.png",
         "tile": "https://raw.githubusercontent.com/hazymorning/Klangbild/main/docs/screenshots/mockup-cover-flow.webp",
         "banner": "https://raw.githubusercontent.com/hazymorning/Klangbild/main/docs/screenshots/mockup-cover-flow.webp",
         "hero": "https://raw.githubusercontent.com/hazymorning/Klangbild/main/docs/screenshots/mockup-cover-flow.webp",
@@ -112835,7 +112835,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/yashoncode/konnect-tv/main/.github/assets/icon.png",
         "tile": "https://raw.githubusercontent.com/yashoncode/konnect-tv/main/.github/assets/poster.png",
         "banner": "https://raw.githubusercontent.com/yashoncode/konnect-tv/main/.github/assets/poster.png",
         "hero": "https://raw.githubusercontent.com/yashoncode/konnect-tv/main/.github/assets/poster.png",
@@ -119450,7 +119450,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/tellygrid.png",
         "tile": "https://raw.githubusercontent.com/lozza/TellyGrid/main/docs/screenshots/guide-over-live-tv.jpg",
         "banner": "https://raw.githubusercontent.com/lozza/TellyGrid/main/docs/screenshots/guide-over-live-tv.jpg",
         "hero": "https://raw.githubusercontent.com/lozza/TellyGrid/main/docs/screenshots/guide-over-live-tv.jpg",
@@ -123830,7 +123830,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/hongguo-player-tv.png",
         "tile": "https://raw.githubusercontent.com/henson957/Hongguo-player-TV/main/docs/screenshots/account-3.0.3.png",
         "banner": "https://raw.githubusercontent.com/henson957/Hongguo-player-TV/main/docs/screenshots/account-3.0.3.png",
         "hero": "https://raw.githubusercontent.com/henson957/Hongguo-player-TV/main/docs/screenshots/account-3.0.3.png",
@@ -124860,7 +124860,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/freedesk-tv.png",
         "tile": "https://raw.githubusercontent.com/cwe88108/Freedesk-TV/main/docs/assets/screenshots/01-vod-home.png",
         "banner": "https://raw.githubusercontent.com/cwe88108/Freedesk-TV/main/docs/assets/screenshots/01-vod-home.png",
         "hero": "https://raw.githubusercontent.com/cwe88108/Freedesk-TV/main/docs/assets/screenshots/01-vod-home.png",
@@ -127147,7 +127147,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/projectivity-plugin-minimalistic-wallpaper.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -129320,7 +129320,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/spelunkr-guide.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -130429,7 +130429,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/yukuza-launcher.png",
         "tile": "https://raw.githubusercontent.com/urunkarpm/yukuza-launcher/master/YUKUZA.jpeg",
         "banner": "https://raw.githubusercontent.com/urunkarpm/yukuza-launcher/master/YUKUZA.jpeg",
         "hero": "https://raw.githubusercontent.com/urunkarpm/yukuza-launcher/master/YUKUZA.jpeg",
@@ -131686,7 +131686,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/airplay-dlna-receiver.png",
         "tile": "https://f-droid.org/repo/io.github.jqssun.airplay/en-US/phoneScreenshots/1.png",
         "banner": "https://f-droid.org/repo/io.github.jqssun.airplay/en-US/phoneScreenshots/1.png",
         "hero": "https://f-droid.org/repo/io.github.jqssun.airplay/en-US/phoneScreenshots/1.png",
@@ -132606,7 +132606,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/androidvirtualgamepad.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -133446,7 +133446,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/justtvlauncher.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -135177,7 +135177,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/android-tv-file-picker.png",
         "tile": null,
         "banner": null,
         "hero": null,
@@ -139657,8 +139657,8 @@
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.REQUEST_INSTALL_PACKAGES"
       ],
-      "pinyin": "",
-      "pinyinInitials": "",
+      "pinyin": "tongnianyouxiting",
+      "pinyinInitials": "tnyxt",
       "popularity": {
         "stars": 660,
         "forks": 77,
@@ -139864,7 +139864,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/childhood-arcade.png",
         "tile": "https://raw.githubusercontent.com/TT-csk/childhood-arcade/main/docs/v3/classic.png",
         "banner": "https://raw.githubusercontent.com/TT-csk/childhood-arcade/main/docs/v3/classic.png",
         "hero": "https://raw.githubusercontent.com/TT-csk/childhood-arcade/main/docs/v3/classic.png",

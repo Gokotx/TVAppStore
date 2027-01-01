@@ -50,6 +50,7 @@ from bilingual import (  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
+from pinyin_utils import derive_pinyin_fields  # noqa: E402
 
 FDROID_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
 FDROID_REPO_BASE = "https://f-droid.org/repo"
@@ -370,6 +371,7 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
     repo_url = meta.get("sourceCode") or None
     web_url = meta.get("webSite") or f"https://f-droid.org/packages/{pkg_name}/"
     author = meta.get("authorName") or (pkg_name.split(".")[1] if len(pkg_name.split(".")) > 1 else "F-Droid")
+    pinyin, pinyin_initials = derive_pinyin_fields(name)
 
     return {
         "id": slugify_id(pkg_name),
@@ -388,8 +390,8 @@ def build_fdroid_app_entry(pkg_name: str, pkg_data: dict[str, Any], now_iso: str
         "categories": [{"id": cat_id, "confidence": 0.85, "isPrimary": True, "source": "rule"}],
         "tags": list(dict.fromkeys([c for c in fdroid_cats[:3] if isinstance(c, str)])),
         "permissions": uses_perms,
-        "pinyin": re.sub(r"[^a-z0-9]", "", name.lower()),
-        "pinyinInitials": "".join(w[0] for w in re.findall(r"[a-zA-Z0-9]+", name.lower()) if w)[:8],
+        "pinyin": pinyin,
+        "pinyinInitials": pinyin_initials,
         "popularity": {
             "stars": 0,
             "forks": 0,

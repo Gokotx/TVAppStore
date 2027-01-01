@@ -62,6 +62,7 @@ from apk_manifest import read_apk_manifest, tv_evidence  # noqa: E402
 from apk_remote import read_remote_apk_metadata  # noqa: E402
 from media import ImageProbe, check_image, fetch_tree_paths, find_media, is_avatar_url  # noqa: E402
 from permissions import PermissionCollector, api_headers, merge_permissions  # noqa: E402
+from pinyin_utils import derive_pinyin_fields  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
@@ -1032,8 +1033,8 @@ def main() -> int:
             "categories": [{"id": cat_id, "confidence": 0.85, "isPrimary": True, "source": "rule"}],
             "tags": topics,
             "permissions": perms,
-            "pinyin": re.sub(r"[^a-z0-9]", "", display_name.lower()),
-            "pinyinInitials": "".join(w[0] for w in re.findall(r"[a-zA-Z0-9]+", display_name.lower()) if w)[:8],
+            "pinyin": derive_pinyin_fields(display_name)[0],
+            "pinyinInitials": derive_pinyin_fields(display_name)[1],
             "popularity": {
                 "stars": int(cand.get("stars") or 0),
                 "forks": int(cand.get("forks") or 0),

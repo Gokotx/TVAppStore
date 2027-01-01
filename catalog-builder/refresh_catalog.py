@@ -58,6 +58,7 @@ from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed, has_downloadable_apk  # noqa: E402
+from pinyin_utils import fill_catalog_pinyin  # noqa: E402
 from version_utils import (  # noqa: E402
     latest_release_version_name,
     normalize_catalog_versions,
@@ -943,6 +944,7 @@ def main(argv: list[str] | None = None) -> int:
                         previous_content_state=previous if isinstance(previous, dict) else None,
                         pushed_at=str(res.get("pushedAt") or ""),
                         now=state_now,
+                        api_client=api_client,
                     )
                     return repo, out
 
@@ -1098,6 +1100,9 @@ def main(argv: list[str] | None = None) -> int:
             flush=True,
         )
 
+    pinyin_filled = fill_catalog_pinyin(catalog)
+    if pinyin_filled:
+        print(f"[refresh] filled pinyin for {len(pinyin_filled)} app(s)", flush=True)
     version_changed = normalize_catalog_versions(catalog)
     if version_changed:
         print("[refresh] normalized release/app versions", flush=True)
