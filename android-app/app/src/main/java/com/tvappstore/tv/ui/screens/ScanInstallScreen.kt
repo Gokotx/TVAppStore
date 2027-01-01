@@ -461,47 +461,52 @@ fun ScanInstallScreen(
                         }
                     } else {
                         Column(
-                            modifier = Modifier
-                                .widthIn(max = 440.dp)
-                                .tvGlassPlate(
-                                    shape = RoundedCornerShape(24.dp),
-                                    ambientTint = if (serverFailed) TvColors.CompatBad else TvColors.Primary,
-                                    baseColor = TvColors.GlassCardBase,
-                                    baseAlpha = TvColors.GlassCardAlpha,
-                                    tintStrength = 0.06f,
-                                    borderWidth = 0.75.dp,
-                                    elevation = 0.dp,
-                                )
-                                .padding(horizontal = 28.dp, vertical = 26.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(
-                                text = phaseTitle,
-                                color = phaseColor,
-                                fontSize = 20.sp,
-                                lineHeight = 25.sp,
-                                fontWeight = FontWeight.Bold,
-                                letterSpacing = (-0.3).sp,
-                                textAlign = TextAlign.Center,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (phaseDetail.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(8.dp))
+                            Column(
+                                modifier = Modifier
+                                    .widthIn(max = 440.dp)
+                                    .tvGlassPlate(
+                                        shape = RoundedCornerShape(24.dp),
+                                        ambientTint = if (serverFailed) TvColors.CompatBad else TvColors.Primary,
+                                        baseColor = TvColors.GlassCardBase,
+                                        baseAlpha = TvColors.GlassCardAlpha,
+                                        tintStrength = 0.06f,
+                                        borderWidth = 0.75.dp,
+                                        elevation = 0.dp,
+                                    )
+                                    .padding(horizontal = 28.dp, vertical = 26.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
                                 Text(
-                                    text = phaseDetail,
-                                    color = TvColors.OnSurfaceSecondary,
-                                    fontSize = 13.sp,
-                                    lineHeight = 18.sp,
-                                    fontWeight = FontWeight.Medium,
+                                    text = phaseTitle,
+                                    color = phaseColor,
+                                    fontSize = 20.sp,
+                                    lineHeight = 25.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = (-0.3).sp,
                                     textAlign = TextAlign.Center,
-                                    maxLines = 3,
+                                    maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                if (phaseDetail.isNotEmpty()) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = phaseDetail,
+                                        color = TvColors.OnSurfaceSecondary,
+                                        fontSize = 13.sp,
+                                        lineHeight = 18.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                             if (actions.isNotEmpty()) {
-                                Spacer(modifier = Modifier.height(20.dp))
+                                Spacer(modifier = Modifier.height(18.dp))
                                 LanActionsRow(
                                     actions = actions,
                                     firstActionFocus = firstActionFocus,
@@ -513,6 +518,11 @@ fun ScanInstallScreen(
                     }
                 } else {
                     // Step 2: phone is already connected; show only the live push/install status.
+                    // Action buttons sit below the status card, above the LAN hint.
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.Center,
+                    ) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -622,15 +632,16 @@ fun ScanInstallScreen(
                             )
                         }
 
-                        if (actions.isNotEmpty()) {
-                            Spacer(modifier = Modifier.height(18.dp))
-                            LanActionsRow(
-                                actions = actions,
-                                firstActionFocus = firstActionFocus,
-                                secondActionFocus = secondActionFocus,
-                                backFocus = backFocus,
-                            )
-                        }
+                    }
+                    if (actions.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(18.dp))
+                        LanActionsRow(
+                            actions = actions,
+                            firstActionFocus = firstActionFocus,
+                            secondActionFocus = secondActionFocus,
+                            backFocus = backFocus,
+                        )
+                    }
                     }
                 }
             }

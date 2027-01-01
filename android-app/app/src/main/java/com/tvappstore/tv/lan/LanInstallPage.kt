@@ -81,19 +81,24 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .hero h1{margin:0;font-size:27px;line-height:1.16;font-weight:700;letter-spacing:-.7px}
 .hero p{margin:8px auto 0;max-width:390px;color:#a1a1a6;font-size:13px;line-height:1.5}
 .card{min-width:0;max-width:100%;background:rgba(28,30,38,.62);border:1px solid rgba(255,255,255,.11);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.38);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
-.status{padding:16px 16px 15px;margin-bottom:14px}
-.status-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.status-label{font-size:11px;font-weight:700;letter-spacing:1.1px;color:#8e8e93;text-transform:uppercase}
-.status-title{font-size:17px;font-weight:650;margin-top:4px;letter-spacing:-.2px;line-height:1.3;overflow-wrap:anywhere;word-break:break-word}
-.status.success .status-title{color:#30d158}
-.status.failed .status-title{color:#ff6961}
-.status.cancelled .status-title{color:#a1a1a6}
+.sheet-status{display:flex;flex-direction:column;min-height:0;flex:0 1 auto;padding:2px 2px 0;animation:viewIn .24s cubic-bezier(.22,1,.36,1)}
+.sheet-status .status-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.status-label{font-size:10.5px;font-weight:700;letter-spacing:1.2px;color:#8e8e93;text-transform:uppercase}
+.status-title{font-size:19px;line-height:1.28;font-weight:700;margin-top:5px;letter-spacing:-.3px;overflow-wrap:anywhere;word-break:break-word}
+.sheet-status.success .status-title{color:#30d158}
+.sheet-status.failed .status-title{color:#ff6961}
+.sheet-status.cancelled .status-title{color:#a1a1a6}
 .cancel-btn{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#f5f5f7;border-radius:999px;padding:7px 13px;font-size:12px;font-weight:600;cursor:pointer}
 .cancel-btn:active{transform:scale(.97)}
 .cancel-btn[hidden]{display:none}
-.status-detail{font-size:12px;color:#a1a1a6;line-height:1.5;margin-top:7px;overflow-wrap:anywhere;word-break:break-word}
-.status-app{font-size:12px;color:#d1d1d6;margin-top:6px;overflow-wrap:anywhere;word-break:break-word}
-.track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:13px;position:relative}
+.status-detail{font-size:13px;color:#a1a1a6;line-height:1.5;margin-top:7px;overflow-wrap:anywhere;word-break:break-word}
+.status-app{font-size:12.5px;color:#d1d1d6;margin-top:6px;overflow-wrap:anywhere;word-break:break-word}
+.status-icon{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700;line-height:1}
+.status-head-text{flex:1;min-width:0}
+.status-icon.success{background:rgba(48,209,88,.16);border:1px solid rgba(48,209,88,.34);color:#30d158}
+.status-icon.failed{background:rgba(255,69,58,.16);border:1px solid rgba(255,69,58,.36);color:#ff6961}
+.status-icon.cancelled{background:rgba(142,142,147,.18);border:1px solid rgba(142,142,147,.32);color:#c7c7cc}
+.track{height:8px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:14px;position:relative}
 .track[hidden]{display:none}
 .fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0a84ff,#64d2ff);transition:width .22s ease}
 .status-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#8e8e93;margin-top:7px;font-variant-numeric:tabular-nums}
@@ -111,8 +116,10 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .url-input:focus{border-color:rgba(100,210,255,.65);box-shadow:0 0 0 3px rgba(10,132,255,.18)}
 .url-input::placeholder{color:#636366}
 .url-input:disabled{opacity:.5}
-.error{margin-top:12px;border-radius:14px;padding:11px 13px;background:rgba(255,69,58,.14);border:1px solid rgba(255,69,58,.3);color:#ff9b94;font-size:12px;line-height:1.5;word-break:break-word}
-.error[hidden]{display:none}
+.alert-view{display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 2px 0;animation:viewIn .24s cubic-bezier(.22,1,.36,1)}
+.alert-icon{width:48px;height:48px;border-radius:50%;background:rgba(255,69,58,.16);border:1px solid rgba(255,69,58,.35);color:#ff9b94;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:700;margin-bottom:12px}
+.alert-msg{font-size:14px;line-height:1.45;color:#f5f5f7;font-weight:550;overflow-wrap:anywhere;word-break:break-word}
+.alert-view .btn{margin-top:18px;max-width:200px}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,calc(100% - 24px));z-index:100;padding:11px 14px;border-radius:14px;background:rgba(64,20,18,.95);border:1px solid rgba(255,105,97,.55);color:#ffd7d4;font-size:12.5px;font-weight:600;line-height:1.45;text-align:center;box-shadow:0 12px 34px rgba(0,0,0,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);word-break:break-word}
 .btn.ghost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1);color:#d1d1d6}
 .modal-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;justify-content:center;box-sizing:border-box;overflow:hidden;background:rgba(0,0,0,.54);backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%);animation:fadeIn .2s ease}
@@ -146,12 +153,17 @@ html.modal-open,html.modal-open body{overflow:hidden}
 .chip.warn{background:rgba(255,159,10,.12);border-color:rgba(255,159,10,.25);color:#ffc56b}
 .cand-sub{display:block;margin-top:5px;font-size:10.5px;color:#8e8e93;line-height:1.4;overflow-wrap:anywhere;word-break:break-word}
 .sheet-actions{display:flex;flex-direction:column;gap:8px;flex:none;padding-top:2px}
+.sheet-status .sheet-actions{margin-top:18px}
 .note{margin:15px 4px 0;color:#8e8e93;font-size:11px;line-height:1.55;text-align:center;overflow-wrap:anywhere}
 .foot{margin-top:10px;color:#636366;font-size:10px;text-align:center;letter-spacing:.3px}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes sheetUp{from{transform:translateY(26px) scale(.985);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 @keyframes sheetPop{from{transform:translateY(16px) scale(.96);opacity:0}to{transform:translateY(0) scale(1);opacity:1}}
 @keyframes spin{to{transform:rotate(360deg)}}
+@keyframes viewIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.modal-backdrop.alert-mode{align-items:center;padding:20px}
+.modal-backdrop.alert-mode .sheet{max-width:330px;border-radius:24px;border-bottom:1px solid rgba(255,255,255,.14);padding:22px 20px calc(18px + env(safe-area-inset-bottom));animation:sheetPop .26s cubic-bezier(.22,1,.36,1)}
+.modal-backdrop.alert-mode .sheet-grabber{display:none}
 @media (min-width:600px) and (min-height:640px){.modal-backdrop{align-items:center;padding:24px}.sheet{border-radius:26px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:18px;max-height:78vh;max-height:78dvh;animation:sheetPop .3s cubic-bezier(.22,1,.36,1)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media (min-width:520px){body{padding-top:34px}.panel{padding:20px 20px 19px}.url-row{flex-direction:row}.url-row .url-input{flex:1}.url-row .btn{width:auto;white-space:nowrap;padding-left:20px;padding-right:20px}}
@@ -174,20 +186,6 @@ html.modal-open,html.modal-open body{overflow:hidden}
     <p id="pageSubtitle"></p>
   </section>
 
-  <section id="statusCard" class="card status" aria-live="polite">
-    <div class="status-head">
-      <div>
-        <div class="status-label" id="statusLabel"></div>
-        <div class="status-title" id="statusTitle"></div>
-      </div>
-      <button id="cancelBtn" class="cancel-btn" type="button" hidden></button>
-    </div>
-    <div id="statusApp" class="status-app" hidden></div>
-    <div id="statusDetail" class="status-detail" hidden></div>
-    <div id="track" class="track" hidden><div id="fill" class="fill"></div></div>
-    <div id="statusMeta" class="status-meta" hidden><span id="bytesText"></span><span id="percentText"></span></div>
-  </section>
-
   <div class="grid">
     <section class="card panel">
       <h2 id="chooseTitle"></h2>
@@ -207,7 +205,6 @@ html.modal-open,html.modal-open body{overflow:hidden}
     </section>
   </div>
 
-  <div id="error" class="error" role="alert" hidden></div>
   <p class="note" id="securityNote"></p>
   <p class="foot">TVAppStore · Local Network</p>
 </div>
@@ -216,6 +213,23 @@ html.modal-open,html.modal-open body{overflow:hidden}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-grabber" aria-hidden="true"></div>
     <div class="sheet-body">
+      <div id="statusView" class="sheet-status" hidden>
+        <div class="status-head">
+          <div id="statusIcon" class="status-icon" aria-hidden="true" hidden></div>
+          <div class="status-head-text">
+            <div class="status-label" id="statusLabel"></div>
+            <div class="status-title" id="statusTitle"></div>
+          </div>
+          <button id="cancelBtn" class="cancel-btn" type="button" hidden></button>
+        </div>
+        <div id="statusApp" class="status-app" hidden></div>
+        <div id="statusDetail" class="status-detail" hidden></div>
+        <div id="track" class="track" hidden><div id="fill" class="fill"></div></div>
+        <div id="statusMeta" class="status-meta" hidden><span id="bytesText"></span><span id="percentText"></span></div>
+        <div class="sheet-actions">
+          <button id="statusOkBtn" class="btn primary" type="button"></button>
+        </div>
+      </div>
       <div id="loadingView" class="modal-loading" hidden>
         <div class="spinner" aria-hidden="true"></div>
         <div id="loadingTitle" class="sheet-title"></div>
@@ -241,6 +255,11 @@ html.modal-open,html.modal-open body{overflow:hidden}
         <div id="errorMsg" class="sheet-sub"></div>
         <button id="errorOkBtn" class="btn primary" type="button"></button>
       </div>
+      <div id="alertView" class="alert-view" hidden>
+        <div class="alert-icon" aria-hidden="true">!</div>
+        <div id="error" class="alert-msg" role="alert"></div>
+        <button id="alertOkBtn" class="btn primary" type="button"></button>
+      </div>
     </div>
   </div>
 </div>
@@ -258,8 +277,9 @@ html.modal-open,html.modal-open body{overflow:hidden}
   }, {passive: false});
   var L = $labels;
   var byId = function(id){ return document.getElementById(id); };
-  var st = { phase: "IDLE", busy: false, canCancel: false, progress: null, receivedBytes: 0, totalBytes: null, fileName: null, appLabel: null, packageName: null, versionName: null, installPhase: null, message: "" };
+  var st = { phase: "IDLE", busy: false, canCancel: false, progress: null, receivedBytes: 0, totalBytes: null, fileName: null, appLabel: null, packageName: null, versionName: null, installPhase: null, errorCode: null, message: "" };
   var localBusy = false;
+  var dismissedStatus = "";
   var xhr = null;
   var pollTimer = null;
   var errorText = "";
@@ -273,13 +293,37 @@ html.modal-open,html.modal-open body{overflow:hidden}
   var listDirty = false;
   var installSending = false;
 
-  function setText(id, text){ var el = byId(id); if (el) el.textContent = text || ""; }
-  function showError(text){ errorText = text || ""; renderError(); }
+  function setText(id, text){
+    var el = byId(id); if (!el) return;
+    var v = text || "";
+    if (el.textContent !== v) el.textContent = v;
+  }
+  function setShown(el, show){
+    if (!el) return;
+    var hide = !show;
+    if (el.hidden !== hide) el.hidden = hide;
+  }
+  function isBusyPhase(p){ return p === "RECEIVING" || p === "DOWNLOADING" || p === "VERIFYING" || p === "INSTALLING"; }
+  function isTerminalPhase(p){ return p === "SUCCESS" || p === "FAILED" || p === "CANCELLED"; }
+  function statusSig(){
+    return [st.phase || "", st.fileName || "", st.packageName || "", st.versionName || "", st.errorCode || "", st.message || ""].join("|");
+  }
+  function statusModalVisible(){
+    if (localBusy) return true;
+    if (!st.phase || st.phase === "IDLE") return false;
+    if (isTerminalPhase(st.phase) && dismissedStatus === statusSig()) return false;
+    return true;
+  }
+  function dismissStatus(){
+    if (isTerminalPhase(st.phase)) dismissedStatus = statusSig();
+    render();
+  }
+  function showError(text){ errorText = text || ""; render(); }
   function renderError(){
     var el = byId("error");
-    if (!errorText) { el.hidden = true; el.textContent = ""; return; }
-    el.hidden = false;
-    el.textContent = errorText;
+    if (!el) return;
+    var t = errorText || "";
+    if (el.textContent !== t) el.textContent = t;
   }
   function renderNetworkToast(){
     var el = byId("topToast");
@@ -314,7 +358,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
   function detailText(s){
     if (s.phase === "FAILED") return s.message || "";
     if (s.phase === "INSTALLING") return s.message || "";
-    if (s.phase === "SUCCESS") return s.appLabel || s.fileName || "";
+    if (s.phase === "SUCCESS") return "";
     if (s.phase === "CANCELLED") return s.message || "";
     return "";
   }
@@ -330,16 +374,34 @@ html.modal-open,html.modal-open body{overflow:hidden}
     render();
   }
   function renderModal(){
-    var open = resolveState !== "none";
-    byId("modalBackdrop").hidden = !open;
+    var resolveMode = resolveState !== "none";
+    var alertMode = !resolveMode && errorText !== "";
+    var statusMode = !resolveMode && !alertMode && statusModalVisible();
+    var open = resolveMode || alertMode || statusMode;
+    var backdrop = byId("modalBackdrop");
+    setShown(backdrop, open);
     document.documentElement.classList.toggle("modal-open", open);
+    backdrop.classList.toggle("alert-mode", alertMode);
+    setShown(byId("loadingView"), resolveMode && resolveState === "loading");
+    setShown(byId("candidatesView"), resolveMode && resolveState === "ready");
+    setShown(byId("errorView"), resolveMode && resolveState === "error");
+    setShown(byId("statusView"), statusMode);
+    setShown(byId("alertView"), alertMode);
     if (!open) return;
+    if (alertMode) {
+      setText("alertOkBtn", L.ok);
+      renderError();
+      return;
+    }
+    if (statusMode) {
+      var terminal = !localBusy && isTerminalPhase(st.phase);
+      setShown(byId("statusOkBtn"), terminal);
+      setText("statusOkBtn", L.ok);
+      return;
+    }
     var loading = resolveState === "loading";
     var ready = resolveState === "ready";
     var failed = resolveState === "error";
-    byId("loadingView").hidden = !loading;
-    byId("candidatesView").hidden = !ready;
-    byId("errorView").hidden = !failed;
     if (loading) {
       setText("loadingTitle", L.resolving);
       setText("loadingHint", L.resolvingHint);
@@ -440,8 +502,12 @@ html.modal-open,html.modal-open body{overflow:hidden}
     try { var u = new URL(raw); return u.host; } catch (e) { return ""; }
   }
   function render(){
-    byId("statusCard").className = "card status" + (st.phase === "SUCCESS" ? " success" : (st.phase === "FAILED" ? " failed" : (st.phase === "CANCELLED" ? " cancelled" : "")));
-    var busyPhase = st.phase === "RECEIVING" || st.phase === "DOWNLOADING" || st.phase === "VERIFYING" || st.phase === "INSTALLING";
+    var statusView = byId("statusView");
+    var phaseClass = st.phase === "SUCCESS" ? " success" : (st.phase === "FAILED" ? " failed" : (st.phase === "CANCELLED" ? " cancelled" : ""));
+    var nextStatusClass = "sheet-status" + phaseClass;
+    if (statusView.className !== nextStatusClass) statusView.className = nextStatusClass;
+
+    var busyPhase = isBusyPhase(st.phase);
     var rawVersion = st.versionName ? String(st.versionName).replace(/^[vV]/, "") : "";
     var identity = st.appLabel ? (st.appLabel + (rawVersion ? " v" + rawVersion : "")) : "";
     var showIdentity = busyPhase && !localBusy && identity !== "";
@@ -449,8 +515,18 @@ html.modal-open,html.modal-open body{overflow:hidden}
     var detail = localBusy ? "" : detailText(st);
     if (showIdentity) detail = st.phase === "INSTALLING" ? (st.message || L.installing) : phaseTitle(st.phase);
     var detailEl = byId("statusDetail");
-    detailEl.hidden = !detail;
-    detailEl.textContent = detail || "";
+    setShown(detailEl, !!detail);
+    if (detailEl.textContent !== (detail || "")) detailEl.textContent = detail || "";
+
+    var terminal = !localBusy && isTerminalPhase(st.phase);
+    var icon = byId("statusIcon");
+    setShown(icon, terminal);
+    if (terminal) {
+      var iconClass = "status-icon" + (st.phase === "SUCCESS" ? " success" : (st.phase === "FAILED" ? " failed" : " cancelled"));
+      var glyph = st.phase === "SUCCESS" ? "\u2713" : (st.phase === "FAILED" ? "!" : "\u2013");
+      if (icon.className !== iconClass) icon.className = iconClass;
+      if (icon.textContent !== glyph) icon.textContent = glyph;
+    }
 
     var app = [];
     if (!showIdentity) {
@@ -459,51 +535,56 @@ html.modal-open,html.modal-open body{overflow:hidden}
       if (st.packageName) app.push(st.packageName);
     }
     var appEl = byId("statusApp");
-    appEl.hidden = app.length === 0;
-    appEl.textContent = app.join(" · ");
+    setShown(appEl, app.length > 0);
+    var appText = app.join(" · ");
+    if (appEl.textContent !== appText) appEl.textContent = appText;
 
     var progress = null;
     if (localBusy) progress = st._localProgress == null ? 0 : st._localProgress;
     else progress = st.progress;
     var busy = localBusy || resolving || st.busy;
     var indeterminate = busy && progress == null && !localBusy;
+    var showTrack = busy || st.phase === "SUCCESS";
     var track = byId("track");
-    track.hidden = !(busy || st.phase === "SUCCESS");
+    setShown(track, showTrack);
     var pct = null;
     if (st.phase === "SUCCESS" && !localBusy) pct = 1;
     else if (progress != null) pct = Math.max(0, Math.min(1, progress));
-    byId("fill").style.width = pct == null ? "0%" : (pct * 100).toFixed(1) + "%";
-    if (pct == null && !indeterminate && busy) {
-      byId("fill").style.width = "0%";
-    }
+    var fill = byId("fill");
+    var fillWidth = pct == null ? "0%" : (pct * 100).toFixed(1) + "%";
+    if (pct == null && !indeterminate && busy) fillWidth = "0%";
+    if (fill.style.width !== fillWidth) fill.style.width = fillWidth;
 
     var meta = byId("statusMeta");
     var showMeta = (busy || st.phase === "SUCCESS") && pct != null;
-    meta.hidden = !showMeta;
+    setShown(meta, showMeta);
     if (showMeta) {
       var received = localBusy ? (st._localReceived || 0) : (st.receivedBytes || 0);
       var total = localBusy ? (st._localTotal || null) : st.totalBytes;
       if (st.phase === "SUCCESS") {
-        byId("bytesText").textContent = st.appLabel || st.fileName || L.success;
-        byId("percentText").textContent = "100%";
+        var doneBytes = total && total > 0 ? total : received;
+        setText("bytesText", doneBytes > 0 ? formatBytes(doneBytes) : "");
+        setText("percentText", "100%");
       } else if (total && total > 0) {
-        byId("bytesText").textContent = formatBytes(received) + " / " + formatBytes(total);
-        byId("percentText").textContent = Math.round(pct * 100) + "%";
+        setText("bytesText", formatBytes(received) + " / " + formatBytes(total));
+        setText("percentText", Math.round(pct * 100) + "%");
       } else {
-        byId("bytesText").textContent = formatBytes(received);
-        byId("percentText").textContent = Math.round(pct * 100) + "%";
+        setText("bytesText", formatBytes(received));
+        setText("percentText", Math.round(pct * 100) + "%");
       }
     }
     var cancelBtn = byId("cancelBtn");
-    cancelBtn.hidden = !(st.canCancel && st.busy);
-    cancelBtn.textContent = L.cancel;
+    setShown(cancelBtn, !!(st.canCancel && st.busy && !localBusy));
+    setText("cancelBtn", L.cancel);
 
     var disabled = busy || installSending;
     byId("fileInput").disabled = disabled;
     byId("urlInput").disabled = disabled;
     byId("urlButton").disabled = disabled;
-    byId("chooseButton").className = "btn primary" + (disabled ? " disabled" : "");
-    byId("urlButton").className = "btn" + (disabled ? " disabled" : "");
+    var chooseClass = "btn primary" + (disabled ? " disabled" : "");
+    if (byId("chooseButton").className !== chooseClass) byId("chooseButton").className = chooseClass;
+    var urlClass = "btn" + (disabled ? " disabled" : "");
+    if (byId("urlButton").className !== urlClass) byId("urlButton").className = urlClass;
     renderError();
     renderNetworkToast();
     renderModal();
@@ -521,7 +602,9 @@ html.modal-open,html.modal-open body{overflow:hidden}
     st.packageName = s.packageName || null;
     st.versionName = s.versionName || null;
     st.installPhase = s.installPhase || null;
+    st.errorCode = s.errorCode || null;
     st.message = s.message || "";
+    if (!s.phase || s.phase === "IDLE" || isBusyPhase(s.phase)) dismissedStatus = "";
     if (s.phase === "FAILED" && s.message && !localBusy) errorText = "";
     if (s.busy && !localBusy && resolveState !== "none") {
       if (resolveAbort) { try { resolveAbort.abort(); } catch(e){} resolveAbort = null; }
@@ -571,6 +654,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     }
     showError("");
     if (resolveState !== "none") closeResolve();
+    dismissedStatus = "";
     localBusy = true;
     st._localProgress = 0;
     st._localReceived = 0;
@@ -599,6 +683,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
         applyState(data);
       } else if (data) {
         applyState(data);
+        if (data.phase === "FAILED") dismissedStatus = statusSig();
         showError(data.message || L.uploadFailed);
       } else {
         showError(L.uploadFailed);
@@ -633,6 +718,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     });
   }
   function resolvePage(url){
+    dismissedStatus = "";
     resolving = true;
     resolveState = "loading";
     resolveError = "";
@@ -695,6 +781,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     var chosen = candidates[selectedIndex];
     if (!chosen || !chosen.url) return;
     installSending = true;
+    dismissedStatus = "";
     showError("");
     render();
     postJson("api/install", {url: chosen.url, title: chosen.title || null, version: chosen.version || null}).then(function(res){
@@ -747,6 +834,7 @@ html.modal-open,html.modal-open body{overflow:hidden}
     showError("");
     if (directApk) {
       if (resolveState !== "none") closeResolve();
+      dismissedStatus = "";
       postJson("api/url", {url: raw}).then(function(res){
         if (res.data) {
           applyState(res.data);
@@ -769,10 +857,22 @@ html.modal-open,html.modal-open body{overflow:hidden}
     }
   }
 
+  function dismissTopModal(){
+    if (resolveState !== "none") {
+      if (!installSending) closeResolve();
+      return true;
+    }
+    if (errorText) { showError(""); return true; }
+    if (!localBusy && statusModalVisible() && isTerminalPhase(st.phase)) { dismissStatus(); return true; }
+    return false;
+  }
+
   function init(){
     setText("pageTitle", L.pageTitle);
     setText("pageSubtitle", L.pageSubtitle);
     setText("statusLabel", "TVAppStore");
+    setText("statusOkBtn", L.ok);
+    setText("alertOkBtn", L.ok);
     setText("connText", L.connected);
     setText("cancelBtn", L.cancel);
     setText("chooseTitle", L.chooseTitle);
@@ -789,12 +889,17 @@ html.modal-open,html.modal-open body{overflow:hidden}
     });
     byId("urlForm").addEventListener("submit", sendUrl);
     byId("cancelBtn").addEventListener("click", postCancel);
+    byId("statusOkBtn").addEventListener("click", dismissStatus);
+    byId("alertOkBtn").addEventListener("click", function(){ showError(""); });
     byId("confirmBtn").addEventListener("click", confirmInstall);
     byId("resolveCancelBtn").addEventListener("click", closeResolve);
     byId("sheetCancelBtn").addEventListener("click", closeResolve);
     byId("errorOkBtn").addEventListener("click", closeResolve);
+    byId("modalBackdrop").addEventListener("click", function(e){
+      if (e.target === byId("modalBackdrop")) dismissTopModal();
+    });
     document.addEventListener("keydown", function(e){
-      if (e.key === "Escape" && resolveState !== "none" && !installSending) closeResolve();
+      if (e.key === "Escape" && !installSending) dismissTopModal();
     });
     document.addEventListener("visibilitychange", function(){
       if (!document.hidden) refreshStatus();
