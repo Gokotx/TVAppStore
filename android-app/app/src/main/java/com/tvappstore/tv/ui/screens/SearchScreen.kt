@@ -26,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,7 +82,6 @@ fun SearchScreen(
     val searchTabFocus = topTabFocusRequester ?: internalSearchTabFocus
     // Focus target for entering the keyboard from the top nav / returning from results.
     val searchInputFocus = searchInputFocusOverride ?: internalSearchInputFocus
-    var lastKeyboardIndex by remember { mutableIntStateOf(0) }
     var didAutoFocusTopNav by remember { mutableStateOf(false) }
 
     fun updateQuery(next: String) {
@@ -143,8 +141,6 @@ fun SearchScreen(
                 SearchAlphabetKeyboard(
                     focusRequester = searchInputFocus,
                     upFocusRequester = searchTabFocus,
-                    lastFocusedIndex = lastKeyboardIndex,
-                    onFocusIndexChange = { lastKeyboardIndex = it },
                     onLetter = { letter -> updateQuery(query + letter) },
                     onDelete = {
                         if (query.isNotEmpty()) updateQuery(query.dropLast(1))
@@ -234,11 +230,10 @@ fun SearchScreen(
 private fun SearchAlphabetKeyboard(
     focusRequester: FocusRequester,
     upFocusRequester: FocusRequester,
-    lastFocusedIndex: Int,
-    onFocusIndexChange: (Int) -> Unit,
     onLetter: (String) -> Unit,
     onDelete: () -> Unit,
 ) {
+    val lastKeyFocusRequester = remember { FocusRequester() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -247,21 +242,25 @@ private fun SearchAlphabetKeyboard(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         SearchAlphabetKeys.forEachIndexed { index, key ->
+            val isFirst = index == 0
+            val isLast = index == SearchAlphabetKeys.lastIndex
             val isDelete = index == SearchDeleteKeyIndex
             SearchKeyboardKey(
                 label = key,
                 modifier = Modifier
                     .weight(if (isDelete) 1.35f else 1f)
                     .then(
-                        if (index == lastFocusedIndex) {
-                            Modifier.trackedFocusRequester(focusRequester)
-                        } else {
-                            Modifier
+                        when {
+                            isFirst -> Modifier.trackedFocusRequester(focusRequester)
+                            isLast -> Modifier.trackedFocusRequester(lastKeyFocusRequester)
+                            else -> Modifier
                         }
                     ),
                 upFocusRequester = upFocusRequester,
+                wrapLeftFocusRequester = if (isFirst) lastKeyFocusRequester else null,
+                wrapRightFocusRequester = if (isLast) focusRequester else null,
                 isDelete = isDelete,
-                onFocused = { onFocusIndexChange(index) },
+                onFocused = {},
                 onClick = {
                     if (isDelete) onDelete() else onLetter(key)
                 },
@@ -274,6 +273,8 @@ private fun SearchAlphabetKeyboard(
 private fun SearchKeyboardKey(
     label: String,
     upFocusRequester: FocusRequester,
+    wrapLeftFocusRequester: FocusRequester?,
+    wrapRightFocusRequester: FocusRequester?,
     isDelete: Boolean,
     onFocused: () -> Unit,
     onClick: () -> Unit,
@@ -309,7 +310,15 @@ private fun SearchKeyboardKey(
                 focused = it.isFocused
                 if (it.isFocused) onFocused()
             }
-            .focusProperties { up = FocusAttachment.orDefault(upFocusRequester) }
+            .focusProperties {
+                up = FocusAttachment.orDefault(upFocusRequester)
+                if (wrapLeftFocusRequester != null) {
+                    left = FocusAttachment.orDefault(wrapLeftFocusRequester)
+                }
+                if (wrapRightFocusRequester != null) {
+                    right = FocusAttachment.orDefault(wrapRightFocusRequester)
+                }
+            }
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
