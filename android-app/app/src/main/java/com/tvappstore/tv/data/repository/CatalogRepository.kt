@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -52,6 +54,9 @@ class CatalogRepository(
 
     private val feedPrefs = context.getSharedPreferences(FEED_PREFS, Context.MODE_PRIVATE)
     private val dataPrefs = context.getSharedPreferences(DATA_PREFS, Context.MODE_PRIVATE)
+    private val bootstrapMutex = Mutex()
+    @Volatile
+    private var bootstrapSeeded = false
     private val _homeFeed = MutableStateFlow(readStoredFeed()?.feed)
 
     /** Server-published home feed (catalog.homeFeed), persisted across launches. */
@@ -83,6 +88,15 @@ class CatalogRepository(
     }
 
     suspend fun ensureBootstrapSeeded() = withContext(Dispatchers.IO) {
+        if (bootstrapSeeded) return@withContext
+        bootstrapMutex.withLock {
+            if (bootstrapSeeded) return@withLock
+            seedBootstrapCatalog()
+            bootstrapSeeded = true
+        }
+    }
+
+    private suspend fun seedBootstrapCatalog() {
         val raw = context.assets.open("bootstrap_catalog.json").bufferedReader().use { it.readText() }
         val catalog = json.decodeFromString<Catalog>(raw)
         storeFeed(catalog)
@@ -93,7 +107,7 @@ class CatalogRepository(
         if (hasApps && currentState != null &&
             currentState.catalogVersion >= catalog.catalogVersion && !schemaOutdated
         ) {
-            return@withContext
+            return
         }
         if (!hasApps || currentState == null || catalog.catalogVersion >= currentState.catalogVersion) {
             // Bundled catalog is current or newer: rebuild rows so newly added fields are
@@ -136,10 +150,8 @@ class CatalogRepository(
         var anySucceeded = false
         for (url in remoteCatalogUrls) {
             val sourceName = "catalog:$url"
-            if (healthManager.getHealth(sourceName).isInCooldown) {
-                Log.w(TAG, "catalog sync skipped: source in cooldown")
-                continue
-            }
+            // A foreground open always gets one real refresh attempt. Health cooldowns
+            // still record failures, but must not suppress the per-open catalog sync.
             val ordered = mirrorResolver?.orderCandidates(url)?.takeIf { it.isNotEmpty() } ?: listOf(url)
             // jsDelivr can cache branch content, so try pass-through proxies / direct first
             // and keep it as a last resort for catalog updates.

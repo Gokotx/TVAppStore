@@ -15,11 +15,13 @@ from home_feed import (  # noqa: E402
     EDITORIAL_LIMIT,
     SHELF_FIELDS,
     apply_home_feed,
+    apply_hero_icon_overrides,
     build_home_feed,
     curated_hero_ids,
     has_downloadable_apk,
     has_recommendable_apk,
     load_hero_app_selectors,
+    load_hero_icon_overrides,
     resolve_hero_apps,
 )
 from storage.models import (  # noqa: E402
@@ -388,6 +390,31 @@ class TestHomeFeed(unittest.TestCase):
         self.assertTrue(by_id["curated-high"]["featured"])
         self.assertTrue(by_id["curated-low"]["featured"])
         self.assertFalse(by_id["legacy-featured"]["featured"])
+
+    def test_curated_hero_icons_fill_verified_local_assets(self) -> None:
+        overrides = load_hero_icon_overrides()
+        for app_id in ("mydv", "hongguo-tv-releases"):
+            self.assertTrue(
+                overrides.get(app_id, "").endswith(f"catalog-assets/icons/{app_id}.png"),
+                overrides.get(app_id),
+            )
+        apps = [
+            _app("mydv", "media-center", 500, rich=False),
+            _app("ordinary", "media-center", 500, rich=False),
+        ]
+        applied = apply_hero_icon_overrides(apps, ["mydv"], overrides)
+        self.assertEqual(applied, ["mydv"])
+        self.assertEqual(apps[0]["media"]["icon"], overrides["mydv"])
+        self.assertIsNone(apps[1]["media"]["icon"])
+
+    def test_apply_home_feed_backfills_hero_icon_override(self) -> None:
+        app = _app("mydv", "media-center", 500, rich=False)
+        catalog = {"catalogVersion": 2, "apps": [app]}
+        apply_home_feed(catalog, NOW_MS, hero_selectors=["mydv"])
+        self.assertTrue(
+            app["media"]["icon"].endswith("/catalog-assets/icons/mydv.png"),
+            app["media"]["icon"],
+        )
 
     def test_curated_hero_apps_are_exempt_from_legacy_download_pruning(self) -> None:
         apps = [

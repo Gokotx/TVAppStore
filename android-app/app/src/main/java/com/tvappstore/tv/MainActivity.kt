@@ -64,7 +64,11 @@ import com.tvappstore.tv.ui.theme.isAutoThemeDark
 import com.tvappstore.tv.ui.theme.loadSavedThemeMode
 import com.tvappstore.tv.ui.theme.saveThemeMode
 import com.tvappstore.tv.update.AppUpdateRelease
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,6 +78,26 @@ class MainActivity : ComponentActivity() {
 
     @Volatile
     private var isTypingInSearch: Boolean = false
+
+    private val catalogRefreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var catalogRefreshJob: Job? = null
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh once on every foreground open (cold start and return from background),
+        // not only when the composition is first created.
+        if (catalogRefreshJob?.isActive == true) return
+        val repository = (application as TvAppStoreApp).repository
+        catalogRefreshJob = catalogRefreshScope.launch {
+            runCatching { repository.ensureBootstrapSeeded() }
+            repository.syncRemoteCatalog()
+        }
+    }
+
+    override fun onDestroy() {
+        catalogRefreshScope.cancel()
+        super.onDestroy()
+    }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (event.action == KeyEvent.ACTION_DOWN) {
@@ -163,11 +187,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         }
-                    }
-
-                    LaunchedEffect(Unit) {
-                        repository.ensureBootstrapSeeded()
-                        launch { repository.syncRemoteCatalog() }
                     }
 
                     val navBackStackEntry by navController.currentBackStackEntryAsState()

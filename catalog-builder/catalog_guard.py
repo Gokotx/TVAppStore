@@ -142,6 +142,7 @@ def validate_publish_candidate(
             )
 
     excluded = {str(p).lower() for p in excluded_packages}
+    hero_ids = set(curated_hero_ids(app for app in apps if isinstance(app, dict)))
     seen_ids: set[str] = set()
     for app in apps:
         if not isinstance(app, dict):
@@ -188,4 +189,9 @@ def validate_publish_candidate(
             url = source.get("url")
             if url and not str(url).startswith("https://"):
                 issues.append(f"{app_id}: non-HTTPS source URL {str(url)[:120]}")
+        if app_id in hero_ids:
+            media = app.get("media") if isinstance(app.get("media"), dict) else {}
+            icon = media.get("icon")
+            if not isinstance(icon, str) or not icon.strip().startswith("https://"):
+                issues.append(f"{app_id}: curated hero is missing a valid icon")
     return issues

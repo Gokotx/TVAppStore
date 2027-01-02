@@ -37,6 +37,9 @@ CHARTS_LIMIT = 6
 ALGORITHM = "tvappstore-home-feed-v3"
 SHELF_FIELDS = ("hero", "editorial", "charts", "media", "tools", "all")
 DEFAULT_HERO_APPS_PATH = Path(__file__).resolve().parent / "config" / "hero_apps.yaml"
+DEFAULT_HERO_ICONS_PATH = Path(__file__).resolve().parent / "config" / "hero_icons.yaml"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+PUBLIC_ASSET_BASE_URL = "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/"
 
 MEDIA_CATEGORIES = frozenset(
     {
@@ -646,6 +649,67 @@ def load_hero_app_selectors(path: Path | str = DEFAULT_HERO_APPS_PATH) -> list[s
     return selectors
 
 
+def load_hero_icon_overrides(path: Path | str = DEFAULT_HERO_ICONS_PATH) -> dict[str, str]:
+    """Load verified icon URLs for curated Hero apps.
+
+    Values may be absolute HTTPS URLs or repository-relative asset paths
+    (for example catalog-assets/icons/mydv.png). Local paths must exist so a
+    typo fails the build instead of silently publishing a broken Hero icon.
+    """
+    config_path = Path(path)
+    if not config_path.exists():
+        return {}
+    try:
+        data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise ValueError(f"invalid hero icons config {config_path}: {exc}") from exc
+    raw = data.get("icons") if isinstance(data, dict) else None
+    if not isinstance(raw, dict):
+        return {}
+    overrides: dict[str, str] = {}
+    for key, value in raw.items():
+        app_id = str(key).strip() if key is not None else ""
+        ref = str(value).strip() if value is not None else ""
+        if not app_id or not ref:
+            continue
+        if ref.startswith(("https://", "http://")):
+            overrides[app_id] = ref
+            continue
+        rel = ref.replace("\\", "/").lstrip("/")
+        asset_path = REPO_ROOT / rel
+        if not rel or not asset_path.is_file():
+            raise ValueError(f"hero icon for {app_id!r} not found: {ref!r}")
+        overrides[app_id] = PUBLIC_ASSET_BASE_URL + rel
+    return overrides
+
+
+def apply_hero_icon_overrides(
+    apps: Iterable[Any],
+    hero_ids: Iterable[str],
+    overrides: dict[str, str] | None = None,
+) -> list[str]:
+    """Ensure curated Hero apps use their verified icon assets."""
+    if overrides is None:
+        overrides = load_hero_icon_overrides()
+    targets = set(str(app_id) for app_id in hero_ids if str(app_id))
+    applied: list[str] = []
+    for app in apps:
+        if not isinstance(app, dict):
+            continue
+        app_id = str(app.get("id") or "")
+        icon_url = overrides.get(app_id)
+        if not icon_url or app_id not in targets:
+            continue
+        media = app.get("media")
+        if not isinstance(media, dict):
+            media = {}
+            app["media"] = media
+        if media.get("icon") != icon_url:
+            media["icon"] = icon_url
+        applied.append(app_id)
+    return applied
+
+
 def _normalize_hero_label(value: Any) -> str:
     return " ".join(str(value).split()).casefold()
 
@@ -882,6 +946,7 @@ def apply_home_feed(
     now_ms: int | None = None,
     metrics: dict[str, Any] | None = None,
     hero_selectors: Iterable[str] | None = None,
+    hero_icon_overrides: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """Prune apps without downloadable APKs and recompute `homeFeed` in place."""
     apps = catalog.get("apps")
@@ -889,5 +954,10 @@ def apply_home_feed(
         catalog["apps"] = [app for app in apps if has_downloadable_apk(app)]
     feed = build_home_feed(catalog.get("apps") or [], now_ms, metrics, hero_selectors)
     _sync_featured_flags(catalog.get("apps") or [], feed.get("hero") or [])
+    apply_hero_icon_overrides(
+        catalog.get("apps") or [],
+        feed.get("hero") or [],
+        hero_icon_overrides,
+    )
     catalog["homeFeed"] = feed
     return catalog

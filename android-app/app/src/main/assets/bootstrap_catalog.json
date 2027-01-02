@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": 40,
-  "generatedAt": "2027-01-02T10:06:50Z",
-  "contentHash": "sha256:cb7d31eeee48cc6894b38cc36c2cd64f894c0124da0c966cf8efc515045a1681",
+  "catalogVersion": 41,
+  "generatedAt": "2027-01-02T10:33:19Z",
+  "contentHash": "sha256:ac16cb4c65171ab4f99316248cb812bb49f38a3492f3a5b02a6c6e4c9b1a9651",
   "signature": null,
   "categories": [
     {
@@ -92360,7 +92360,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/mydv.png",
         "tile": "https://raw.githubusercontent.com/mytv-android/myDV/main/img/banner.png",
         "banner": "https://raw.githubusercontent.com/mytv-android/myDV/main/img/banner.png",
         "hero": "https://raw.githubusercontent.com/mytv-android/myDV/main/img/banner.png",
@@ -92962,7 +92962,7 @@
         }
       ],
       "media": {
-        "icon": null,
+        "icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/hongguo-tv-releases.png",
         "tile": "https://raw.githubusercontent.com/aston314/hongguo-tv-releases/main/screenshots/behind-the-scenes-audio-sync.png",
         "banner": "https://raw.githubusercontent.com/aston314/hongguo-tv-releases/main/screenshots/behind-the-scenes-audio-sync.png",
         "hero": "https://raw.githubusercontent.com/aston314/hongguo-tv-releases/main/screenshots/behind-the-scenes-audio-sync.png",
@@ -143954,7 +143954,7 @@
   ],
   "homeFeed": {
     "algorithm": "tvappstore-home-feed-v3",
-    "generatedAt": "2027-01-02T10:06:50Z",
+    "generatedAt": "2027-01-02T10:33:19Z",
     "hero": [
       "smarttube",
       "aerial-tv",
@@ -144750,8 +144750,8 @@
       "bitstream",
       "cleantv-2",
       "freshkey",
-      "vela-tv",
       "cctv-viewer",
+      "vela-tv",
       "aperture",
       "tellygrid",
       "podbox",

@@ -158,6 +158,16 @@ class TestPublishGuard(unittest.TestCase):
         _hash(native)
         self.assertEqual(validate_publish_candidate(native, baseline, validate_schema=False), [])
 
+    def test_rejects_curated_hero_without_valid_icon(self) -> None:
+        baseline = _catalog(5, [])
+        hero = _app("smarttube")
+        candidate = _catalog(6, [hero])
+        issues = validate_publish_candidate(candidate, baseline, validate_schema=False)
+        self.assertTrue(any("curated hero is missing a valid icon" in i for i in issues))
+        hero["media"] = {"icon": "https://raw.githubusercontent.com/Gokotx/TVAppStore/main/catalog-assets/icons/smarttube.png"}
+        _hash(candidate)
+        self.assertEqual(validate_publish_candidate(candidate, baseline, validate_schema=False), [])
+
     def test_rejects_suspicious_app_count_drop(self) -> None:
         baseline = _catalog(5, [_app(f"a{i}") for i in range(10)])
         candidate = _catalog(6, [_app(f"a{i}") for i in range(8)])

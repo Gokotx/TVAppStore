@@ -1,0 +1,8 @@
+# Verified local icon assets for curated home hero apps.
+# Paths are relative to the repository root and published through GitHub raw.
+# apply_home_feed() injects these URLs so every Hero app has a valid icon even
+# when its upstream repository only ships SVG or vector/adaptive APK artwork.
+version: 1
+icons:
+  mydv: catalog-assets/icons/mydv.png
+  hongguo-tv-releases: catalog-assets/icons/hongguo-tv-releases.png
