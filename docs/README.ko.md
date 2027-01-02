@@ -81,6 +81,12 @@
 </p>
 <p align="center"><sub>설정: 언어와 버전 정보</sub> &nbsp;&nbsp;&nbsp; <sub>소프트웨어 업데이트: GitHub Releases 확인</sub></p>
 
+<p align="center">
+  <a href="screenshots/en/scan-install.jpg"><img src="screenshots/en/scan-install.jpg" width="49%" alt="QR로 설치"></a>
+  <a href="screenshots/en/scan-install-phone.jpg"><img src="screenshots/en/scan-install-phone.jpg" width="49%" alt="휴대폰 QR 설치 페이지"></a>
+</p>
+<p align="center"><sub>QR로 설치: TV의 로컬 네트워크 QR 코드</sub> &nbsp;&nbsp;&nbsp; <sub>휴대폰 H5: APK 업로드 또는 링크 붙여넣기 후 패키지를 선택해 TV로 전송</sub></p>
+
 [简体中文截图](../README.md#截图) · [日本語スクリーンショット](README.ja.md#スクリーンショット)
 
 > 앱 UI는 현재 **English**와 **简体中文**만 제공됩니다.

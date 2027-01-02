@@ -79,6 +79,12 @@
 </p>
 <p align="center"><sub>设置：界面语言与版本信息</sub> &nbsp;&nbsp;&nbsp; <sub>软件更新：从 GitHub Releases 检查新版本</sub></p>
 
+<p align="center">
+  <a href="docs/screenshots/zh/scan-install.jpg"><img src="docs/screenshots/zh/scan-install.jpg" width="49%" alt="扫码安装"></a>
+  <a href="docs/screenshots/zh/scan-install-phone.jpg"><img src="docs/screenshots/zh/scan-install-phone.jpg" width="49%" alt="手机端扫码安装页面"></a>
+</p>
+<p align="center"><sub>扫码安装：电视端局域网二维码</sub> &nbsp;&nbsp;&nbsp; <sub>手机端 H5：上传 APK 或粘贴链接，选择安装包推送到电视</sub></p>
+
 [English screenshots](docs/README.en.md#screenshots)
 
 <a name="安装与使用"></a>

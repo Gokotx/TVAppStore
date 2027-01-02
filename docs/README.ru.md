@@ -79,6 +79,12 @@
 </p>
 <p align="center"><sub>Настройки: язык и версия</sub> &nbsp;&nbsp;&nbsp; <sub>Обновление ПО: проверка GitHub Releases</sub></p>
 
+<p align="center">
+  <a href="screenshots/en/scan-install.jpg"><img src="screenshots/en/scan-install.jpg" width="49%" alt="Установка по QR-коду"></a>
+  <a href="screenshots/en/scan-install-phone.jpg"><img src="screenshots/en/scan-install-phone.jpg" width="49%" alt="Страница установки по QR-коду на телефоне"></a>
+</p>
+<p align="center"><sub>Установка по QR-коду: QR-код локальной сети на ТВ</sub> &nbsp;&nbsp;&nbsp; <sub>H5 на телефоне: загрузите APK или вставьте ссылку, выберите пакет и отправьте на ТВ</sub></p>
+
 [Скриншоты на упрощённом китайском](../README.md#截图) · [Скриншоты на японском](README.ja.md#スクリーンショット)
 
 > Интерфейс приложения пока только на **English** и **简体中文**; скриншоты сделаны в английском интерфейсе.

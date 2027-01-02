@@ -79,6 +79,12 @@
 </p>
 <p align="center"><sub>設定：表示言語とバージョン情報</sub> &nbsp;&nbsp;&nbsp; <sub>ソフトウェアアップデート：GitHub Releases を確認</sub></p>
 
+<p align="center">
+  <a href="screenshots/en/scan-install.jpg"><img src="screenshots/en/scan-install.jpg" width="49%" alt="QR コードでインストール"></a>
+  <a href="screenshots/en/scan-install-phone.jpg"><img src="screenshots/en/scan-install-phone.jpg" width="49%" alt="スマホ側の QR インストールページ"></a>
+</p>
+<p align="center"><sub>QR コードでインストール：テレビ側の LAN QR コード</sub> &nbsp;&nbsp;&nbsp; <sub>スマホ側 H5：APK をアップロードまたはリンクを貼り付け、パッケージを選んでテレビへ送信</sub></p>
+
 [簡体字中国語のスクリーンショット](../README.md#截图) · [繁體中文截圖](README.zh-TW.md#截圖)
 
 > アプリの UI は現在 **English** と **简体中文** のみです。このページのスクリーンショットは英語 UI の実機画面です。

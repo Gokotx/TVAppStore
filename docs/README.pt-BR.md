@@ -79,6 +79,12 @@ Compatível com **Android TV / Google TV (Android 8.0+)**.
 </p>
 <p align="center"><sub>Configurações: idioma e versão</sub> &nbsp;&nbsp;&nbsp; <sub>Atualização: verifica o GitHub Releases</sub></p>
 
+<p align="center">
+  <a href="screenshots/en/scan-install.jpg"><img src="screenshots/en/scan-install.jpg" width="49%" alt="Instalar por QR"></a>
+  <a href="screenshots/en/scan-install-phone.jpg"><img src="screenshots/en/scan-install-phone.jpg" width="49%" alt="Página de instalação por QR no celular"></a>
+</p>
+<p align="center"><sub>Instalar por QR: QR code da rede local na TV</sub> &nbsp;&nbsp;&nbsp; <sub>H5 no celular: envie um APK ou cole um link, escolha o pacote e envie para a TV</sub></p>
+
 [Capturas em chinês simplificado](../README.md#截图) · [Capturas em japonês](README.ja.md#スクリーンショット)
 
 > A interface do app hoje só está em **English** e **简体中文**; as capturas são da interface em inglês.

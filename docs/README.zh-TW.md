@@ -79,6 +79,12 @@
 </p>
 <p align="center"><sub>設定：介面語言與版本資訊</sub> &nbsp;&nbsp;&nbsp; <sub>軟體更新：從 GitHub Releases 檢查新版本</sub></p>
 
+<p align="center">
+  <a href="screenshots/zh/scan-install.jpg"><img src="screenshots/zh/scan-install.jpg" width="49%" alt="掃碼安裝"></a>
+  <a href="screenshots/zh/scan-install-phone.jpg"><img src="screenshots/zh/scan-install-phone.jpg" width="49%" alt="手機端掃碼安裝頁面"></a>
+</p>
+<p align="center"><sub>掃碼安裝：電視端區域網路 QR Code</sub> &nbsp;&nbsp;&nbsp; <sub>手機端 H5：上傳 APK 或貼上連結，選擇安裝包推送到電視</sub></p>
+
 [English screenshots](README.en.md#screenshots)
 
 > 應用介面目前僅提供 **简体中文** 與 **English**；本頁截圖為簡體中文介面實機畫面。

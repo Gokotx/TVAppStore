@@ -79,6 +79,12 @@ Works on **Android TV / Google TV (Android 8.0+)**.
 </p>
 <p align="center"><sub>Settings: language and version</sub> &nbsp;&nbsp;&nbsp; <sub>Software update: checks GitHub Releases</sub></p>
 
+<p align="center">
+  <a href="screenshots/en/scan-install.jpg"><img src="screenshots/en/scan-install.jpg" width="49%" alt="Scan to Install"></a>
+  <a href="screenshots/en/scan-install-phone.jpg"><img src="screenshots/en/scan-install-phone.jpg" width="49%" alt="Phone scan-to-install page"></a>
+</p>
+<p align="center"><sub>Scan to install: LAN QR code on the TV</sub> &nbsp;&nbsp;&nbsp; <sub>Phone H5: upload an APK or paste a link, pick a package to push to the TV</sub></p>
+
 [简体中文截图](../README.md#截图)
 
 > The app UI currently ships in **English** and **简体中文**. Locale READMEs for other languages use the English UI screenshots and note this in the language section.
