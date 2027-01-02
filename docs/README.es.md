@@ -37,15 +37,19 @@ Compatible con **Android TV / Google TV (Android 8.0+)**.
 
 **Categorías**: explora apps por categoría — Herramientas del sistema, Lanzadores, IPTV, Streaming, Centro multimedia, Reproductores de vídeo, Navegadores para TV, Gestores de archivos y Juegos.
 
-**Búsqueda**: chino, inglés, pinyin, iniciales y nombre de paquete; escribe `tv` para encontrar apps relacionadas con TV.
+**Búsqueda**: chino, inglés, pinyin, iniciales y nombre de paquete; escribe `tv` para encontrar apps relacionadas con TV. La pantalla de búsqueda incluye un teclado alfabético al estilo Apple TV con respaldo de pinyin.
 
 **Detalle de app**: estrellas y descargas de GitHub, categoría, tamaño y versión del paquete, licencia de código abierto, fecha de última actualización, varias capturas reales con lightbox a pantalla completa (izquierda/derecha con el mando), descripción, QR del código fuente y permisos solicitados.
 
-**Descarga e instalación**: selección automática de espejos en China continental, reanudación HTTP Range; al terminar se verifica el tamaño y el SHA-256 antes de entregar el APK al instalador del sistema, con avisos específicos para firmware de Huawei (Pure Mode), TCL, Skyworth y YunOS.
+**Instaladas**: una nueva pestaña Instaladas lista las apps del dispositivo y permite abrirlas, desinstalarlas y actualizarlas; se actualiza automáticamente al entrar, filtra entradas del sistema como los ajustes del sistema y mantiene una caché local. Las apps instaladas desde «Instalar por QR» registran su página de origen, URL del APK, versión y firma, y la página original se vuelve a analizar en segundo plano para buscar actualizaciones.
 
-**Actualización de la app**: comprueba la versión de TVAppStore en GitHub Releases, descarga, verifica e instala.
+**Instalar por QR**: pulsa «Instalar por QR» en Ajustes para mostrar un QR de la red local y la página H5 de envío; tras escanear con el móvil, confirma en la página el enlace APK detectado automáticamente o un paquete candidato para enviarlo a la TV. Puedes reintentar tras cancelar, y la página H5 usa modales al estilo Apple con zoom y desplazamiento horizontal bloqueados.
 
-**Experiencia en TV**: navegación completa con D-pad y memoria de foco, caché local offline-first, interfaz en inglés y chino simplificado (sigue el idioma del sistema y es configurable), pulsa `MENU` / `M` para abrir Ajustes en cualquier pantalla.
+**Descarga e instalación**: selección automática de espejos en China continental, reanudación HTTP Range; al terminar se verifica el tamaño y el SHA-256 antes de entregar el APK al instalador del sistema, con avisos específicos para firmware de Huawei (Pure Mode), TCL, Skyworth y YunOS. El resultado de la instalación se verifica de forma estricta: una instalación cancelada o interrumpida por el instalador del fabricante nunca se informa como éxito, y se admite reinstalar la misma versión; los APK descargados o enviados por la app se limpian automáticamente tras usarse o cancelarse.
+
+**Actualización de la app**: comprueba la versión de TVAppStore en GitHub Releases, descarga, verifica e instala; las apps instaladas desde enlaces enviados también buscan nuevas versiones en segundo plano en la pestaña Instaladas.
+
+**Experiencia en TV**: navegación completa con D-pad y memoria de foco, caché local offline-first, interfaz en inglés y chino simplificado (sigue el idioma del sistema y es configurable), abre Ajustes en cualquier momento con `MENU` / `M` o el botón de ajustes arriba a la derecha de cada pestaña, con apariencia Oscuro / Claro / Automático.
 
 <a name="screenshots"></a>
 
@@ -124,7 +128,19 @@ Tras descargar se verifica el tamaño y el SHA-256 (cuando el catálogo lo aport
 <details>
 <summary>Cambiar el idioma o buscar actualización</summary>
 
-Pulsa `MENU` en el mando (o `M` en teclado) en cualquier pantalla para abrir Ajustes: la interfaz está en English y 简体中文 y sigue el idioma del sistema por defecto. «Buscar actualización» consulta GitHub Releases.
+Pulsa `MENU` en el mando (o `M` en teclado) o toca el botón de ajustes arriba a la derecha de cada pestaña para abrir Ajustes: la interfaz está en English y 简体中文 y sigue el idioma del sistema por defecto; la apariencia puede ser Oscuro, Claro o Automático; «Buscar actualización» consulta GitHub Releases.
+</details>
+
+<details>
+<summary>¿Cómo instalo apps en la TV escaneando un QR con el móvil?</summary>
+
+Asegúrate de que la TV y el móvil están en la misma red local, abre Ajustes → «Instalar por QR» arriba a la derecha y escanea el QR de la TV con el móvil para abrir la página H5 de envío. La página detecta el APK del enlace actual o muestra paquetes candidatos; confirma para enviarlo a la TV e instalarlo. Puedes volver a intentarlo tras cancelar o si falla, y los envíos quedan en la pestaña Instaladas.
+</details>
+
+<details>
+<summary>¿Cómo se gestionan las apps instaladas y dónde va el APK descargado?</summary>
+
+La pestaña Instaladas se actualiza automáticamente al entrar, permite abrir, desinstalar y avisar de actualizaciones, y filtra entradas del sistema como los ajustes; las apps instaladas desde un envío por QR guardan su página de origen y buscan nuevas versiones en segundo plano. Los APK descargados o enviados por la app se eliminan automáticamente tras instalarse o al cancelar el usuario, sin dejar archivos en la caché interna ni en Downloads.
 </details>
 
 <details>

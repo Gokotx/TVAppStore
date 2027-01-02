@@ -1,4 +1,4 @@
-<p align="center"><a href="../README.md">简体中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <strong>繁體中文</strong> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a> &nbsp;·&nbsp; <a href="README.es.md">Español</a> &nbsp;·&nbsp; <a href="README.pt-BR.md">Português (BR)</a> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="../README.md">简体中文</a> &nbsp;·&nbsp; <a href="README.en.md">English</a> &nbsp;·&nbsp; <a href="README.zh-TW.md">繁體中文</a> &nbsp;·&nbsp; <a href="README.ja.md">日本語</a> &nbsp;·&nbsp; <a href="README.ko.md">한국어</a> &nbsp;·&nbsp; <a href="README.es.md">Español</a> &nbsp;·&nbsp; <a href="README.pt-BR.md">Português (BR)</a> &nbsp;·&nbsp; <a href="README.ru.md">Русский</a></p>
 
 <p align="center"><a href="screenshots/en/home.jpg"><img src="screenshots/en/home.jpg" width="100%" alt="TVAppStore Discover home: editors' pick hero carousel and app shelves"></a></p>
 
@@ -37,15 +37,19 @@ Works on **Android TV / Google TV (Android 8.0+)**.
 
 **Categories**: browse apps by category — System Tools, Launchers, IPTV, Streaming, Media Center, Video Player, TV Browser, File Manager, Games.
 
-**Search**: Chinese, English, pinyin, initials, and package name — for example type `tv` to find TV-related apps.
+**Search**: Chinese, English, pinyin, initials, and package name — for example type `tv` to find TV-related apps; the search screen includes an Apple TV-style alphabet keyboard with pinyin fallback.
 
 **App details**: GitHub stars and downloads, category, package size and version, open-source license, last updated date, multiple real screenshots with a fullscreen lightbox (D-pad left/right), about text, source QR code, and requested permissions.
 
-**Download & install**: automatic mirror selection in mainland China, HTTP Range resume, size + SHA-256 verification before handing off to the system installer, with tailored hints for Huawei Pure Mode, TCL, Skyworth, YunOS, and other TV firmware that restricts third-party installs.
+**Installed**: a new Installed tab lists apps on the device with launch, uninstall, and update actions; it refreshes automatically on entry, filters out system entries such as system settings, and keeps a local cache. Apps installed through Scan to Install record their source page, APK URL, version, and signature, and the original page is re-resolved in the background to check for updates.
 
-**App updates**: checks TVAppStore's own version via GitHub Releases, downloads, verifies, and installs it.
+**Scan to Install**: tap Scan to Install in Settings to show a LAN QR code and H5 push page; after scanning with a phone, confirm the smart-detected APK link or a candidate package on the page to push it to the TV. You can retry after cancelling, and the H5 page uses Apple-style modals with zoom and horizontal scrolling locked.
 
-**TV experience**: full D-pad focus handling with focus memory, offline-first local cache, English and Simplified Chinese UI (follows the system language, switchable in Settings), press `MENU` / `M` to open Settings anytime.
+**Download & install**: automatic mirror selection in mainland China, HTTP Range resume, size + SHA-256 verification before handing off to the system installer, with tailored hints for Huawei Pure Mode, TCL, Skyworth, YunOS, and other TV firmware that restricts third-party installs. Install results are verified strictly — cancelled installs or vendor-installer aborts are never reported as success, and same-version reinstalls are supported; APKs downloaded or pushed by the app are cleaned up automatically after use or cancellation.
+
+**App updates**: checks TVAppStore's own version via GitHub Releases, downloads, verifies, and installs it; apps installed from pushed links also check for new versions in the background on the Installed tab.
+
+**TV experience**: full D-pad focus handling with focus memory, offline-first local cache, English and Simplified Chinese UI (follows the system language, switchable in Settings), open Settings anytime with `MENU` / `M` or the settings button at the top right of every tab, with Dark / Light / Auto appearance.
 
 <a name="screenshots"></a>
 
@@ -124,7 +128,19 @@ After download, the APK's size and SHA-256 (when the catalog provides one) are v
 <details>
 <summary>Change UI language or check for updates</summary>
 
-Press the remote's `MENU` key (or `M` on a keyboard) on any screen to open Settings: the UI language supports English and 简体中文 and follows the TV's system language by default. "Check Update" checks GitHub Releases for a newer TVAppStore version.
+Press the remote's `MENU` key (or `M` on a keyboard), or tap the settings button at the top right of every tab, to open Settings: the UI language supports English and 简体中文 and follows the TV's system language by default; Appearance can be Dark, Light, or Auto; "Check Update" checks GitHub Releases for a newer TVAppStore version.
+</details>
+
+<details>
+<summary>How do I install apps on the TV by scanning a QR code with my phone?</summary>
+
+Make sure the TV and phone are on the same LAN, open Settings → Scan to Install at the top right, and scan the QR code with your phone to open the H5 push page. The page detects the APK in the current link or lists candidate packages; confirm to push it to the TV for installation. You can start again after cancelling or a failure, and pushed installs are kept on the Installed tab.
+</details>
+
+<details>
+<summary>How are installed apps managed, and where do downloaded APKs go?</summary>
+
+The Installed tab refreshes automatically on entry, supports launching, uninstalling, and update prompts, and filters out system entries such as system settings; apps installed via pushed links keep their source page and check for new versions in the background. APKs downloaded or pushed by the app are deleted automatically after installation or when the user cancels, leaving no files in internal cache or Downloads.
 </details>
 
 <details>
