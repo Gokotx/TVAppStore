@@ -1,6 +1,7 @@
 package com.tvappstore.tv
 
 import android.os.Bundle
+import android.os.SystemClock
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -70,6 +71,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -81,6 +83,15 @@ class MainActivity : ComponentActivity() {
 
     private val catalogRefreshScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var catalogRefreshJob: Job? = null
+
+    // Updated for keys, remote presses and touch. Home reads this inside its
+    // coroutine only, so user activity never triggers Compose recomposition.
+    private val userInteractionAtMs = MutableStateFlow(0L)
+
+    override fun onUserInteraction() {
+        super.onUserInteraction()
+        userInteractionAtMs.value = SystemClock.elapsedRealtime()
+    }
 
     override fun onResume() {
         super.onResume()
@@ -298,6 +309,7 @@ class MainActivity : ComponentActivity() {
                                     apps = apps,
                                     feed = homeFeed,
                                     animationsEnabled = homeAnimationsActive,
+                                    userInteractionAtMs = userInteractionAtMs,
                                     restoreFocusKey = lastHomeFocusKey,
                                     initialHeroIndex = lastHomeHeroIndex,
                                     onRememberFocusKey = { key, heroIdx ->

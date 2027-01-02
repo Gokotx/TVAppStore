@@ -71,6 +71,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,8 +95,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.sp
+import android.os.SystemClock
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import kotlinx.coroutines.flow.StateFlow
 import androidx.tv.material3.Text
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
@@ -131,6 +134,7 @@ fun HomeScreen(
     apps: List<AppEntry>,
     feed: HomeFeed = HomeFeed.EMPTY,
     animationsEnabled: Boolean = true,
+    userInteractionAtMs: StateFlow<Long>? = null,
     restoreFocusKey: String? = null,
     initialHeroIndex: Int = 0,
     onRememberFocusKey: (String, Int) -> Unit = { _, _ -> },
@@ -178,11 +182,21 @@ fun HomeScreen(
     }
     val heroFocusRequester = heroFocusRequesterOverride ?: requesterFor("hero")
     val lifecycleOwner = LocalLifecycleOwner.current
+    var isScreenResumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME && awaitingReturn) {
-                awaitingReturn = false
-                resumeRestoreTick++
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> {
+                    isScreenResumed = true
+                    if (awaitingReturn) {
+                        awaitingReturn = false
+                        resumeRestoreTick++
+                    }
+                }
+                Lifecycle.Event.ON_PAUSE, Lifecycle.Event.ON_STOP -> isScreenResumed = false
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -251,6 +265,45 @@ fun HomeScreen(
         val heroVisible by remember(columnListState) {
             derivedStateOf {
                 columnListState.layoutInfo.visibleItemsInfo.any { it.key == "hero" }
+            }
+        }
+
+        // Auto-advance only while the Hero is actually visible on the Home route, the
+        // app is resumed, and the user has been idle. Sleeping until a deadline avoids
+        // per-frame work; interaction timestamps are read without recomposition.
+        val currentOnNextHero by rememberUpdatedState(
+            {
+                if (featured.size > 1) {
+                    heroSlideDirection = 1
+                    heroIndex = (heroIndex + 1) % featured.size
+                }
+            },
+        )
+        LaunchedEffect(
+            featured.size,
+            animationsEnabled,
+            heroVisible,
+            isScreenResumed,
+            userInteractionAtMs,
+        ) {
+            if (featured.size <= 1 || !animationsEnabled || !heroVisible || !isScreenResumed) {
+                return@LaunchedEffect
+            }
+            var lastAdvanceAtMs = SystemClock.elapsedRealtime()
+            while (true) {
+                val nowMs = SystemClock.elapsedRealtime()
+                val lastInteractionAtMs = userInteractionAtMs?.value ?: 0L
+                val waitMs = HeroAutoAdvanceTiming.nextDelayMs(
+                    nowMs = nowMs,
+                    lastAdvanceAtMs = lastAdvanceAtMs,
+                    lastInteractionAtMs = lastInteractionAtMs,
+                )
+                if (waitMs > 0L) {
+                    delay(waitMs)
+                    continue
+                }
+                currentOnNextHero()
+                lastAdvanceAtMs = SystemClock.elapsedRealtime()
             }
         }
 
@@ -396,7 +449,7 @@ fun HomeScreen(
                         featuredCount = featured.size,
                         activeIndex = heroIndex % featured.size.coerceAtLeast(1),
                         slideDirection = heroSlideDirection,
-                        animationsActive = heroVisible && animationsEnabled,
+                        animationsActive = heroVisible && animationsEnabled && isScreenResumed,
                         onOpenDetail = { openWithFocusKey("hero", activeHero.id) },
                         onPrevHero = {
                             if (featured.size > 1) {
