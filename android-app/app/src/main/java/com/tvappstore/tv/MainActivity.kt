@@ -85,8 +85,9 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         // Refresh once on every foreground open (cold start and return from background),
-        // not only when the composition is first created.
-        if (catalogRefreshJob?.isActive == true) return
+        // not only when the composition is first created. Cancel a previous slow attempt
+        // so it can never suppress the refresh for a later foreground open.
+        catalogRefreshJob?.cancel()
         val repository = (application as TvAppStoreApp).repository
         catalogRefreshJob = catalogRefreshScope.launch {
             runCatching { repository.ensureBootstrapSeeded() }
