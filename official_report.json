@@ -1,11 +1,11 @@
 {
   "kind": "official_build",
-  "generatedAt": "2027-01-01T21:24:02Z",
+  "generatedAt": "2027-01-02T09:23:51Z",
   "summary": {
     "attempted": 9,
     "added": 0,
-    "replaced": 1,
-    "unchanged": 7,
+    "replaced": 0,
+    "unchanged": 8,
     "skipped": 0,
     "errors": 1
   },
@@ -15,7 +15,7 @@
       "id": "bilibili-tv",
       "packageName": "com.xiaodianshi.tv.yst",
       "name": "哔哩哔哩TV版",
-      "status": "replaced",
+      "status": "unchanged",
       "versionName": "1.9.0.2",
       "assets": 1,
       "compatibility": "T1",

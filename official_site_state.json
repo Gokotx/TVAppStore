@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T21:24:02Z",
+  "updatedAt": "2027-01-02T09:23:51Z",
   "pages": {
     "https://kodi.tv/download/android/": {
       "etag": null,
@@ -30,7 +30,7 @@
         "images": [
           "https://kodi.tv/images/kodi_og_default.webp",
           "https://kodi.tv/images/kodi-logo-with-text.svg",
-          "https://kodi.tv/.netlify/images?url=_astro%2Fandroid.CdtZB5KC.webp&fm=webp&w=256&h=256&dpl=6b370b4ea17ebd1e6e70ca33"
+          "https://kodi.tv/.netlify/images?url=_astro%2Fandroid.CdtZB5KC.webp&fm=webp&w=256&h=256&dpl=6b385caf8d0321c1fd6221e0"
         ],
         "paragraphs": [
           "The success of running Kodi on an Android device depends on a number of factors as there are so many different devices with different capabilities. Check the How To guide for more help.",
@@ -83,7 +83,7 @@
         "https://forum.kodi.tv",
         "https://web.libera.chat/#kodi",
         "https://matrix.to/#/#kodi-space:matrix.org",
-        "https://kodi.tv/.netlify/images?url=_astro%2Fandroid.CdtZB5KC.webp&fm=webp&w=256&h=256&dpl=6b370b4ea17ebd1e6e70ca33",
+        "https://kodi.tv/.netlify/images?url=_astro%2Fandroid.CdtZB5KC.webp&fm=webp&w=256&h=256&dpl=6b385caf8d0321c1fd6221e0",
         "http://kodi.wiki/view/Android",
         "https://kodi.tv/download/android/horizontal",
         "https://kodi.tv/download/android/none",
@@ -124,7 +124,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com",
         "https://kodi.tv/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js",
-        "https://kodi.tv/download/android/7e46392fe87d55c45888dcc4-|49",
+        "https://kodi.tv/download/android/d9256ccbde429860b5f501bb-|49",
         "https://kodi.tv/images/kodi_og_default.webp",
         "http://www.w3.org/2000/svg",
         "http://kodi.wiki/view/Android\"],\"releases\":[1,[[0,{\"name\":[0,\"Recommended\"],\"title\":[0,\"Kodi",
@@ -201,7 +201,7 @@
         "https://www.youtube.com/user/teamxbmc",
         "https://www.netlify.com"
       ],
-      "fetchedAt": "2027-01-01T21:23:43Z"
+      "fetchedAt": "2027-01-02T09:19:42Z"
     },
     "https://emby.media/emby-for-android-tv.html": {
       "etag": "W/\"6b147315-3e12\"",
@@ -505,7 +505,7 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#92fdf4f4fbf1f7d2e1e6e0f7fffbfdbcf1fdff",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#224d44444b414762515650474f4b4d0c414d4f",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy",
@@ -614,12 +614,12 @@
         "https://www.stremio.com/community",
         "https://art.stremio.com",
         "https://www.stremio.com/careers",
-        "https://www.stremio.com/cdn-cgi/l/email-protection#92fdf4f4fbf1f7d2e1e6e0f7fffbfdbcf1fdff",
+        "https://www.stremio.com/cdn-cgi/l/email-protection#224d44444b414762515650474f4b4d0c414d4f",
         "https://www.stremio.com/tos",
         "https://www.stremio.com/refund-policy",
         "https://www.stremio.com/privacy"
       ],
-      "fetchedAt": "2027-01-01T21:23:44Z"
+      "fetchedAt": "2027-01-02T09:19:43Z"
     },
     "https://app.bilibili.com/": {
       "etag": null,
@@ -1170,10 +1170,10 @@
         "https://www.iqiyi.com/common/legalhistory.html",
         "https://www.iqiyi.com/common/announce.html"
       ],
-      "fetchedAt": "2027-01-01T21:23:46Z"
+      "fetchedAt": "2027-01-02T09:19:45Z"
     },
     "https://tv.qq.com/": {
-      "etag": "W/\"51c0-+LSF9ncpLX2ng6ZkfRsfwsG1OQg\"",
+      "etag": "W/\"59ad-70GxEqAZbSFZAwS8GL3koIWKoEA\"",
       "lastModified": null,
       "httpLastModified": null,
       "finalUrl": "https://tv.qq.com/",
@@ -1274,10 +1274,11 @@
         "https://vmat.gtimg.com/kt2/material/offwebsite/services.js",
         "https://pingjs.qq.com/tcss.ping.js?max_age=31536000",
         "https://vm.gtimg.cn/tencentvideo/script/3.5.2/universal-report.min.js",
-        "https://tv.qq.com/'+t[n].link+'",
-        "https://tv.qq.com/'+t[r].link+'",
+        "https://tv.qq.com/' + data[i].link + '",
+        "https://tv.qq.com/' + data[_i].link + '",
         "https://hm.baidu.com/hm.js?9ab9b2153f9202b41249f799e6a674f7",
-        "https://tv.qq.com/https",
+        "https://zz.bdstatic.com/linksubmit/push.js",
+        "https://push.zhanzhang.baidu.com/push.js",
         "https://support.microsoft.com/zh-cn/help/17621/internet-explorer-downloads",
         "https://tv.qq.com/osite/assets/js/download-guard.js?v=140971366",
         "https://tv.qq.com/osite/assets/js/index.js?v=140971366",
@@ -1317,7 +1318,7 @@
         "https://weibo.com/qietvtencent",
         "https://weibo.com/u/6510949403"
       ],
-      "fetchedAt": "2027-01-01T21:23:46Z"
+      "fetchedAt": "2027-01-02T09:19:45Z"
     },
     "https://pd.youku.com/cibn": {
       "etag": "W/\"phone-1a24e63e9db\"",

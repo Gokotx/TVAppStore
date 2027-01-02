@@ -1,10 +1,10 @@
 # Official website apps report
 
-- Generated: 2027-01-01T21:24:02Z
+- Generated: 2027-01-02T09:23:51Z
 - Attempted: 9
 - Added: 0
-- Replaced: 1
-- Unchanged: 7
+- Replaced: 0
+- Unchanged: 8
 - Skipped: 0
 - Errors: 1
 
@@ -12,7 +12,7 @@
 
 | App | Package | Status | Version | APKs | Compatibility | Message |
 | --- | --- | --- | --- | --- | --- | --- |
-| bilibili-tv | com.xiaodianshi.tv.yst | replaced | 1.9.0.2 | 1 | T1 |  |
+| bilibili-tv | com.xiaodianshi.tv.yst | unchanged | 1.9.0.2 | 1 | T1 |  |
 | stremio-android-tv | com.stremio.one | unchanged | 1.10.4 | 4 | T1 |  |
 | emby-android-tv | tv.emby.embyatv | unchanged | 2.5.14g | 1 | T1 |  |
 | iqiyi-tv | com.gitvdemo.video | unchanged | 16.8.0.220459 | 1 | T1 |  |
