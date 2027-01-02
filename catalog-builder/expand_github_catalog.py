@@ -65,13 +65,14 @@ from permissions import PermissionCollector, api_headers, merge_permissions  # n
 from pinyin_utils import derive_pinyin_fields  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
-from home_feed import apply_home_feed  # noqa: E402
+from home_feed import apply_home_feed, curated_hero_ids  # noqa: E402
 from catalog_guard import catalog_content_fingerprint  # noqa: E402
 from version_utils import (  # noqa: E402
     normalize_catalog_versions,
     packages_match,
     release_version_name,
 )
+from recommendation_metrics import load_recommendation_metrics  # noqa: E402
 
 MANIFEST_PATHS = [
     "app/src/main/AndroidManifest.xml",
@@ -1077,9 +1078,18 @@ def main() -> int:
     raw_client.close()
     api_client.close()
 
-    pruned = [a for a in apps if app_below_min_downloads(a)]
+    protected_hero_ids = set(curated_hero_ids(apps))
+    pruned = [
+        a
+        for a in apps
+        if app_below_min_downloads(a) and str(a.get("id")) not in protected_hero_ids
+    ]
     if pruned:
-        apps = [a for a in apps if not app_below_min_downloads(a)]
+        apps = [
+            a
+            for a in apps
+            if not app_below_min_downloads(a) or str(a.get("id")) in protected_hero_ids
+        ]
         print(
             f"[expand] pruned {len(pruned)} existing apps below {MIN_DOWNLOADS} downloads",
             flush=True,
@@ -1095,7 +1105,11 @@ def main() -> int:
     if not pruned and not added and not version_changed:
         print("[expand] no catalog changes", flush=True)
         return 0
-    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
+    apply_home_feed(
+        catalog,
+        int(datetime.now(timezone.utc).timestamp() * 1000),
+        metrics=load_recommendation_metrics(),
+    )
     if catalog_content_fingerprint(catalog) == baseline_fingerprint:
         print("[expand] no meaningful content changes; catalogVersion not bumped", flush=True)
         return 0

@@ -1,0 +1,16 @@
+# Manually curated home hero apps.
+# Edit this list to change the Editors' Pick hero banner. Entries can be app IDs,
+# package names, or app names (Chinese/English); IDs are the most stable choice.
+# Hero order is NOT the order below: catalog-builder ranks these apps by the
+# weighted score (completeness, downloads, stars, recency, etc.) on every build.
+version: 1
+apps:
+  - hgtv                    # HGTV
+  - halo-tv                 # HaloTV
+  - aerial-tv               # aerial tv
+  - mydv                    # MYDV
+  - mydouyin                # MyDouyin
+  - childhood-arcade        # 童年游戏厅
+  - hongguotv               # hongguoTV
+  - hongguo-tv-releases     # HongGuo TV Releases
+  - smarttube               # SmartTube

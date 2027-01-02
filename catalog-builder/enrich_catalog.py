@@ -50,6 +50,7 @@ from bilingual import (  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
+from recommendation_metrics import load_recommendation_metrics  # noqa: E402
 from pinyin_utils import derive_pinyin_fields  # noqa: E402
 
 FDROID_INDEX_URL = "https://f-droid.org/repo/index-v2.json"
@@ -530,7 +531,11 @@ def main() -> int:
     catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
     catalog["generatedAt"] = now_iso
     catalog["apps"] = apps
-    apply_home_feed(catalog, int(datetime.now(timezone.utc).timestamp() * 1000))
+    apply_home_feed(
+        catalog,
+        int(datetime.now(timezone.utc).timestamp() * 1000),
+        metrics=load_recommendation_metrics(),
+    )
     catalog["contentHash"] = compute_content_hash(catalog)
 
     # Validate against schema/catalog.schema.json

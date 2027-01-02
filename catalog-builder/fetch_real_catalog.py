@@ -31,6 +31,7 @@ from version_utils import (  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
+from recommendation_metrics import load_recommendation_metrics  # noqa: E402
 
 OUT_CATALOG = Path(__file__).resolve().parent / "output" / "catalog.json"
 ANDROID_BOOTSTRAP = ROOT / "android-app" / "app" / "src" / "main" / "assets" / "bootstrap_catalog.json"
@@ -594,7 +595,11 @@ def main() -> int:
 
     if normalize_catalog_versions(payload):
         print("[fetch] normalized release/app versions", flush=True)
-    apply_home_feed(payload, int(datetime.now(timezone.utc).timestamp() * 1000))
+    apply_home_feed(
+        payload,
+        int(datetime.now(timezone.utc).timestamp() * 1000),
+        metrics=load_recommendation_metrics(),
+    )
     payload["contentHash"] = compute_content_hash(payload)
 
     validator = CatalogValidator()

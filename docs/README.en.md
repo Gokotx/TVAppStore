@@ -216,7 +216,7 @@ python main.py run            # full pipeline: discover -> analyze -> verify -> 
 python official_discovery.py  # allowlisted official-site discovery: candidates and rejection report only
 python official_site_apps.py --discover --dry-run  # discover and verify official TV entries (drop --dry-run to write catalog/bootstrap)
 python collect_recommendation_data.py  # collect README content and download-growth snapshots via raw.githubusercontent.com (no GitHub REST quota)
-python generate_home_feed.py  # recompute home shelves and update catalog/bootstrap after ranking rule changes
+python generate_home_feed.py  # rank the curated hero from config/hero_apps.yaml and update catalog/bootstrap
 python -m unittest discover -s tests -v
 ```
 

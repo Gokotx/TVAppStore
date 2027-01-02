@@ -214,7 +214,7 @@ python main.py run            # 完整流水线：discover → analyze → verif
 python official_discovery.py  # 白名单官网发现：输出候选与拒绝原因报告（不写目录）
 python official_site_apps.py --discover --dry-run  # 发现并校验官网官方 TV 版条目（去掉 --dry-run 后写入 catalog/bootstrap）
 python collect_recommendation_data.py  # 采集 README 与下载增长快照（raw.githubusercontent.com，不占 GitHub REST 配额）
-python generate_home_feed.py  # 推荐规则变更后重算首页书架顺序并更新 catalog/bootstrap
+python generate_home_feed.py  # 按 config/hero_apps.yaml 人工名单加权排序首页 Hero，并更新 catalog/bootstrap
 python -m unittest discover -s tests -v
 ```
 

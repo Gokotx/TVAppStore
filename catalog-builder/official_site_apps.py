@@ -44,6 +44,7 @@ from apk_remote import read_remote_apk_metadata  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
 from home_feed import apply_home_feed  # noqa: E402
+from recommendation_metrics import load_recommendation_metrics  # noqa: E402
 from media import check_image  # noqa: E402
 from pinyin_utils import derive_pinyin_fields  # noqa: E402
 from version_utils import normalize_catalog_versions, normalize_manifest_version  # noqa: E402
@@ -1493,7 +1494,11 @@ def main(argv: list[str] | None = None) -> int:
         catalog["catalogVersion"] = int(catalog.get("catalogVersion", 1)) + 1
         catalog["generatedAt"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
         normalize_catalog_versions(catalog)
-        apply_home_feed(catalog, int(now.timestamp() * 1000))
+        apply_home_feed(
+            catalog,
+            int(now.timestamp() * 1000),
+            metrics=load_recommendation_metrics(),
+        )
         catalog["contentHash"] = compute_content_hash(catalog)
         try:
             CatalogValidator().validate(catalog)

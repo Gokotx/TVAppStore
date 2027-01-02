@@ -15,7 +15,7 @@ from typing import Any, Iterable
 from download_stats import MIN_DOWNLOADS, app_below_min_downloads
 from generator.catalog_generator import compute_content_hash
 from generator.validator import CatalogValidator
-from home_feed import has_downloadable_apk
+from home_feed import curated_hero_ids, has_downloadable_apk
 from version_utils import latest_release_version_name, normalize_version_name
 
 # Packages explicitly excluded by editorial policy (e.g. discontinued apps).
@@ -70,10 +70,15 @@ def prune_legacy_baseline_apps(
     apps = cleaned.get("apps")
     if not isinstance(apps, list):
         return cleaned, 0
+    protected_hero_ids = set(curated_hero_ids(app for app in apps if isinstance(app, dict)))
     kept = [
         app
         for app in apps
-        if not (isinstance(app, dict) and app_below_min_downloads(app))
+        if not (
+            isinstance(app, dict)
+            and app_below_min_downloads(app)
+            and str(app.get("id")) not in protected_hero_ids
+        )
     ]
     cleaned["apps"] = kept
     return cleaned, len(apps) - len(kept)

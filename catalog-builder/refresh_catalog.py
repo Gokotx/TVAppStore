@@ -57,7 +57,7 @@ from download_stats import (  # noqa: E402
 from fetch_real_catalog import detect_abis, parse_digest  # noqa: E402
 from generator.catalog_generator import compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
-from home_feed import apply_home_feed, has_downloadable_apk  # noqa: E402
+from home_feed import apply_home_feed, curated_hero_ids, has_downloadable_apk  # noqa: E402
 from pinyin_utils import fill_catalog_pinyin  # noqa: E402
 from version_utils import (  # noqa: E402
     latest_release_version_name,
@@ -1025,9 +1025,18 @@ def main(argv: list[str] | None = None) -> int:
     # repos skipped by --max-new-repos must stay in the published catalog.
     if not only_ids:
         catalog_apps = catalog.get("apps") or []
-        pruned = [app for app in catalog_apps if app_below_min_downloads(app)]
+        protected_hero_ids = set(curated_hero_ids(catalog_apps))
+        pruned = [
+            app
+            for app in catalog_apps
+            if app_below_min_downloads(app) and str(app.get("id")) not in protected_hero_ids
+        ]
         if pruned:
-            catalog_apps = [app for app in catalog_apps if not app_below_min_downloads(app)]
+            catalog_apps = [
+                app
+                for app in catalog_apps
+                if not app_below_min_downloads(app) or str(app.get("id")) in protected_hero_ids
+            ]
             catalog["apps"] = catalog_apps
             print(
                 f"[refresh] pruned {len(pruned)} apps below {MIN_DOWNLOADS} downloads",

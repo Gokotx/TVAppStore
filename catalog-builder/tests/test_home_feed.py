@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from generator.catalog_generator import build_catalog, compute_content_hash  # noqa: E402
 from generator.validator import CatalogValidator  # noqa: E402
+from catalog_guard import prune_legacy_baseline_apps  # noqa: E402
 from home_feed import (  # noqa: E402
     ALGORITHM,
     CHARTS_LIMIT,
@@ -15,8 +16,11 @@ from home_feed import (  # noqa: E402
     SHELF_FIELDS,
     apply_home_feed,
     build_home_feed,
+    curated_hero_ids,
     has_downloadable_apk,
     has_recommendable_apk,
+    load_hero_app_selectors,
+    resolve_hero_apps,
 )
 from storage.models import (  # noqa: E402
     ApkAsset,
@@ -273,6 +277,127 @@ class TestHomeFeed(unittest.TestCase):
         self.assertTrue(
             set(feed["hero"]).isdisjoint(set(feed["editorial"]) | set(feed["charts"]))
         )
+
+    def test_default_hero_config_contains_curated_apps(self) -> None:
+        self.assertEqual(
+            load_hero_app_selectors(),
+            [
+                "hgtv",
+                "halo-tv",
+                "aerial-tv",
+                "mydv",
+                "mydouyin",
+                "childhood-arcade",
+                "hongguotv",
+                "hongguo-tv-releases",
+                "smarttube",
+            ],
+        )
+
+    def test_hero_selectors_resolve_id_package_name_and_skip_unknown_or_ambiguous(self) -> None:
+        apps = [
+            {"id": "halo-tv", "packageName": "app.halotv.launcher", "name": "HaloTV", "nameEn": "Halo TV"},
+            {"id": "aerial-tv", "packageName": "app.orchard.tv", "name": "aerial tv", "nameEn": "Aerial TV"},
+            {
+                "id": "childhood-arcade",
+                "packageName": "com.example.childhood",
+                "name": "童年游戏厅",
+                "nameEn": "Childhood Arcade",
+            },
+            {"id": "same-a", "packageName": "pkg.a", "name": "Same Name", "nameEn": "Same Name"},
+            {"id": "same-b", "packageName": "pkg.b", "name": "Same Name", "nameEn": "Same Name"},
+        ]
+        resolved = resolve_hero_apps(
+            apps,
+            [
+                "Halo TV",
+                "app.orchard.tv",
+                "童年游戏厅",
+                "missing-app",
+                "halo-tv",
+                "Same Name",
+                "aerial-tv",
+            ],
+        )
+        self.assertEqual(
+            [app["id"] for app in resolved],
+            ["halo-tv", "aerial-tv", "childhood-arcade"],
+        )
+
+    def test_curated_hero_is_ranked_by_weighted_score_not_config_or_featured_order(self) -> None:
+        high = _app(
+            "curated-high",
+            "media-center",
+            90_000,
+            downloads=900_000,
+            forks=9_000,
+            updated_at="2026-12-28T00:00:00Z",
+            tags=["android-tv"],
+        )
+        low = _app(
+            "curated-low",
+            "video-player",
+            500,
+            downloads=1_000,
+            forks=20,
+            updated_at="2024-01-01T00:00:00Z",
+            tags=[],
+            rich=False,
+        )
+        legacy = _app(
+            "legacy-featured",
+            "streaming",
+            100_000,
+            downloads=1_000_000,
+            forks=10_000,
+            featured=True,
+        )
+        feed = build_home_feed(
+            [low, high, legacy],
+            NOW_MS,
+            hero_selectors=["curated-low", "curated-high"],
+        )
+        self.assertEqual(feed["hero"], ["curated-high", "curated-low"])
+        self.assertNotIn("legacy-featured", feed["hero"])
+        # Hero must not rotate with the daily jitter used by other shelves.
+        next_day = build_home_feed(
+            [low, high, legacy],
+            NOW_MS + DAY_MS,
+            hero_selectors=["curated-low", "curated-high"],
+        )
+        self.assertEqual(next_day["hero"], feed["hero"])
+
+    def test_curated_hero_falls_back_when_no_selector_resolves(self) -> None:
+        featured = _app("legacy-featured", "streaming", 1000, featured=True)
+        plain = _app("plain", "launcher", 2000)
+        feed = build_home_feed([featured, plain], NOW_MS, hero_selectors=["missing-app"])
+        self.assertEqual(feed["hero"], ["legacy-featured"])
+
+    def test_apply_home_feed_syncs_featured_flags_to_curated_hero(self) -> None:
+        high = _app("curated-high", "media-center", 90_000, downloads=900_000)
+        low = _app("curated-low", "video-player", 500, downloads=1_000)
+        legacy = _app("legacy-featured", "streaming", 100_000, featured=True)
+        catalog = {"catalogVersion": 2, "apps": [high, low, legacy]}
+        apply_home_feed(
+            catalog,
+            NOW_MS,
+            hero_selectors=["curated-low", "curated-high"],
+        )
+        by_id = {app["id"]: app for app in catalog["apps"]}
+        self.assertEqual(catalog["homeFeed"]["hero"], ["curated-high", "curated-low"])
+        self.assertTrue(by_id["curated-high"]["featured"])
+        self.assertTrue(by_id["curated-low"]["featured"])
+        self.assertFalse(by_id["legacy-featured"]["featured"])
+
+    def test_curated_hero_apps_are_exempt_from_legacy_download_pruning(self) -> None:
+        apps = [
+            {"id": "smarttube", "popularity": {"downloads": 50}},
+            {"id": "ordinary-low", "popularity": {"downloads": 50}},
+        ]
+        self.assertEqual(curated_hero_ids(apps), ["smarttube"])
+        cleaned, pruned = prune_legacy_baseline_apps({"apps": apps})
+        self.assertEqual(pruned, 1)
+        self.assertEqual([app["id"] for app in cleaned["apps"]], ["smarttube"])
 
     def test_missing_and_unknown_metadata_does_not_crash(self) -> None:
         catalog = [

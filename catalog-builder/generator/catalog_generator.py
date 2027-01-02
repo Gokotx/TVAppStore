@@ -29,6 +29,7 @@ def build_catalog(
     include_t5: bool = False,
     validator: CatalogValidator | None = None,
     classifier: CategoryClassifier | None = None,
+    metrics: dict[str, Any] | None = None,
 ) -> Catalog:
     deduped = deduplicate_apps(apps)
     if not include_t5:
@@ -40,14 +41,17 @@ def build_catalog(
         if has_downloadable_apk(app.model_dump(mode="json", by_alias=True))
     ]
 
-    deduped.sort(key=lambda a: (not a.featured, a.compatibility.level.value, -a.compatibility.score, a.id))
     cats = (classifier or CategoryClassifier()).definitions
     now = datetime.now(timezone.utc)
 
     app_dicts = [app.model_dump(mode="json", by_alias=True) for app in deduped]
     home_feed = HomeFeed.model_validate(
-        build_home_feed(app_dicts, int(now.timestamp() * 1000))
+        build_home_feed(app_dicts, int(now.timestamp() * 1000), metrics=metrics)
     )
+    hero_ids = set(home_feed.hero)
+    for app in deduped:
+        app.featured = app.id in hero_ids
+    deduped.sort(key=lambda a: (not a.featured, a.compatibility.level.value, -a.compatibility.score, a.id))
 
     placeholder = Catalog(
         catalog_version=catalog_version,

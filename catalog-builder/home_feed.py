@@ -13,6 +13,10 @@ average. Missing metrics are excluded and the remaining weights are
 renormalized, so apps without a data source (e.g. official-site apps without
 GitHub stars) are not penalized as zero. A deterministic daily jitter keeps a
 small amount of rotation on the "all" shelf.
+
+The home hero ("Editors' Pick") is a fixed manual list from
+config/hero_apps.yaml, ranked by its own deterministic weighted score (no
+daily jitter). Curated picks also become the catalog's featured flags.
 """
 
 from __future__ import annotations
@@ -21,14 +25,18 @@ import math
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import cmp_to_key
+from pathlib import Path
 from typing import Any, Callable, Iterable
+
+import yaml
 
 DAY_MS = 24 * 60 * 60 * 1000
 RECENCY_HALF_LIFE_DAYS = 90.0
 EDITORIAL_LIMIT = 6
 CHARTS_LIMIT = 6
-ALGORITHM = "tvappstore-home-feed-v2"
+ALGORITHM = "tvappstore-home-feed-v3"
 SHELF_FIELDS = ("hero", "editorial", "charts", "media", "tools", "all")
+DEFAULT_HERO_APPS_PATH = Path(__file__).resolve().parent / "config" / "hero_apps.yaml"
 
 MEDIA_CATEGORIES = frozenset(
     {
@@ -64,6 +72,20 @@ TV_TAGS = frozenset(
 # Weighted-average profiles: scheme B signals + scheme C signals + daily jitter.
 # Each profile sums to 1.0 when every metric is available; unavailable metrics
 # are dropped and the remaining weights renormalized per app.
+# Home hero ranking for manually curated apps. Emphasis on stars/downloads and
+# metadata/content completeness; deterministic (no daily jitter).
+HERO_WEIGHTS = {
+    "stars": 0.16,
+    "downloads": 0.16,
+    "forks": 0.04,
+    "recency": 0.10,
+    "richness": 0.12,
+    "tv": 0.06,
+    "trust": 0.04,
+    "apk": 0.10,
+    "growth": 0.08,
+    "content": 0.14,
+}
 EDITORIAL_WEIGHTS = {
     "stars": 0.12,
     "downloads": 0.09,
@@ -497,6 +519,10 @@ def _weighted_score(weights: dict[str, float], values: dict[str, float | None]) 
     return numerator / denominator
 
 
+def _hero_score(s: _Signals) -> float:
+    return _weighted_score(HERO_WEIGHTS, s.values)
+
+
 def _editorial_score(s: _Signals) -> float:
     return _weighted_score(EDITORIAL_WEIGHTS, s.values)
 
@@ -590,15 +616,134 @@ def _interleave_by_category(candidates: list[_Signals], score: Callable[[_Signal
     return result
 
 
+def load_hero_app_selectors(path: Path | str = DEFAULT_HERO_APPS_PATH) -> list[str]:
+    """Load the manually curated hero list (IDs, package names, or app names)."""
+    config_path = Path(path)
+    if not config_path.exists():
+        return []
+    try:
+        data = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise ValueError(f"invalid hero apps config {config_path}: {exc}") from exc
+    if data is None:
+        return []
+    raw = data.get("apps") if isinstance(data, dict) else data
+    if not isinstance(raw, list):
+        return []
+    selectors: list[str] = []
+    for item in raw:
+        value: Any = None
+        if isinstance(item, str):
+            value = item
+        elif isinstance(item, dict):
+            for key in ("id", "packageName", "nameEn", "name"):
+                candidate = item.get(key)
+                if isinstance(candidate, str) and candidate.strip():
+                    value = candidate
+                    break
+        if isinstance(value, str) and value.strip():
+            selectors.append(value.strip())
+    return selectors
+
+
+def _normalize_hero_label(value: Any) -> str:
+    return " ".join(str(value).split()).casefold()
+
+
+def resolve_hero_apps(apps: Iterable[Any], selectors: Iterable[str]) -> list[dict[str, Any]]:
+    """Resolve curated selectors to catalog apps.
+
+    Preference order per selector: exact ID, exact packageName, case-insensitive
+    ID/packageName, then case-insensitive name/nameEn. Ambiguous or missing
+    selectors are ignored instead of guessing. Duplicate picks are removed.
+    """
+    by_id: dict[str, dict[str, Any]] = {}
+    by_id_lower: dict[str, list[dict[str, Any]]] = {}
+    by_package: dict[str, list[dict[str, Any]]] = {}
+    by_package_lower: dict[str, list[dict[str, Any]]] = {}
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for app in apps:
+        if not isinstance(app, dict):
+            continue
+        app_id = app.get("id")
+        if not isinstance(app_id, str) or not app_id.strip():
+            continue
+        by_id.setdefault(app_id, app)
+        by_id_lower.setdefault(app_id.casefold(), []).append(app)
+        package = app.get("packageName")
+        if isinstance(package, str) and package.strip():
+            by_package.setdefault(package.strip(), []).append(app)
+            by_package_lower.setdefault(package.strip().casefold(), []).append(app)
+        for key in ("name", "nameEn"):
+            label = app.get(key)
+            if isinstance(label, str) and label.strip():
+                by_name.setdefault(_normalize_hero_label(label), []).append(app)
+
+    seen: set[str] = set()
+    resolved: list[dict[str, Any]] = []
+    for raw_selector in selectors:
+        if not isinstance(raw_selector, str):
+            continue
+        selector = raw_selector.strip()
+        if not selector:
+            continue
+        match: dict[str, Any] | None = None
+        if selector in by_id:
+            match = by_id[selector]
+        elif selector in by_package and len(by_package[selector]) == 1:
+            match = by_package[selector][0]
+        else:
+            lowered = selector.casefold()
+            candidates: list[dict[str, Any]] = []
+            if lowered in by_id_lower:
+                candidates = by_id_lower[lowered]
+            elif lowered in by_package_lower:
+                candidates = by_package_lower[lowered]
+            else:
+                candidates = by_name.get(_normalize_hero_label(selector), [])
+            if len(candidates) == 1:
+                match = candidates[0]
+        if match is None:
+            continue
+        app_id = str(match["id"])
+        if app_id in seen:
+            continue
+        seen.add(app_id)
+        resolved.append(match)
+    return resolved
+
+
+def curated_hero_ids(
+    apps: Iterable[Any],
+    selectors: Iterable[str] | None = None,
+    *,
+    path: Path | str = DEFAULT_HERO_APPS_PATH,
+) -> list[str]:
+    """Resolve the configured curated hero list to app IDs."""
+    if selectors is None:
+        selectors = load_hero_app_selectors(path)
+    return [str(app["id"]) for app in resolve_hero_apps(apps, selectors)]
+
+
+def _sync_featured_flags(apps: Iterable[Any], hero_ids: Iterable[str]) -> None:
+    hero_set = set(hero_ids)
+    for app in apps:
+        if isinstance(app, dict):
+            app["featured"] = str(app.get("id", "")) in hero_set
+
+
 def build_home_feed(
     apps: list[dict[str, Any]],
     now_ms: int | None = None,
     metrics: dict[str, Any] | None = None,
+    hero_selectors: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Build the home feed shelves as app ID lists (server-side recommendation).
 
     [metrics] is the scheme C sidecar data (downloadGrowth/content); when None
-    the weighted average runs with scheme B catalog signals only.
+    the weighted average runs with scheme B catalog signals only. The hero shelf
+    uses the manually curated hero list (config/hero_apps.yaml unless
+    [hero_selectors] is given), ordered by HERO_WEIGHTS without daily jitter.
     """
     if now_ms is None:
         now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
@@ -663,11 +808,20 @@ def build_home_feed(
     def sig(app: dict[str, Any]) -> _Signals:
         return signals_by_id[str(app["id"])]
 
-    featured = [app for app in pool if app.get("featured")]
-    if featured:
-        hero_apps = featured
+    selectors = (
+        load_hero_app_selectors() if hero_selectors is None else list(hero_selectors)
+    )
+    curated_apps = resolve_hero_apps(pool, selectors)
+    if curated_apps:
+        hero_apps = [s.app for s in _sorted_signals([sig(a) for a in curated_apps], _hero_score)]
     else:
-        hero_apps = [s.app for s in _sorted_signals([sig(a) for a in pool], _editorial_score)[:3]]
+        # No resolvable curated picks: keep the legacy fallback so partial
+        # catalogs and synthetic fixtures still produce a usable hero shelf.
+        featured = [app for app in pool if app.get("featured")]
+        if featured:
+            hero_apps = [s.app for s in _sorted_signals([sig(a) for a in featured], _hero_score)]
+        else:
+            hero_apps = [s.app for s in _sorted_signals([sig(a) for a in pool], _editorial_score)[:3]]
     hero_ids = {str(a["id"]) for a in hero_apps}
 
     editorial_signals = _pick_editorial(
@@ -727,10 +881,13 @@ def apply_home_feed(
     catalog: dict[str, Any],
     now_ms: int | None = None,
     metrics: dict[str, Any] | None = None,
+    hero_selectors: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Prune apps without downloadable APKs and recompute `homeFeed` in place."""
     apps = catalog.get("apps")
     if isinstance(apps, list):
         catalog["apps"] = [app for app in apps if has_downloadable_apk(app)]
-    catalog["homeFeed"] = build_home_feed(catalog.get("apps") or [], now_ms, metrics)
+    feed = build_home_feed(catalog.get("apps") or [], now_ms, metrics, hero_selectors)
+    _sync_featured_flags(catalog.get("apps") or [], feed.get("hero") or [])
+    catalog["homeFeed"] = feed
     return catalog
