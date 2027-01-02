@@ -3,7 +3,7 @@
 <p align="center"><a href="screenshots/zh/home.jpg"><img src="screenshots/zh/home.jpg" width="100%" alt="TVAppStore 探索首頁：編輯精選大圖輪播與應用書架"></a></p>
 
 <p align="center">
-  <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.1.2-0969da?style=flat" alt="版本 0.1.2"></a>
+  <a href="https://github.com/Gokotx/TVAppStore/releases/latest"><img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.2.0-0969da?style=flat" alt="版本 0.2.0"></a>
   <a href="https://github.com/Gokotx/TVAppStore/stargazers"><img src="https://img.shields.io/github/stars/Gokotx/TVAppStore?style=flat&amp;label=Stars&amp;color=bf8700&amp;cacheSeconds=3600" alt="GitHub Stars"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-0969da?style=flat" alt="GPL-3.0 授權"></a>
   <a href="../android-app/app/build.gradle.kts"><img src="https://img.shields.io/badge/Android-8.0%2B-087e9f?style=flat" alt="支援 Android 8.0 以上"></a>
